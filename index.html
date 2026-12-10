@@ -781,6 +781,7 @@
 <script src="locations.js"></script>
 <script src="frames.js"></script>
 <script src="japanese.js"></script>
+<script src="popularity.js"></script>
 <script>
 /* ===================== DATA ===================== */
 // Level colours get hotter and darker as the level rises, ending in an almost-black blood red.
@@ -976,10 +977,26 @@ function show(id) { for (const s of ["setup", "game", "results", "statsPage", "b
 // Characters / Locations modes: one entry per anime with its pictures (in "chars", best-known first).
 // Its level, accepted answers and reveal video come from the song lists.
 const isTiles = q => q?.kind === "Characters" || q?.kind === "Locations";
-function buildCharacterList() { return buildTileList(window.CHARACTERS || [], c => c.chars); }
+function buildCharacterList() { return balanceTiers(buildTileList(window.CHARACTERS || [], c => c.chars), [0.18, 0.24, 0.25, 0.19, 0.14]); }
 function buildLocationList() {
   const covers = Object.fromEntries((window.CHARACTERS || []).map(c => [c.title, c.cover]));
-  return buildTileList((window.LOCATIONS || []).map(l => ({ ...l, cover: covers[l.title] || "" })), l => l.places);
+  return balanceTiers(buildTileList((window.LOCATIONS || []).map(l => ({ ...l, cover: covers[l.title] || "" })), l => l.places), [0.12, 0.2, 0.27, 0.23, 0.18]);
+}
+// Characters / Locations / One Frame: split the anime evenly over the five levels by how well known each one is.
+// Mostly AniList popularity (popularity.js), partly the anime's easiest song level, so shows that are famous beyond
+// their AniList numbers (Pokémon, Sailor Moon) still count as easy.
+// AniList undercounts older shows (most of their fans never made accounts), so famous classics get a set number.
+const CLASSIC_POP = { "Pokémon": 900000, "Dragon Ball": 700000, "Dragon Ball Z": 800000, "Sailor Moon": 650000, "Yu-Gi-Oh! Duel Monsters": 600000,
+  "Digimon Adventure": 450000, "Inuyasha": 450000, "Detective Conan": 420000, "Slam Dunk": 380000, "Rurouni Kenshin": 380000, "Cardcaptor Sakura": 350000 };
+// shares: how much of the mode goes in each level, Very Easy..Very Hard (a curve, not an even split).
+function balanceTiers(list, shares = [0.15, 0.22, 0.26, 0.22, 0.15]) {
+  const P = { ...(window.POPULARITY || {}), ...CLASSIC_POP }, n = list.length;
+  if (n < 5) return list;
+  const byPop = list.map(e => ({ e, p: P[e.title] ?? 0 })).sort((a, b) => b.p - a.p);
+  byPop.forEach((r, i) => { r.score = 0.65 * (i / (n - 1)) + 0.35 * (r.e.tier / 4); });
+  const cut = []; shares.reduce((a, s) => (cut.push(a + s), a + s), 0);
+  byPop.sort((a, b) => a.score - b.score).forEach((r, i) => { const f = (i + 0.5) / n; r.e.tier = Math.max(0, cut.findIndex(c => f < c)); if (f >= cut[4]) r.e.tier = 4; });
+  return list;
 }
 // One Frame mode: one entry per anime (sequels with the same cast merged, as in Characters),
 // with every usable frame from its opening and ending videos (frames.js says which frames are usable).
@@ -995,7 +1012,7 @@ function buildFrameList() {
     const fr = !o.audioOnly && F[o.id];
     if (fr) for (const n of fr.n) e.frames.push({ id: o.id, q: fr.q, n, song: o.song, k: o.k });
   }
-  return Object.values(by).filter(e => e.frames.length).map(e => ({ title: e.title, tier: Math.min(...e.tiers), answers: [...e.answers, ...e.names], frames: e.frames }));
+  return balanceTiers(Object.values(by).filter(e => e.frames.length).map(e => ({ title: e.title, tier: Math.min(...e.tiers), answers: [...e.answers, ...e.names], frames: e.frames })));
 }
 function buildTileList(entries, pics) {
   const songs = [...(window.OPENINGS || []), ...(window.ENDINGS || [])];
