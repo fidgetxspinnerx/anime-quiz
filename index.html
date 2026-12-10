@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anime Opening Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0b14; --panel:#18152a; --line:#2c2746; --text:#f4f1ff; --muted:#9d97b8;
+    --t0:#3ddc84; --t1:#36c5f0; --t2:#ffd23f; --t3:#ff8a3d; --t4:#ff3d6e;
+    --tier:var(--t0);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:radial-gradient(1200px 600px at 50% -10%, #2a1f4d 0%, var(--bg) 60%);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;display:flex;justify-content:center}
+  .app{width:min(960px,100%);padding:20px 16px 40px}
+  .home{position:fixed;top:14px;left:14px;z-index:50;padding:9px 14px;font-size:14px;background:#221d3a;border:1px solid var(--line);box-shadow:0 4px 14px #0006}
+  .topleft{position:fixed;top:14px;left:14px;z-index:50;display:flex;gap:8px;align-items:center}
+  .topleft .home{position:static}
+  #bgmCtl{display:flex;gap:6px;align-items:center;background:#221d3a;border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 10px;box-shadow:0 4px 14px #0006;max-width:min(380px,calc(100vw - 260px))}
+  #bgmCtl.hidden{display:none}
+  #bgmCtl button{padding:5px 9px;font-size:14px}
+  #bgmCtl .eq{display:flex;align-items:flex-end;gap:2px;height:14px;width:16px;flex:none}
+  #bgmCtl .eq i{flex:1;background:#3ddc84;border-radius:1px;height:20%;transition:height .2s}
+  #bgmCtl.playing .eq i{animation:eq 0.9s ease-in-out infinite}
+  #bgmCtl.playing .eq i:nth-child(2){animation-delay:-.3s} #bgmCtl.playing .eq i:nth-child(3){animation-delay:-.6s} #bgmCtl.playing .eq i:nth-child(4){animation-delay:-.45s}
+  #bgmCtl:not(.playing) .eq i{background:var(--muted)}
+  @keyframes eq{0%,100%{height:20%}50%{height:100%}}
+  #bgmCtl input[type=range]{width:70px;flex:none}
+  #bgmCtl .now{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #game.fs #bgmCtl{position:fixed;top:14px;left:14px;z-index:60;width:auto;margin:0}
+  #bgmWrap{position:fixed;left:-10000px;top:0;width:200px;height:200px;pointer-events:none}
+  .topright{position:fixed;top:14px;right:14px;z-index:50;display:flex;gap:8px}
+  .topright .home{position:static}
+  .flagpanel{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+  .flagreasons{display:flex;flex-wrap:wrap;gap:8px}
+  .flagreasons button{padding:8px 12px;font-size:14px}
+  .flagreasons button.on{background:#ff3d6e;border-color:#ff3d6e;color:#fff}
+  .flagpanel .primary{justify-self:start;font-size:15px;padding:10px 20px}
+  .flagpanel .primary:disabled{opacity:.4;cursor:default}
+  #btnFlag.done{opacity:.6;cursor:default}
+  .stitle{margin:0 0 12px;font-weight:900;font-size:26px}
+  .statsum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .ranges{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .ranges button{padding:8px 16px;font-size:14px}
+  .ranges button.on{background:#2e2850;border-color:#ff5a7a}
+  .chartbox{background:#141126;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+  .chartlegend{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px;color:var(--muted)}
+  .chartlegend b{color:var(--text)}
+  .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+  .lg.ok{background:var(--t0)} .lg.miss{background:#4a4370}
+  .daily{display:grid;grid-template-columns:repeat(var(--n,7),1fr);gap:3px;height:150px;align-items:end}
+  .daily .day{display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}
+  .daily .col{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+  .daily .stack{width:min(100%,34px);background:#4a4370;border-radius:4px 4px 0 0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;min-height:0}
+  .daily .ok{background:var(--t0);width:100%}
+  .daily .day span{font-size:10px;color:var(--muted);height:14px;margin-top:4px;white-space:nowrap}
+  .daily .day.today span{color:var(--text);font-weight:800}
+  .statsum div{background:#141126;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+  .statsum b{display:block;font-size:28px;font-weight:900}
+  .statsum span{color:var(--muted);font-size:13px}
+  .stable{width:100%;border-collapse:collapse;font-size:14px}
+  .stable th{text-align:left;color:var(--muted);font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line)}
+  .stable td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .stable .ops{color:var(--muted);font-size:12px;margin-top:2px}
+  .stable .rate{display:flex;align-items:center;gap:8px}
+  .stable .rate .track{flex:1;height:10px;background:#ffffff12;border-radius:99px;overflow:hidden}
+  .stable .rate .fill{height:100%;border-radius:99px}
+  .stable .rate b{min-width:42px;text-align:right}
+  button.primary.endless{background:linear-gradient(90deg,#7b5cff,#36c5f0)}
+  h1,.big{font-family:"Segoe UI Black","Arial Black",system-ui,sans-serif;font-weight:900;letter-spacing:.5px}
+  h1{font-size:clamp(28px,5vw,48px);margin:8px 0 2px;text-align:center;font-style:italic;text-transform:uppercase}
+  h1 .fire{color:var(--t3)}
+  .sub{color:var(--muted);text-align:center;margin:0 0 22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .hidden{display:none!important}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  label.opt{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:150px}
+  select,input[type=text],textarea{background:#0f0d1c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+  textarea{width:100%;min-height:170px;font-family:Consolas,monospace;font-size:13px;resize:vertical}
+  button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;background:#2e2850;color:var(--text)}
+  button:hover{filter:brightness(1.15)}
+  button.primary{background:linear-gradient(90deg,#ff3d6e,#ff8a3d);color:#fff;font-size:18px;padding:14px 28px}
+  button.ghost{background:transparent;border:1px solid var(--line)}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button{flex:1;background:#141126;border:1px solid var(--line)}
+  .tabs button.on{background:#2e2850;border-color:#6b5fb0}
+  .cats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:6px}
+  .cats .cat{grid-column:span 2}
+  .cats .cat:nth-child(4){grid-column:2 / span 2}   /* 5 categories: 3 on top, the other 2 centred below */
+  .cat{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border:2px solid var(--line);background:#141126;font-size:17px}
+  .cat .ico{font-size:28px}
+  .cat small{font-size:12px;color:var(--muted);font-weight:600}
+  .cat.on{border-color:#ff5a7a;background:#2a1f3d}
+  .cat.soon{opacity:.45;cursor:not-allowed}
+  .cat.soon:hover{filter:none}
+  .tierlist{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}
+  .tierchip{border-radius:10px;padding:10px 6px;text-align:center;font-weight:800;font-size:13px;color:#111}
+  .note{font-size:13px;color:var(--muted);line-height:1.5}
+  .err{color:#ff8fa8}
+
+  /* game */
+  .hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+  .badge{background:var(--tier);color:#111;font-weight:900;border-radius:999px;padding:6px 14px;font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+  .counter{font-weight:800;color:var(--muted)}
+  .score{font-weight:900}
+  .stage{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--bg1,#e33);user-select:none;
+    --bg1:hsl(0 85% 55%);--bg2:hsl(0 80% 42%);--bg3:hsl(0 90% 68%)}
+  #bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--bg1),var(--bg2))}
+  #bg>*{position:absolute}
+  #bg .blob{background:var(--bg3)}
+  #bg .blob.dark{background:var(--bg2)}
+  #bg .stripes{border-radius:50%;background:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 3px,transparent 3px 10px)}
+  #bg .dots{background-image:radial-gradient(rgba(255,255,255,.75) 1.6px,transparent 1.8px);background-size:13px 13px}
+  #bg .frame{border:2px solid rgba(255,255,255,.55)}
+  #bg .pill{border-radius:999px;background:rgba(0,0,0,.18)}
+  .qnum{position:absolute;left:3.5%;top:5.5%;width:8%;aspect-ratio:1;border-radius:50%;background:var(--bg2);border:3px solid #fff;color:#fff;
+    font-weight:900;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,3vw,30px);z-index:4;box-shadow:0 2px 6px #0004}
+  .level{position:absolute;right:4%;bottom:5%;color:#fff;font-weight:800;font-size:clamp(16px,3.8vw,38px);z-index:4;
+    text-shadow:2px 2px 0 #111,-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111,0 0 6px #0008}
+  .wave{position:absolute;left:21%;right:21%;top:50%;height:46%;transform:translateY(-50%);display:flex;align-items:center;justify-content:space-between;z-index:1;transition:opacity .2s}
+  .wave b{width:.6%;min-width:2px;background:#fff;border-radius:2px;height:2%;transition:height .11s linear}
+  .timer{position:absolute;left:21%;right:21%;top:50%;transform:translateY(-50%);height:7%;min-height:12px;background:#fff;border:3px solid #151515;
+    border-radius:999px;overflow:hidden;z-index:2;transition:opacity .2s}
+  .timer i{display:block;height:100%;width:0;background:var(--bg2)}
+  .vcard{position:absolute;left:19%;top:12%;width:62%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;border:3px solid #fff;
+    box-shadow:0 12px 30px #0006;transform:scale(0);opacity:0;transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .15s;z-index:3}
+  .vcard #coverImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3}
+  .vcard.has-cover::before{content:"";position:absolute;inset:-30px;background:var(--cover) center/cover;filter:blur(20px) brightness(.55);z-index:2}
+  .vcard video,.vcard #ytWrap,.vcard iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+  .caption{position:absolute;left:0;right:0;top:76%;text-align:center;z-index:4;opacity:0;transition:opacity .3s .25s}
+  .caption span{display:inline-block;background:rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:clamp(14px,2.8vw,26px);padding:2px 14px;border-radius:8px;
+    text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+  .stage.revealed .vcard{transform:scale(1);opacity:1}
+  .stage.revealed .caption{opacity:1}
+  .stage.revealed .wave,.stage.revealed .timer{opacity:0}
+  .status{position:absolute;left:3.5%;bottom:5%;max-width:62%;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000;z-index:5}
+  .stage.glitch>*{animation:glitch .42s linear}
+  @keyframes glitch{0%{transform:none;filter:none;clip-path:none}
+    15%{transform:translate(-3%,1%);filter:hue-rotate(120deg) saturate(3);clip-path:inset(10% 0 55% 0)}
+    35%{transform:translate(3%,-1%);filter:invert(1);clip-path:inset(55% 0 12% 0)}
+    55%{transform:translate(-1.5%,0);filter:hue-rotate(-90deg) contrast(2);clip-path:inset(30% 0 30% 0)}
+    75%{transform:translate(1%,1%);filter:none;clip-path:inset(0 0 70% 0)}
+    100%{transform:none;filter:none;clip-path:none}}  .player{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  #seekWrap{flex:1;position:relative;display:flex;align-items:center}
+  .player #seek{width:100%;accent-color:#ff5a7a;cursor:pointer}
+  #seekWrap .cut{display:none;position:absolute;left:50%;top:50%;width:3px;height:18px;transform:translate(-50%,-50%);background:#fff;border-radius:2px;pointer-events:none;box-shadow:0 0 0 2px var(--panel)}
+  #seekWrap.split .cut{display:block}
+  .player span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:36px;text-align:center}
+  .player input:disabled,.player button:disabled{opacity:.4;cursor:default}
+  #btnPause{padding:8px 14px;font-size:16px;min-width:48px}
+  .vol input{width:90px}
+  #btnReveal.ready{background:linear-gradient(90deg,#ff3d6e,#ff8a3d);border-color:transparent;animation:pulse 1s infinite}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  .answer{margin-top:14px;display:flex;gap:10px}
+  .answer input{flex:1;font-size:18px;padding:14px 16px}
+  .reveal{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .reveal .title{font-size:clamp(22px,4vw,34px);font-weight:900}
+  .reveal .song{color:var(--muted)}
+  .verdict{font-weight:900;font-size:20px}
+  .verdict.ok{color:var(--t0)} .verdict.no{color:var(--t4)}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .vol{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+
+  /* results */
+  .final{text-align:center}
+  .final .pct{font-size:clamp(56px,12vw,110px);font-weight:900;margin:0}
+  .final .rank{font-size:26px;font-weight:900;font-style:italic;text-transform:uppercase}
+  .bars{display:grid;gap:10px;margin:22px 0;text-align:left}
+  .bar{display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center;font-weight:700;font-size:14px}
+  .bar .track{height:14px;background:#ffffff12;border-radius:99px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:99px}
+  .list{max-height:320px;overflow:auto;text-align:left;border-top:1px solid var(--line);margin-top:10px}
+  .list div{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px}
+  @media (max-width: 640px) {
+    .app{padding-top:58px}
+    .statsum{grid-template-columns:repeat(2,1fr)}
+    .cats{grid-template-columns:repeat(6,1fr)}
+    .cat{font-size:15px;padding:12px 4px}
+    .tierlist{grid-template-columns:repeat(3,1fr)}
+    .stable th:nth-child(2),.stable td:nth-child(2){display:none}
+  }  /* characters mode: 2x2 tiles that open one by one, hardest first */
+  .cgrid{position:absolute;left:16%;right:16%;top:15%;bottom:12%;display:none;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2.4% 2%;z-index:2;transition:opacity .25s}
+  .stage.chars .cgrid{display:grid}
+  .stage.chars .wave,.stage.chars .timer{display:none}
+  .stage.chars.revealed .cgrid{opacity:0}
+  .ctile{position:relative;border-radius:12px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 0 #0005;background:#111;perspective:600px}
+  /* Fandom pictures only load when no referrer is sent, hence referrerpolicy="no-referrer" on these */
+  .ctile .bgimg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(14px) brightness(.55)}
+  .ctile .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .ctile .lid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:"Segoe UI Black","Arial Black",sans-serif;
+    font-style:italic;text-transform:uppercase;text-shadow:2px 2px 0 #111,-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111;transition:transform .4s,opacity .4s;transform-origin:top}
+  .ctile .lid b{font-size:clamp(14px,3.4vw,34px);line-height:1}
+  .ctile .lid small{font-size:clamp(8px,1.3vw,13px);margin-top:4px}
+  .ctile.open .lid{transform:rotateX(-95deg);opacity:0}
+  .stage.locs .ctile .pic{object-fit:cover}
+  /* one frame mode: a single still, big, until the reveal plays the scene */
+  .fcard{position:absolute;left:14.5%;top:10%;width:71%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:3px solid #fff;box-shadow:0 12px 30px #0006;background:#000;display:none;z-index:3}
+  .fcard img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.12)}   /* cover crops the letterbox bars; the zoom hides corner channel logos */
+  .stage.frame .fcard{display:block}
+  .stage.frame .wave,.stage.frame .timer{display:none}
+  .stage.frame.revealed .fcard{display:none}
+  .ctile.next{cursor:pointer}
+  .ctile.next .lid::after{content:"Click to show";font-size:clamp(8px,1.2vw,12px);font-style:normal;margin-top:6px;padding:2px 10px;border-radius:99px;background:#0004;animation:pulse 1.2s infinite}
+  .ctile.next:hover .lid{filter:brightness(1.15)}
+  .ctile:nth-child(1) .lid{background:linear-gradient(135deg,#ff4a5e,#d81f3c)}
+  .ctile:nth-child(2) .lid{background:linear-gradient(135deg,#3db4ff,#1477d4)}
+  .ctile:nth-child(3) .lid{background:linear-gradient(135deg,#d65cf0,#9a2fc4)}
+  .ctile:nth-child(4) .lid{background:linear-gradient(135deg,#3ee0a1,#12a873)}
+  .chead{position:absolute;top:3.2%;left:0;right:0;text-align:center;display:none;z-index:4;color:#fff;font-family:"Segoe UI Black","Arial Black",sans-serif;font-style:italic;
+    font-size:clamp(13px,2.8vw,28px);text-shadow:2px 2px 0 #111,-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111}
+  .chead span{color:#ffd23f}
+  .stage.chars .chead{display:block}
+  .cbar{position:absolute;left:32%;right:32%;bottom:3.5%;height:3%;min-height:8px;background:#fff;border:2px solid #151515;border-radius:99px;overflow:hidden;display:none;z-index:4}
+  .stage.chars .cbar{display:block}
+  .stage.chars.revealed .cbar{opacity:0}
+  .cbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ddc84,#ffd23f 60%,#ff3d6e)}
+  /* full screen: the game fills the screen, sized so the 16:9 stage plus the controls fit the height */
+  #btnFull{padding:6px 12px;font-size:14px}
+  #game.fs{background:radial-gradient(1200px 600px at 50% -10%, #2a1f4d 0%, var(--bg) 60%);padding:18px 24px;overflow:auto;
+    display:flex;flex-direction:column;justify-content:center;--fw:min(100%, calc((100vh - 230px) * 16 / 9))}
+  #game.fs>*{width:var(--fw);margin-left:auto;margin-right:auto}
+  #game.fs .stage .qnum{font-size:clamp(14px,2.6vh,40px)}
+  /* players: scoreboard under the game, in the page flow so it never covers the buttons */
+  .pbar{display:flex;justify-content:center;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;min-width:150px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 18px #0007}
+  .pcard input{background:transparent;border:0;border-bottom:1px dashed #ffffff30;border-radius:0;color:var(--text);font-weight:800;font-size:16px;text-align:center;width:140px;padding:2px 4px}
+  .pcard input:focus{outline:none;border-bottom-color:#ff5a7a}
+  .pcard .pts{font-size:30px;font-weight:900;line-height:1}
+  .pcard .pbtns{display:flex;gap:6px}
+  .pcard .pbtns button{padding:5px 10px;font-size:14px;border-radius:9px}
+  .pcard .padd{background:linear-gradient(90deg,#3ddc84,#2bb673);color:#0b1a10}
+  .pcard .psub{background:#3a2440}
+  .pcard .pdel{background:transparent;padding:0 4px;color:var(--muted);font-size:12px;align-self:flex-end;margin:-4px -4px 0 0}
+  .pcard.bump .pts{animation:bump .35s}
+  @keyframes bump{40%{transform:scale(1.35);color:var(--t0)}}
+  .pbar .ptools{display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .pbar .ptools button{padding:6px 10px;font-size:13px}
+  #btnPlayers{padding:6px 12px;font-size:14px}
+  #game.fs.has-players{--fw:min(100%, calc((100vh - 340px) * 16 / 9))}
+  /* leaderboard */
+  .cat.boardcat{border-color:#ffc94a66;background:linear-gradient(180deg,#2a2210,#141126)}
+  .btable td.rk{width:46px;font-weight:900;font-size:18px;text-align:center}
+  .btable td.pts{font-weight:900;font-size:20px;text-align:right;white-space:nowrap}
+  .btable th:last-child{text-align:right}
+  .btable tr.top1 td.pts{color:#ffc94a} .btable tr.top2 td.pts{color:#d7dbe6} .btable tr.top3 td.pts{color:#e39a5b}
+  .btable .aka{color:var(--muted);font-size:12px;margin-top:2px}
+  .btable input.bname{width:100%;max-width:220px;font-weight:800;padding:6px 8px}
+  .btable input.bpts{width:70px;text-align:right;font-weight:900;font-size:16px;padding:6px}
+  .btable .bedit{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+  .btable .bedit button{padding:5px 9px;font-size:13px}
+  .btable select.bmerge{margin-top:6px;font-size:12px;padding:4px 6px;max-width:220px}
+  #btnEditBoard.on{background:#2e2850;border-color:#ff5a7a}
+  .edtag { display:inline-block; font-size:9px; font-weight:800; padding:0 4px; margin-right:4px; border-radius:4px; background:#6d5bd0; color:#fff; vertical-align:1px; }
+
+  /* ================= VISUAL REFRESH =================
+     One look for every page: deep night background with soft colour glows, frosted panels,
+     one accent gradient (pink -> orange) for main actions, violet -> cyan for Endless. */
+  :root{
+    --bg:#090a14; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07); --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+    --text:#f3f2fa; --muted:#a29fbc; --accent:#ff4f7b; --accent2:#ff9a3d; --violet:#8b6cff; --cyan:#3fc8f2;
+    --grad:linear-gradient(100deg,var(--accent),var(--accent2)); --grad2:linear-gradient(100deg,var(--violet),var(--cyan));
+    --r:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  body{font-family:"Outfit","Segoe UI",system-ui,sans-serif;background:var(--bg);min-height:100%;
+    background-image:radial-gradient(900px 520px at 12% -8%,rgba(139,108,255,.28),transparent 60%),
+      radial-gradient(800px 500px at 95% 0%,rgba(255,79,123,.18),transparent 60%),
+      radial-gradient(900px 600px at 50% 110%,rgba(63,200,242,.12),transparent 60%);
+    background-attachment:fixed}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+  .app{position:relative;z-index:1;width:min(980px,100%);padding:0 18px 48px}
+  h1,.big{font-family:"Outfit","Segoe UI Black",system-ui,sans-serif}
+  ::selection{background:rgba(255,79,123,.45)}
+
+  /* header bar: part of the page, so it can never cover anything */
+  .topbar{position:relative;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:12px 0;margin-bottom:6px}
+  .topleft,.topright{position:static;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+  .topleft{flex:1 1 auto}
+  .home,.topleft .home,.topright .home{position:static;padding:9px 15px;font-size:14px;font-weight:700;background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;box-shadow:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .15s,border-color .15s,transform .15s}
+  .home:hover{background:rgba(255,255,255,.11);border-color:var(--line2);filter:none}
+  #bgmCtl{background:var(--panel2);border:1px solid var(--line);border-radius:12px;box-shadow:none;padding:4px 8px 4px 12px;min-width:0;max-width:min(420px,100%);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #bgmCtl button{background:transparent;border:0;border-radius:8px;padding:5px 8px;color:var(--text)}
+  #bgmCtl button:hover{background:rgba(255,255,255,.1);filter:none}
+  #bgmCtl input[type=range]{accent-color:var(--accent)}
+  #game.fs #bgmCtl{background:rgba(20,20,34,.85)}
+
+  /* title */
+  /* display font for headings: heavy and anime-poster-like */
+  :root{--display:"Dela Gothic One","Outfit","Segoe UI Black",system-ui,sans-serif}
+  h1{font-size:clamp(30px,5.4vw,56px);margin:14px 0 10px;line-height:1.05;font-style:normal;letter-spacing:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+  h1 .kicker{display:flex;align-items:center;gap:12px;font-family:"Outfit",sans-serif;font-size:13px;font-weight:700;letter-spacing:.55em;
+    padding-left:.55em;color:#ffb1c4;text-transform:none}
+  h1 .kicker::before,h1 .kicker::after{content:"";width:38px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent))}
+  h1 .kicker::after{background:linear-gradient(90deg,var(--accent),transparent)}
+  /* the title is drawn three times: the real (invisible) text for layout, an outline offset behind it, and a gradient fill on top */
+  h1 #h1Text{position:relative;display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;color:transparent;
+    text-wrap:balance;max-width:16ch;letter-spacing:.01em}
+  h1 #h1Text::before,h1 #h1Text::after{content:attr(data-text);position:absolute;inset:0;text-wrap:balance;pointer-events:none}
+  h1 #h1Text::before{transform:translate(.07em,.07em);color:transparent;-webkit-text-stroke:2px rgba(139,108,255,.85);
+    filter:drop-shadow(0 0 14px rgba(139,108,255,.45))}
+  h1 #h1Text::after{background:linear-gradient(170deg,#fff 0%,#ffe1ea 38%,#ff7aa0 72%,#ffa860 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(20,10,40,.6))}
+  .sub{font-size:16px;margin:0 auto 26px;max-width:560px;line-height:1.5;color:var(--muted);font-weight:500}
+
+  /* small section labels with a line either side */
+  .seclbl{display:flex;align-items:center;gap:14px;margin:24px 0 12px;font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  .seclbl::before,.seclbl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line2))}
+  .seclbl::after{background:linear-gradient(90deg,var(--line2),transparent)}
+
+  /* the two ways to play, each with its own short explanation */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .mode{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025)}
+  .mode button{width:100%;font-size:19px;padding:14px 16px;font-family:var(--display);font-weight:400;letter-spacing:.04em}
+  .mode p{margin:0;text-align:center;font-size:13.5px;line-height:1.45;color:var(--muted)}
+  .mode p b{color:var(--text);font-weight:700}
+
+  /* panels */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .stitle{font-size:28px;letter-spacing:.2px}
+
+  /* buttons */
+  button{font-family:inherit;border-radius:12px;background:var(--panel2);border:1px solid transparent;transition:transform .12s,filter .15s,background .15s,border-color .15s,box-shadow .15s}
+  button:hover{filter:brightness(1.12)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  button.ghost{background:var(--panel);border:1px solid var(--line)}
+  button.ghost:hover{background:rgba(255,255,255,.09);border-color:var(--line2);filter:none}
+  button.primary{background:var(--grad);border:0;font-weight:800;letter-spacing:.3px;box-shadow:0 8px 22px rgba(255,79,123,.3);border-radius:14px}
+  button.primary:hover{box-shadow:0 10px 28px rgba(255,79,123,.42);filter:brightness(1.06)}
+  button.primary.endless{background:var(--grad2);box-shadow:0 8px 22px rgba(139,108,255,.32)}
+  button.primary.endless:hover{box-shadow:0 10px 28px rgba(139,108,255,.45)}
+  select,input[type=text],textarea{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;color:var(--text);transition:border-color .15s,box-shadow .15s}
+  input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgba(255,79,123,.6);box-shadow:0 0 0 3px rgba(255,79,123,.15)}
+
+  /* category picker */
+  .cats{gap:12px;margin-bottom:4px}
+  .cat{position:relative;gap:6px;padding:20px 10px 16px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03);font-size:17px;font-weight:800;overflow:hidden}
+  .cat .ico{font-size:30px;width:56px;height:56px;display:grid;place-items:center;border-radius:16px;background:rgba(255,255,255,.06);margin-bottom:2px;transition:transform .2s}
+  .cat:hover{background:rgba(255,255,255,.06);border-color:var(--line2);filter:none;transform:translateY(-2px)}
+  .cat:hover .ico{transform:scale(1.08) rotate(-4deg)}
+  .cat.on{border-color:transparent;background:linear-gradient(160deg,rgba(255,79,123,.22),rgba(255,154,61,.12));
+    box-shadow:inset 0 0 0 1.5px rgba(255,79,123,.75),0 10px 26px rgba(255,79,123,.18)}
+  .cat.on .ico{background:var(--grad);box-shadow:0 6px 16px rgba(255,79,123,.4)}
+  .cat small{font-size:12.5px;font-weight:600}
+
+  /* levels */
+  .tierlist{gap:10px;margin:0 0 4px}
+  .tierchip{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;
+    padding:14px 14px 12px;border-radius:16px;color:var(--text);font-weight:400;font-size:14px;line-height:1.2;
+    background:linear-gradient(165deg,color-mix(in srgb,var(--ci) 20%,transparent),rgba(255,255,255,.02) 70%);
+    border:1px solid color-mix(in srgb,var(--ci) 38%,transparent);box-shadow:0 8px 22px rgba(0,0,0,.22)}
+  .tierchip::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--ci);box-shadow:0 0 14px var(--ci)}
+  .tierchip .tnum{font-family:var(--display);font-size:26px;line-height:1;color:var(--ci);text-shadow:0 0 18px color-mix(in srgb,var(--ci) 55%,transparent)}
+  .tierchip .tname{font-weight:800;font-size:15px;white-space:nowrap}
+  .tierchip .tmeter{display:flex;gap:3px;margin:3px 0 2px}
+  .tierchip .tmeter i{width:12px;height:5px;border-radius:3px;background:rgba(255,255,255,.13)}
+  .tierchip .tmeter i.f{background:var(--ci)}
+  /* Very Hard: a near-black card with a smouldering blood-red edge */
+  .tierchip.dark{background:radial-gradient(120% 90% at 50% 120%,rgba(160,10,20,.45),transparent 60%),linear-gradient(170deg,#1c0204,#070102);
+    border-color:#5e0a10;box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 22px rgba(200,15,30,.25),inset 0 0 18px rgba(0,0,0,.8)}
+  .tierchip.dark::before{background:linear-gradient(90deg,#5e0a10,#e0202c,#5e0a10);animation:ember 2.4s ease-in-out infinite}
+  .tierchip.dark .tname{color:#ffb3b3}
+  .tierchip.dark .tmeter i{background:rgba(224,32,44,.18)}
+  .tierchip.dark .tmeter i.f{background:#e0202c;box-shadow:0 0 6px rgba(255,40,40,.7)}
+  @keyframes ember{50%{box-shadow:0 0 22px #e0202c,0 0 6px #ff3a3a}}
+  .tierchip .tcount{font-size:12.5px;color:var(--muted);font-weight:500}
+  .tierchip .tcount b{color:var(--text);font-weight:800}
+
+  /* in-game difficulty: a sticker in the level's colour, with a 5-step meter; pops in each question */
+  .stage .level{right:3.2%;bottom:5%;display:flex;flex-direction:column;align-items:center;gap:.28em;text-shadow:none;
+    padding:.42em .85em .5em;border-radius:.7em;background:var(--tier);color:var(--tier-fg,#14101f);border:3px solid var(--tier-edge,#fff);
+    font-size:clamp(13px,2.5vw,26px);line-height:1;transform:rotate(-3deg);
+    box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 26px color-mix(in srgb,var(--tier) 65%,transparent)}
+  .stage .level .lk{font-family:"Outfit",sans-serif;font-weight:800;font-size:.42em;letter-spacing:.22em;text-transform:uppercase;opacity:.75;padding-left:.22em}
+  .stage .level b{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+  .stage .level .lm{display:flex;gap:.18em}
+  .stage .level .lm i{width:.62em;height:.24em;border-radius:99px;background:color-mix(in srgb,var(--tier-fg,#14101f) 25%,transparent)}
+  .stage .level .lm i.f{background:var(--tier-fg,#14101f)}
+  /* Very Hard: almost black, glowing red text, a red edge that throbs */
+  .stage .level.dark{background:radial-gradient(120% 100% at 50% 130%,#5a0309,#1c0204 55%,#080102);
+    box-shadow:0 5px 0 rgba(0,0,0,.5),0 0 22px rgba(224,32,44,.55),inset 0 0 12px rgba(0,0,0,.9);animation:throb 1.6s ease-in-out infinite}
+  .stage .level.dark b{text-shadow:0 0 10px rgba(255,40,40,.85),0 0 2px #ff6a6a}
+  .stage .level.dark .lk{color:#ff9a9a;opacity:.85}
+  .stage .level.dark.pop{animation:lvlpop .5s cubic-bezier(.2,1.6,.4,1),throb 1.6s ease-in-out .5s infinite}
+  @keyframes throb{50%{box-shadow:0 5px 0 rgba(0,0,0,.5),0 0 38px rgba(224,32,44,.9),inset 0 0 12px rgba(0,0,0,.9)}}
+  .stage .level.pop{animation:lvlpop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes lvlpop{0%{transform:rotate(-3deg) scale(.4);opacity:0}100%{transform:rotate(-3deg) scale(1);opacity:1}}
+  /* Characters / Locations: the tiles fill the middle, so the badge sits small in the top-right corner */
+  /* ...and after the reveal, so the anime title under the video has the whole width */
+  .stage.chars .level,.stage.revealed .level{top:2.6%;bottom:auto;right:2.4%;font-size:clamp(8px,1.4vw,14px);border-width:2px;padding:.35em .7em .42em;gap:.24em}
+  .stage.chars .level .lk,.stage.revealed .level .lk{font-size:.55em}
+  /* One Frame: the still reaches down to 81%, so the badge is a little smaller and lower */
+  .stage.frame:not(.revealed) .level{bottom:3%;font-size:clamp(11px,2vw,21px)}
+  /* phones: the stage is small, so outside the song guessing screen the badge becomes one compact line in the
+     bottom-right corner (below the tiles, the still and the reveal caption) */
+  @media (max-width: 640px){
+    .stage.chars .level,.stage.revealed .level,.stage.frame .level,.stage.frame:not(.revealed) .level{top:auto;bottom:2.2%;right:2%;
+      font-size:9px;border-width:1.5px;padding:.4em .75em;border-radius:.6em;flex-direction:row;box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 12px color-mix(in srgb,var(--tier) 60%,transparent)}
+    .stage.chars .level .lk,.stage.revealed .level .lk,.stage.frame .level .lk,
+    .stage.chars .level .lm,.stage.revealed .level .lm,.stage.frame .level .lm{display:none}
+    .stage.chars .level{bottom:1%;padding:.28em .7em;font-size:8.5px}   /* the tiles end at 88% */
+    .stage.chars .level,.stage.revealed .level,.stage.frame .level{transform:none}
+    .stage.chars .level.pop,.stage.revealed .level.pop,.stage.frame .level.pop{animation-name:lvlpop0}
+  }
+  @keyframes lvlpop0{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+
+  /* ---------- online play ---------- */
+  .mpbox{border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025);padding:16px}
+  .mpname{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 0 14px;font-weight:700;color:var(--muted);font-size:14px}
+  .mpname input{width:min(260px,60%);padding:10px 14px;font-size:16px;font-family:inherit}
+  .mpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .mpgrid .mode{background:rgba(0,0,0,.15)}
+  button.primary.online{background:linear-gradient(100deg,#2fb8a8,#3fc8f2);box-shadow:0 8px 22px rgba(63,200,242,.3)}
+  .mpjoin{display:flex;gap:8px}
+  .mpjoin input{flex:1;min-width:0;text-align:center;font-family:var(--display);font-size:22px;letter-spacing:.3em;padding:8px 6px 8px calc(6px + .3em);text-transform:uppercase}
+  .mode .mpjoin button{width:auto;flex:none;font-size:17px;padding:10px 20px}
+  .mperr{text-align:center;margin:10px 0 0;min-height:0}
+  .mperr:empty{display:none}
+  .mpconn{text-align:center;color:var(--muted);margin:6px 0 12px}
+  .mproom{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .mpcodewrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+  .mpk{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .mpcode{font-family:var(--display);font-size:40px;letter-spacing:.18em;line-height:1;padding:8px 10px 8px 18px;border-radius:14px;
+    background:rgba(0,0,0,.3);border:1px dashed rgba(63,200,242,.55);color:#bdf0ff;text-shadow:0 0 18px rgba(63,200,242,.5);user-select:all}
+  .mpplayers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+  .mpchip{padding:6px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:14px}
+  .mpchip.me{border-color:rgba(63,200,242,.6);background:rgba(63,200,242,.12)}
+  .mpcount{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+  .mpcount span{margin-right:6px;font-weight:700;color:var(--muted);font-size:14px}
+  .mpcount button{padding:7px 14px;border-radius:999px;font-weight:800}
+  .mpcount button.on{background:rgba(63,200,242,.16);border-color:rgba(63,200,242,.7)}
+  .mpstart{font-family:var(--display);font-weight:400;font-size:19px;padding:14px 28px;letter-spacing:.04em}
+  .mphint{margin:0;text-align:center;color:var(--muted);font-size:13.5px;max-width:520px;line-height:1.45}
+  .mphint b{color:var(--text)}
+  .mplocal{color:#ffd58a}
+  /* in a room: the single-player buttons step aside; players who aren't hosting can't change the category */
+  body.mp-on .modes,body.mp-on .modelbl{display:none}
+  body.mp-guest .cats{pointer-events:none}
+  body.mp-guest .cats .cat:not(.on){opacity:.45}
+  body.mp-game #btnPlayers,body.mp-game #pbar{display:none!important}
+  .mpwait{color:var(--muted);font-weight:700;font-size:14px;padding:0 6px}
+  /* scoreboard under the game, and the final standings */
+  .mpboard{margin-top:14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:10px 12px}
+  .mphead{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;padding:2px 4px 8px}
+  .mphead b{color:#bdf0ff;letter-spacing:.15em}
+  .mprows{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+  .mprow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04);min-width:0}
+  .mprow.me{background:rgba(63,200,242,.1);box-shadow:inset 0 0 0 1px rgba(63,200,242,.45)}
+  .mprow .rk{font-family:var(--display);color:var(--muted);min-width:1.4em;text-align:center}
+  .mprow .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mprow .st{font-weight:800;font-size:14px;white-space:nowrap}
+  .mprow .st.ok{color:var(--t0)} .mprow .st.no{color:var(--t4)} .mprow .st.wt{color:var(--muted);letter-spacing:.1em}
+  .mprow .sc{font-family:var(--display);font-size:18px;min-width:2ch;text-align:right;white-space:nowrap}
+  .mprow .sc small{font-family:"Outfit",sans-serif;font-size:11px;color:var(--muted)}
+  .mpfinal{display:grid;gap:8px;max-width:440px;margin:18px auto 6px;text-align:left}
+  .mpfinal .mpk{text-align:center;margin-bottom:2px}
+  .mpfinal .mprow{padding:11px 16px;font-size:17px}
+  .mpfinal .mprow .rk{font-size:20px;min-width:1.6em}
+  @media (max-width: 560px){
+    .mpgrid{grid-template-columns:1fr}
+    .mpname{flex-direction:column;gap:6px}
+    .mpname input{width:100%}
+    .mpcode{font-size:32px}
+    .mprows{grid-template-columns:1fr}
+    .mpcount span{flex-basis:100%;text-align:center;margin:0 0 2px}
+  }
+
+  /* headings elsewhere use the display font too */
+  .stitle,.reveal .title,.final .rank,.final .pct{font-family:var(--display);font-weight:400;letter-spacing:.01em}
+  .final .rank{font-style:normal}
+  .cat{font-family:var(--display);font-weight:400;font-size:16px;letter-spacing:.02em}
+  .cat small{font-family:"Outfit",sans-serif;color:var(--muted)}
+  .note{font-size:13.5px}
+  #paneBuiltin .note{max-width:640px;margin:0 auto}
+
+  /* game */
+  .hud{margin-bottom:12px;flex-wrap:wrap}
+  .counter{font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;color:var(--text)}
+  .score{font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+  #btnPlayers,#btnFull{padding:7px 13px;font-size:14px;border-radius:999px}
+  .stage{border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+  .player{margin-top:12px;border-radius:16px;padding:8px 14px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #btnPause{border-radius:10px}
+  .player #seek,.vol input{accent-color:var(--accent)}
+  .answer{margin-top:12px;flex-wrap:wrap}
+  .answer input{min-width:200px;border-radius:14px;background:rgba(0,0,0,.3)}
+  .answer button{border-radius:14px}
+  /* answer dropdown */
+  .gwrap{flex:1;min-width:200px;position:relative;display:flex}
+  .gwrap input{flex:1;min-width:0}
+  .sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;max-height:300px;overflow-y:auto;
+    background:rgba(18,17,32,.97);border:1px solid var(--line2);border-radius:14px;padding:6px;
+    box-shadow:0 18px 40px rgba(0,0,0,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .sugg.up{top:auto;bottom:calc(100% + 6px)}
+  .sugg div{padding:9px 12px;border-radius:9px;cursor:pointer;font-size:16px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sugg div b{color:var(--accent);font-weight:700}
+  .sugg div small{color:var(--muted);margin-left:6px;font-size:13px}
+  .sugg div.on,.sugg div:hover{background:rgba(255,255,255,.09)}
+  .sugg .none{color:var(--muted);cursor:default;font-size:14px}
+  .sugg .none:hover{background:none}
+  #btnReveal.ready{background:var(--grad);border-color:transparent;box-shadow:0 8px 22px rgba(255,79,123,.35)}
+  .reveal{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+  .reveal .title{line-height:1.15}
+  .verdict{font-size:18px;letter-spacing:.3px}
+  .flagpanel{border-radius:18px;background:var(--panel)}
+  #btnQuit{border-radius:12px}
+
+  /* players */
+  .pbar{border-top:1px solid var(--line)}
+  .pcard{background:var(--panel2);border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+  .pcard .psub{background:rgba(255,79,123,.16);color:#ffc2d1}
+
+  /* stats / leaderboard / results */
+  .ranges button.on,#btnEditBoard.on{background:rgba(255,79,123,.16);border-color:rgba(255,79,123,.7)}
+  .ranges button{border-radius:999px}
+  .statsum div,.chartbox{background:rgba(0,0,0,.22);border-color:var(--line);border-radius:16px}
+  .statsum b{font-size:30px}
+  .stable th{font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
+  .stable tr:hover td{background:rgba(255,255,255,.025)}
+  .final .pct{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05;margin:6px 0}
+  .final .rank{letter-spacing:.5px}
+  .list{border-radius:12px}
+  ::-webkit-scrollbar{width:10px;height:10px} ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* while playing, the title steps back so the game fits on screen */
+  .app:has(#game:not(.hidden)) h1{font-size:clamp(18px,2.6vw,26px);margin:2px 0 14px;opacity:.95}
+  .app:has(#game:not(.hidden)) h1 .kicker,.app:has(#boardPage:not(.hidden)) h1 .kicker,.app:has(#statsPage:not(.hidden)) h1 .kicker,.app:has(#results:not(.hidden)) h1 .kicker{display:none}
+  .app:has(#game:not(.hidden)) h1 #h1Text{max-width:none}
+  .app:has(#game:not(.hidden)) .sub{display:none}
+  .app:has(#boardPage:not(.hidden)) .sub,.app:has(#statsPage:not(.hidden)) .sub{display:none}
+
+  /* small screens: everything stacks, nothing overlaps */
+  @media (max-width: 640px){
+    .app{padding:0 12px 40px}
+    .topbar{padding:10px 0}
+    .home,.topleft .home,.topright .home{padding:8px 11px;font-size:13px}
+    .topleft{display:contents}
+    .topright{margin-left:auto}
+    #bgmCtl{order:3;flex:1 1 100%;max-width:100%}
+    .card{padding:16px;border-radius:18px}
+    .cat{padding:14px 4px 12px;font-size:14px}
+    .cat .ico{width:44px;height:44px;font-size:24px;border-radius:13px}
+    .sub{font-size:14px;margin-bottom:18px}
+    .reveal{padding:12px 14px}
+    .reveal .controls{width:100%}
+    .player{gap:8px;padding:8px 10px}
+    .player span{min-width:30px;font-size:12px}
+    .vol input{width:56px}
+    .counter,.score{padding:5px 11px;font-size:13px}
+    #btnPlayers,#btnFull{padding:6px 10px;font-size:13px}
+    .hud{gap:8px}
+    .reveal .controls .primary{margin-left:auto}
+  }
+  @media (max-width: 560px){
+    .modes{grid-template-columns:1fr}
+    h1 .kicker{font-size:11px;letter-spacing:.45em}
+    h1 .kicker::before,h1 .kicker::after{width:24px}
+    .seclbl{margin:18px 0 10px}
+  }
+  @media (max-width: 420px){
+    .cats{grid-template-columns:repeat(2,1fr)}
+    .cats .cat,.cats .cat:nth-child(4){grid-column:auto}
+    .cats .cat:nth-child(5){grid-column:1 / -1}
+    .tierlist{grid-template-columns:repeat(2,1fr)}
+    .tierlist .tierchip:last-child{grid-column:1 / -1}
+    .row .primary{flex:1}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+  <div class="topleft" id="topleft">
+    <button id="btnHome" class="home" title="Back to the start screen">🏠 Home</button>
+    <div id="bgmCtl" class="hidden" title="Background music">
+      <span class="eq" title="Lit up and moving while music is playing"><i></i><i></i><i></i><i></i></span>
+      <span class="now" id="bgmNow">🎵</span>
+      <button class="ghost" id="bgmBack" title="Previous song">⏮</button>
+      <button class="ghost" id="bgmPlay" title="Pause / play the music">⏸</button>
+      <button class="ghost" id="bgmNext" title="Skip song">⏭</button>
+      <input type="range" id="bgmVol" min="0" max="1" step="0.02" value="0.5" title="Music volume">
+    </div>
+  </div>
+  <div id="bgmWrap"><div id="bgmYt"></div></div>
+  <div class="topright">
+    <button id="btnBoard" class="home" title="Players ranked by points">🏆 Leaderboard</button>
+    <button id="btnStats" class="home statsbtn" title="Your success rate with each anime">📊 Stats</button>
+  </div>
+  </header>
+  <h1><span class="kicker" aria-hidden="true">アニメ・クイズ</span><span id="h1Text" data-text="Anime Opening Quiz">Anime Opening Quiz</span></h1>
+  <p class="sub"><span id="subKind">Hear the opening. Guess the anime before the timer runs out.</span></p>
+
+  <!-- ============ SETUP ============ -->
+  <section id="setup" class="card">
+    <div class="cats">
+      <button class="cat on" data-cat="openings"><span class="ico">🎵</span>Openings<small id="catOpCount"></small></button>
+      <button class="cat" data-cat="endings"><span class="ico">🌙</span>Endings<small id="catEdCount"></small></button>
+      <button class="cat" data-cat="characters"><span class="ico">👥</span>Characters<small id="catChCount"></small></button>
+      <button class="cat" data-cat="locations"><span class="ico">🏯</span>Locations<small id="catLoCount"></small></button>
+      <button class="cat" data-cat="frames"><span class="ico">🎞️</span>One Frame<small id="catFrCount"></small></button>
+    </div>
+
+    <div id="paneBuiltin">
+      <div class="seclbl"><span>Difficulty</span></div>
+      <div class="tierlist" id="tierChips"></div>
+    </div>
+
+    <div id="paneCustom" class="hidden">
+      <p class="note">One opening per line: <code>Anime title | YouTube link | level 1-5</code>. The level is optional. Add other accepted answers after the title with <code>/</code>, e.g. <code>Attack on Titan / AOT | https://youtu.be/... | 1</code></p>
+      <textarea id="customText" spellcheck="false" placeholder="Naruto | https://www.youtube.com/watch?v=XXXXXXXXXXX | 1"></textarea>
+    </div>
+
+    <div class="seclbl modelbl"><span>Choose a mode</span></div>
+    <div class="modes">
+      <div class="mode">
+        <button class="primary" id="btnStart">▶ Start quiz</button>
+        <p><b>50 <span id="startNoun">songs</span></b> that climb from Very Easy to Very Hard</p>
+      </div>
+      <div class="mode">
+        <button class="primary endless" id="btnEndless">∞ Endless</button>
+        <p>Every <span id="endlessKind">opening</span>. <b>3 right</b> moves you up a level, <b>2 wrong</b> drops you down</p>
+      </div>
+    </div>
+    <div class="seclbl mplbl"><span>Play online with friends</span></div>
+    <div id="mpBox" class="mpbox"></div>    <p id="setupErr" class="note err" style="text-align:center"></p>
+    <p class="note hidden" style="text-align:center;margin:0"><a href="#" id="lnkCustom" style="color:var(--muted)">Make your own quiz from YouTube links</a></p>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="hidden">
+    <div class="hud">
+      <span class="counter" id="counter">1 / 50</span>
+      <span class="row" style="gap:10px"><span class="score" id="scoreLbl">Score 0</span><button id="btnPlayers" class="ghost" title="Add players and keep score">👥 Players</button><button id="btnFull" class="ghost" title="Full screen (F)">⛶ Full screen</button></span>
+    </div>
+    <div class="stage" id="stage">
+      <div id="bg"></div>
+      <div class="qnum" id="qnum">1</div>
+      <div class="wave" id="wave"></div>
+      <div class="timer"><i id="timerFill"></i></div>
+      <div class="vcard">
+        <video id="vid" playsinline preload="auto"></video>
+        <div id="ytWrap" class="hidden"><div id="yt"></div></div>
+        <img id="coverImg" class="hidden" alt="">
+      </div>
+      <div class="fcard"><img id="frameImg" alt=""></div>
+      <div class="chead">GUESS THE <span>ANIME</span></div>
+      <div class="cgrid" id="cgrid">
+        <div class="ctile"><img class="bgimg" alt="" referrerpolicy="no-referrer"><img class="pic" alt="" referrerpolicy="no-referrer"><div class="lid"><b>Hard</b><small>+4 points</small></div></div>
+        <div class="ctile"><img class="bgimg" alt="" referrerpolicy="no-referrer"><img class="pic" alt="" referrerpolicy="no-referrer"><div class="lid"><b>Medium</b><small>+3 points</small></div></div>
+        <div class="ctile"><img class="bgimg" alt="" referrerpolicy="no-referrer"><img class="pic" alt="" referrerpolicy="no-referrer"><div class="lid"><b>Easy</b><small>+2 points</small></div></div>
+        <div class="ctile"><img class="bgimg" alt="" referrerpolicy="no-referrer"><img class="pic" alt="" referrerpolicy="no-referrer"><div class="lid"><b>Very Easy</b><small>+1 point</small></div></div>
+      </div>
+      <div class="cbar"><i id="cbarFill"></i></div>
+      <div class="caption"><span id="caption"></span></div>
+      <div class="level" id="levelLbl"><span class="lk">Difficulty</span><b id="levelName">Very Easy</b><span class="lm" id="levelMeter"></span></div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="player">
+      <button id="btnPause" class="ghost" title="Pause / play (Space)">⏸</button>
+      <span id="tCur">0:00</span>
+      <div id="seekWrap"><input type="range" id="seek" min="0" max="100" step="0.1" value="0" title="Drag to move around the song"><i class="cut" title="Clip 2 starts here"></i></div>
+      <span id="tDur">0:00</span>
+      <div class="vol">🔊 <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7"></div>
+    </div>
+
+    <div class="answer" id="answerBox">
+      <div class="gwrap">
+        <input type="text" id="guess" placeholder="Type the anime… (Enter to lock in)" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false">
+        <div id="sugg" class="sugg hidden" role="listbox"></div>
+      </div>
+      <button id="btnNextChar" class="ghost hidden" title="Show the next character">👤 Next character</button>
+      <button id="btnReveal" class="ghost">Reveal</button>
+    </div>
+
+    <div class="reveal hidden" id="revealBox">
+      <div>
+        <div class="verdict" id="verdict"></div>
+        <div class="title" id="revTitle"></div>
+        <div class="song" id="revSong"></div>
+      </div>
+      <div class="controls">
+        <button id="btnFlag" class="ghost" title="Tell Claude something is wrong with this song">🚩 Flag</button>
+        <button id="btnOverride" class="ghost">I actually got it</button>
+        <button id="btnNext" class="primary">Next ▶</button>
+        <span id="mpWait" class="mpwait hidden">Waiting for the host…</span>
+      </div>
+    </div>
+
+    <div id="mpBoard" class="mpboard hidden"></div>
+
+    <div class="flagpanel hidden" id="flagPanel">
+      <div class="note">What's wrong with this one?</div>
+      <div class="flagreasons" id="flagReasons">
+        <button class="ghost" data-r="Wrong anime">Wrong anime</button>
+        <button class="ghost" data-r="Wrong song">Wrong song</button>
+        <button class="ghost" data-r="Video or audio problem">Video or audio problem</button>
+        <button class="ghost" data-r="Gives the answer away">Gives the answer away</button>
+        <button class="ghost" data-r="Wrong level">Wrong level</button>
+        <button class="ghost" data-r="Other">Other</button>
+      </div>
+      <input type="text" id="flagNote" placeholder="Anything else? (optional)" autocomplete="off">
+      <button class="primary" id="btnFlagSend" disabled>Send flag</button>
+    </div>
+
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button class="ghost" id="btnQuit">Quit</button>
+    </div>
+    <div class="pbar hidden" id="pbar"></div>
+  </section>
+
+  <!-- ============ LEADERBOARD ============ -->
+  <section id="boardPage" class="card hidden">
+    <h2 class="stitle">🏆 Leaderboard</h2>
+    <div class="ranges" id="boardRanges">
+      <button class="ghost" data-range="week">This week</button>
+      <button class="ghost" data-range="month">This month</button>
+      <button class="ghost" data-range="all">All time</button>
+    </div>
+    <table class="stable btable"><thead><tr><th></th><th>Player</th><th>Games</th><th>Points</th></tr></thead><tbody id="boardBody"></tbody></table>
+    <p class="note" id="boardEmpty" style="text-align:center"></p>
+    <p class="note" style="text-align:center">Points from the 👥 Players scoreboard in every game. Names that are nearly the same (Asim, asim, Asím) count as one player.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" id="btnEditBoard">✏️ Edit leaderboard</button><button class="ghost" id="btnResetBoard">Clear leaderboard</button></div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section id="statsPage" class="card hidden">
+    <h2 class="stitle">📊 Your stats</h2>
+    <div class="ranges" id="statsRanges">
+      <button class="ghost" data-range="today">Today</button>
+      <button class="ghost" data-range="week">This week</button>
+      <button class="ghost" data-range="month">This month</button>
+      <button class="ghost" data-range="all">All time</button>
+    </div>
+    <div class="statsum" id="statsSummary"></div>
+    <div class="chartbox">
+      <div class="chartlegend"><b id="chartTitle">Songs per day</b><span><i class="lg ok"></i>correct <i class="lg miss"></i>missed</span></div>
+      <div class="daily" id="dailyChart"></div>
+    </div>
+    <div class="bars" id="statsLevels"></div>
+    <div class="row" style="margin:6px 0 10px">
+      <input type="text" id="statsSearch" placeholder="Search anime…" autocomplete="off" style="flex:1;min-width:180px">
+      <select id="statsSort">
+        <option value="worst">Lowest success first</option>
+        <option value="best">Highest success first</option>
+        <option value="most">Most played</option>
+        <option value="az">A–Z</option>
+      </select>
+    </div>
+    <table class="stable"><thead><tr><th>Anime</th><th>Correct</th><th style="width:38%">Success rate</th></tr></thead><tbody id="statsBody"></tbody></table>
+    <p class="note" id="statsEmpty" style="text-align:center"></p>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" id="btnResetStats">Reset stats</button></div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="card final hidden">
+    <div class="note">FINAL SCORE</div>
+    <p class="pct" id="finPct">0%</p>
+    <div id="finRaw" class="note"></div>
+    <div class="rank" id="finRank"></div>
+    <div id="finMp" class="mpfinal hidden"></div>
+    <div class="bars" id="finBars"></div>
+    <div class="row" style="justify-content:center"><button class="primary" id="btnAgain">Play again</button></div>
+    <div class="list" id="finList"></div>
+  </section>
+</div>
+
+<script src="openings.js"></script>
+<script src="endings.js"></script>
+<script src="characters.js"></script>
+<script src="locations.js"></script>
+<script src="frames.js"></script>
+<script src="japanese.js"></script>
+<script>
+/* ===================== DATA ===================== */
+// Level colours get hotter and darker as the level rises, ending in an almost-black blood red.
+//   color = the level's fill   ink = its colour as text on the dark page   fg = text on the fill   edge = sticker border
+const TIERS = [
+  {name:"Very Easy", color:"#3ddc84", ink:"#3ddc84", fg:"#0c1a11", edge:"#fff"},
+  {name:"Easy",      color:"#f2d43c", ink:"#f2d43c", fg:"#1c1505", edge:"#fff"},
+  {name:"Medium",    color:"#ff8f2e", ink:"#ff9a45", fg:"#1e0d02", edge:"#fff"},
+  {name:"Hard",      color:"#d42a24", ink:"#ff4a3f", fg:"#fff4f2", edge:"#fff"},
+  {name:"Very Hard", color:"#1c0204", ink:"#e0202c", fg:"#ff3a3a", edge:"#a3111b", dark:true},
+];
+/* ===================== HELPERS ===================== */
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => (s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\b(the|season|\d+(st|nd|rd|th))\b/g, "").replace(/[^a-z0-9]/g, "");
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({length: n + 1}, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+function isCorrect(guess, answers) {
+  const g = norm(guess); if (g.length < 2) return false;
+  return answers.some(a => {
+    const t = norm(a); if (!t) return false;
+    if (g === t) return true;
+    if (t.length >= 5 && g.length >= 4 && (t.startsWith(g) && g.length >= t.length * 0.5)) return true;
+    return lev(g, t) <= Math.max(1, Math.floor(t.length * 0.2));
+  });
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ===================== YOUTUBE ===================== */
+let ytPlayer = null, ytReadyP = null;
+function ytId(url) {
+  const m = String(url).match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/) || String(url).trim().match(/^([\w-]{11})$/);
+  return m ? m[1] : null;
+}
+function ensureYT() {
+  if (ytReadyP) return ytReadyP;
+  ytReadyP = new Promise((res, rej) => {
+    window.onYouTubeIframeAPIReady = () => {
+      ytPlayer = new YT.Player("yt", { width: "100%", height: "100%", playerVars: { controls: 0, disablekb: 1, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3 },
+        events: { onReady: () => res(), onStateChange: e => ytState(e.data), onError: e => ytError(e.data) } });
+    };
+    const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => rej(new Error("Couldn't load YouTube")); document.head.appendChild(s);
+  });
+  return ytReadyP;
+}
+
+/* ===================== BACKGROUND MUSIC (Characters, Locations, One Frame) ===================== */
+// A second, hidden YouTube player plays random openings and endings, each all the way through, while you guess.
+// It pauses for the reveal (the answer's own video plays then) and carries on from the same spot afterwards.
+// It never plays a song from an anime that's still to come in this run, so it can't give an answer away.
+let bgm = null, bgmReadyP = null, bgmHist = [], bgmPos = -1, bgmWant = false, bgmUserPaused = false;
+// its own volume slider (saved); the bars light up and move while it's playing
+if (localStorage.getItem("aoq-bgmvol")) $("bgmVol").value = localStorage.getItem("aoq-bgmvol");
+const bgmVolume = () => $("bgmVol").value * 100;
+function bgmShowState(st) {
+  const playing = st === 1 || st === 3;   // playing or loading the next bit
+  $("bgmCtl").classList.toggle("playing", playing);
+  $("bgmPlay").textContent = playing ? "⏸" : "▶";
+  $("bgmPlay").title = playing ? "Pause the music" : "Play the music";
+}
+function bgmEnsure() {
+  if (bgmReadyP) return bgmReadyP;
+  bgmReadyP = ensureYT().then(() => new Promise(res => {
+    bgm = new YT.Player("bgmYt", { width: 200, height: 200, playerVars: { controls: 0, disablekb: 1, playsinline: 1, iv_load_policy: 3, rel: 0 },
+      events: {
+        onReady: () => res(),
+        onStateChange: e => { bgmShowState(e.data); if (e.data === 0) bgmSkip(); else if (e.data === 1 && (!bgmWant || bgmUserPaused)) bgm.pauseVideo(); },
+        onError: () => { bgmHist.splice(bgmPos, 1); bgmPos--; bgmSkip(); },   // blocked video: drop it and move on
+      } });
+  }));
+  return bgmReadyP;
+}
+// names of every anime still to come (this question onwards), lower case
+function bgmAvoid() {
+  const s = new Set();
+  if (S) for (const q of S.qs.slice(S.i)) { s.add(q.title.toLowerCase()); for (const a of q.answers || []) s.add(String(a).toLowerCase()); }
+  return s;
+}
+const bgmBad = (song, avoid = bgmAvoid()) => !song || avoid.has(song.title.toLowerCase());
+function bgmPick() {
+  const songs = [...(window.OPENINGS || []), ...(window.ENDINGS || [])], avoid = bgmAvoid(), recent = new Set(bgmHist.slice(-40).map(s => s.id));
+  let pool = songs.filter(s => !bgmBad(s, avoid) && !recent.has(s.id));
+  if (!pool.length) pool = songs.filter(s => !bgmBad(s, avoid));
+  return pool[Math.random() * pool.length | 0];
+}
+function bgmPlay() {
+  const s = bgmHist[bgmPos]; if (!s || !bgm) return;
+  bgm.loadVideoById({ videoId: s.id, startSeconds: 0 });
+  bgm.setVolume(bgmVolume()); bgm.unMute();
+  $("bgmNow").textContent = `🎵 ${s.song} · ${s.title}`;
+  $("bgmNow").title = `${s.title} - ${s.song}`;
+}
+function bgmSkip() {
+  if (!bgm) return;
+  bgmUserPaused = false;   // choosing another song means you want to hear it
+  const avoid = bgmAvoid();
+  while (bgmPos < bgmHist.length - 1 && bgmBad(bgmHist[bgmPos + 1], avoid)) bgmHist.splice(bgmPos + 1, 1);
+  if (bgmPos < bgmHist.length - 1) bgmPos++;
+  else { const s = bgmPick(); if (!s) return; bgmHist.push(s); bgmPos = bgmHist.length - 1; }
+  bgmPlay();
+}
+function bgmBack() {
+  if (!bgm) return;
+  // a few seconds in: back to the start of this song (like a music player); otherwise the song before
+  bgmUserPaused = false;
+  if ((bgm.getCurrentTime?.() || 0) > 5 || bgmPos <= 0) { bgm.seekTo(0, true); bgm.playVideo(); return; }
+  const avoid = bgmAvoid(); let p = bgmPos - 1;
+  while (p >= 0 && bgmBad(bgmHist[p], avoid)) p--;
+  if (p < 0) { bgm.seekTo(0, true); return; }
+  bgmPos = p; bgmPlay();
+}
+// called whenever the game moves on: play during the guessing part of a silent mode, pause otherwise
+async function bgmUpdate() {
+  const q = S?.qs?.[S.i];
+  bgmWant = !!(q && S.phase !== "reveal" && S.phase !== "done" && (isTiles(q) || q.kind === "Frame"));
+  $("bgmCtl").classList.toggle("hidden", !bgmWant);
+  if (!bgmWant) { if (bgm?.pauseVideo) bgm.pauseVideo(); return; }
+  await bgmEnsure();
+  if (!bgmWant) return;
+  if (bgmBad(bgmHist[bgmPos])) { const keep = bgmUserPaused; bgmSkip(); bgmUserPaused = keep && !!bgmHist[bgmPos]; return; }   // swapped songs stay paused if you paused   // nothing playing yet, or it's from this question's anime
+  bgm.setVolume(bgmVolume());
+  if (!bgmUserPaused) bgm.playVideo();   // stays paused if you paused it
+}
+$("bgmNext").onclick = () => bgmSkip();
+$("bgmPlay").onclick = () => {
+  if (!bgm?.getPlayerState) return;
+  const st = bgm.getPlayerState();
+  if (st === 1 || st === 3) { bgmUserPaused = true; bgm.pauseVideo(); }
+  else { bgmUserPaused = false; if (bgmHist[bgmPos]) bgm.playVideo(); else bgmSkip(); }
+};
+$("bgmVol").oninput = () => { if (bgm?.setVolume) { bgm.setVolume(bgmVolume()); if (+$("bgmVol").value > 0) bgm.unMute(); } localStorage.setItem("aoq-bgmvol", $("bgmVol").value); };
+$("bgmBack").onclick = () => bgmBack();
+
+/* ===================== STATE ===================== */
+let S = null;          // current game
+let tick = null, advanceTimer = null, loadTimeout = null;
+function setTier(i) {
+  const t = TIERS[i], rs = document.documentElement.style;
+  rs.setProperty("--tier", t.color); rs.setProperty("--tier-fg", t.fg); rs.setProperty("--tier-edge", t.edge); rs.setProperty("--tier-ink", t.ink);
+  $("levelLbl").classList.toggle("dark", !!t.dark);
+  $("levelName").textContent = TIERS[i].name;
+  $("levelMeter").innerHTML = [0, 1, 2, 3, 4].map(n => `<i${n <= i ? ' class="f"' : ""}></i>`).join("");
+  const l = $("levelLbl"); l.classList.remove("pop"); void l.offsetWidth; l.classList.add("pop");   // replay the pop-in
+}
+
+/* --- abstract background, a new colour each song --- */
+let lastHue = -999;
+function paintBg() {
+  let h; do { h = Math.random() * 360 | 0; } while (Math.abs(((h - lastHue + 540) % 360) - 180) < 50);
+  lastHue = h;
+  const st = $("stage").style, R = (a, b) => a + Math.random() * (b - a);
+  st.setProperty("--bg1", `hsl(${h} 85% 55%)`); st.setProperty("--bg2", `hsl(${h} 78% 40%)`); st.setProperty("--bg3", `hsl(${(h + 12) % 360} 92% 66%)`);
+  const r = () => `${R(30, 70)}% ${R(30, 70)}% ${R(30, 70)}% ${R(30, 70)}% / ${R(30, 70)}% ${R(30, 70)}% ${R(30, 70)}% ${R(30, 70)}%`;
+  let html = "";
+  for (let i = 0; i < 5; i++) { const s = R(18, 48); html += `<div class="blob${i % 2 ? " dark" : ""}" style="left:${R(-15, 85)}%;top:${R(-25, 80)}%;width:${s}%;aspect-ratio:${R(.8, 1.4)};border-radius:${r()};opacity:${R(.45, .8)};transform:rotate(${R(0, 360)}deg)"></div>`; }
+  for (let i = 0; i < 2; i++) { const s = R(10, 18); html += `<div class="stripes" style="left:${R(0, 85)}%;top:${R(10, 80)}%;width:${s}%;aspect-ratio:1"></div>`; }
+  for (let i = 0; i < 3; i++) { const s = R(6, 12); html += `<div class="blob" style="left:${R(5, 90)}%;top:${R(5, 90)}%;width:${s}%;aspect-ratio:1;border-radius:50%;opacity:.5"></div>`; }
+  html += `<div class="dots" style="left:2%;top:4%;width:${R(14, 20)}%;height:${R(10, 20)}%"></div>`;
+  html += `<div class="dots" style="left:${R(55, 62)}%;bottom:3%;width:${R(14, 20)}%;height:4%"></div>`;
+  html += `<div class="frame" style="right:3%;top:5%;width:15%;height:11%"></div>`;
+  html += `<div class="pill" style="right:${R(5, 15)}%;top:${R(0, 8)}%;width:16%;height:4%;transform:rotate(-30deg)"></div>`;
+  $("bg").innerHTML = html;
+}
+
+/* --- waveform: white bars that pulse in clusters while the song plays --- */
+const WAVE_N = 64;
+$("wave").innerHTML = "<b></b>".repeat(WAVE_N);
+let waveTimer = null;
+function waveStart() {
+  waveStop();
+  const bars = [...$("wave").children], centres = [0, 0, 0].map(() => ({ x: Math.random(), v: (Math.random() - .5) * .04 }));
+  waveTimer = setInterval(() => {
+    for (const c of centres) { c.x += c.v; if (c.x < 0 || c.x > 1) c.v *= -1; if (Math.random() < .03) c.x = Math.random(); }
+    const live = isPlaying();   // bars go flat while paused
+    bars.forEach((b, i) => {
+      const x = i / WAVE_N; let e = 0;
+      if (!live) { b.style.height = "2%"; return; }
+      for (const c of centres) e = Math.max(e, Math.exp(-((x - c.x) ** 2) / .004));
+      b.style.height = (2 + e * (35 + Math.random() * 65)) + "%";
+    });
+  }, 110);
+}
+function waveStop() { clearInterval(waveTimer); waveTimer = null; for (const b of $("wave").children) b.style.height = "2%"; }
+function glitch() { const s = $("stage"); s.classList.remove("glitch"); void s.offsetWidth; s.classList.add("glitch"); setTimeout(() => s.classList.remove("glitch"), 450); }
+function show(id) { for (const s of ["setup", "game", "results", "statsPage", "boardPage"]) $(s).classList.toggle("hidden", s !== id); }
+
+/* ===================== SETUP UI ===================== */
+// Song categories. Each list comes from its own generated file (openings.js, endings.js).
+// Characters / Locations modes: one entry per anime with its pictures (in "chars", best-known first).
+// Its level, accepted answers and reveal video come from the song lists.
+const isTiles = q => q?.kind === "Characters" || q?.kind === "Locations";
+function buildCharacterList() { return buildTileList(window.CHARACTERS || [], c => c.chars); }
+function buildLocationList() {
+  const covers = Object.fromEntries((window.CHARACTERS || []).map(c => [c.title, c.cover]));
+  return buildTileList((window.LOCATIONS || []).map(l => ({ ...l, cover: covers[l.title] || "" })), l => l.places);
+}
+// One Frame mode: one entry per anime (sequels with the same cast merged, as in Characters),
+// with every usable frame from its opening and ending videos (frames.js says which frames are usable).
+function buildFrameList() {
+  const F = window.FRAMES || {}, songs = [...(window.OPENINGS || []).map(o => ({ ...o, k: "Opening" })), ...(window.ENDINGS || []).map(o => ({ ...o, k: "Ending" }))];
+  const group = {};   // title -> main title
+  for (const c of window.CHARACTERS || []) for (const n of [c.title, ...(c.also || [])]) group[n] = c.title;
+  const by = {};
+  for (const o of songs) {
+    const g = group[o.title] || o.title;
+    const e = by[g] || (by[g] = { title: g, names: new Set([g]), answers: new Set([g]), tiers: [], frames: [] });
+    e.names.add(o.title); (o.answers || []).forEach(a => e.answers.add(a)); e.tiers.push(o.tier);
+    const fr = !o.audioOnly && F[o.id];
+    if (fr) for (const n of fr.n) e.frames.push({ id: o.id, q: fr.q, n, song: o.song, k: o.k });
+  }
+  return Object.values(by).filter(e => e.frames.length).map(e => ({ title: e.title, tier: Math.min(...e.tiers), answers: [...e.answers, ...e.names], frames: e.frames }));
+}
+function buildTileList(entries, pics) {
+  const songs = [...(window.OPENINGS || []), ...(window.ENDINGS || [])];
+  return entries.map(c => {
+    const names = [c.title, ...(c.also || [])];   // "also": sequels with the same cast, accepted as answers too
+    const rel = songs.filter(o => names.includes(o.title));
+    const answers = [...new Set([...names, ...rel.flatMap(o => o.answers || [])])];
+    // reveal: the anime's best-known opening, a real video if there is one, otherwise its audio over the cover
+    const vid = (window.OPENINGS || []).filter(o => names.includes(o.title)).sort((a, b) => !!a.audioOnly - !!b.audioOnly || a.tier - b.tier)[0];
+    return { title: c.title, tier: rel.length ? Math.min(...rel.map(o => o.tier)) : 2, answers, chars: pics(c), cover: c.cover, id: vid?.id || "", audioOnly: !vid || !!vid.audioOnly };
+  });
+}
+const CATS = {
+  openings:   { list: window.OPENINGS || [], kind: "Opening", file: "openings.js", h1: "Anime Opening Quiz", sub: "Hear the opening. Guess the anime before the timer runs out.", noun: "songs", one: "opening" },
+  endings:    { list: window.ENDINGS || [],  kind: "Ending",  file: "endings.js", h1: "Anime Ending Quiz", sub: "Hear the ending. Guess the anime before the timer runs out.", noun: "songs", one: "ending" },
+  frames:     { list: buildFrameList(), kind: "Frame", file: "frames.js", h1: "Guess the Anime from One Frame", sub: "One still from the anime. Name it, then reveal to watch the scene.", noun: "anime", one: "anime" },
+  locations:  { list: buildLocationList(), kind: "Locations", file: "locations.js", h1: "Guess the Anime by 4 Locations", sub: "Click to show the places one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
+  characters: { list: buildCharacterList(), kind: "Characters", file: "characters.js", h1: "Guess the Anime by 4 Characters", sub: "Click to show the characters one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
+};
+let cat = localStorage.getItem("aoq-cat") in CATS ? localStorage.getItem("aoq-cat") : "openings";
+let OPS = CATS[cat].list;
+$("catOpCount").textContent = `${CATS.openings.list.length} songs`;
+$("catEdCount").textContent = CATS.endings.list.length ? `${CATS.endings.list.length} songs` : "Loading list…";
+$("catFrCount").textContent = CATS.frames.list.length ? `${CATS.frames.list.length} anime` : "Loading list…";
+$("catLoCount").textContent = CATS.locations.list.length ? `${CATS.locations.list.length} anime` : "Loading list…";
+$("catChCount").textContent = CATS.characters.list.length ? `${CATS.characters.list.length} anime` : "Loading list…";
+function setCat(c) {
+  cat = c; OPS = CATS[c].list; localStorage.setItem("aoq-cat", c);
+  for (const b of document.querySelectorAll(".cat[data-cat]")) b.classList.toggle("on", mode === "builtin" && b.dataset.cat === c);
+  $("tierChips").innerHTML = TIERS.map((t, i) => `<div class="tierchip${t.dark ? " dark" : ""}" style="--c:${t.color};--ci:${t.ink}">
+      <span class="tnum">${String(i + 1).padStart(2, "0")}</span>
+      <span class="tname">${t.name}</span>
+      <span class="tmeter">${[0, 1, 2, 3, 4].map(n => `<i${n <= i ? ' class="f"' : ""}></i>`).join("")}</span>
+      <span class="tcount"><b>${OPS.filter(o => o.tier === i).length}</b> ${CATS[c].noun}</span>
+    </div>`).join("");
+  $("h1Text").textContent = CATS[c].h1; $("h1Text").dataset.text = CATS[c].h1;
+  $("subKind").textContent = CATS[c].sub;
+  $("endlessKind").textContent = CATS[c].one;
+  $("startNoun").textContent = CATS[c].noun;
+  document.title = CATS[c].h1;
+  if (MP?.host && MP.inRoom) mpLobbyOut();   // online: show the room the new category
+}
+// Fixed rules, like the reference video
+const GUESS_SECONDS = 12, SONGS_PER_LEVEL = 10;
+let mode = "builtin";   // "builtin" (category buttons) or "custom" (own YouTube links)
+function setMode(m) {
+  mode = m;
+  $("paneBuiltin").classList.toggle("hidden", m !== "builtin"); $("paneCustom").classList.toggle("hidden", m !== "custom");
+  for (const b of document.querySelectorAll(".cat[data-cat]")) b.classList.toggle("on", m === "builtin" && b.dataset.cat === cat);
+  $("lnkCustom").textContent = m === "custom" ? "Back to the built-in songs" : "Make your own quiz from YouTube links";
+}
+setCat(cat);
+for (const b of document.querySelectorAll(".cat[data-cat=openings], .cat[data-cat=endings], .cat[data-cat=characters], .cat[data-cat=locations], .cat[data-cat=frames]")) b.onclick = () => { setCat(b.dataset.cat); setMode("builtin"); };
+$("lnkCustom").onclick = e => { e.preventDefault(); setMode(mode === "custom" ? "builtin" : "custom"); };
+$("customText").value = localStorage.getItem("aoq-custom") || "";
+$("customText").oninput = () => localStorage.setItem("aoq-custom", $("customText").value);
+
+function parseCustom(text) {
+  const out = [], bad = [];
+  text.split(/\r?\n/).forEach((line, n) => {
+    if (!line.trim() || line.trim().startsWith("#")) return;
+    const [names, link, lvl] = line.split("|").map(s => (s || "").trim());
+    const id = ytId(link || "");
+    const answers = (names || "").split("/").map(s => s.trim()).filter(Boolean);
+    if (!id || !answers.length) { bad.push(n + 1); return; }
+    const tier = Math.min(4, Math.max(0, (parseInt(lvl) || 1) - 1));
+    out.push({ title: answers[0], answers, tier, src: "yt", id, start: 0 });
+  });
+  return { out, bad };
+}
+
+// the current category as playable questions; k = its place in the list (online games send k instead of the whole question)
+const buildPool = () => OPS.map((o, k) => ({ k, title: o.title, song: o.song, answers: o.answers, tier: o.tier, src: "yt", id: o.id, start: o.start || 0, audioOnly: !!o.audioOnly, cover: o.cover || "", chars: o.chars, frames: o.frames, kind: CATS[cat].kind }));
+async function startGame(endless) {
+  $("setupErr").textContent = "";
+  const online = !!(MP?.inRoom && MP.host);   // hosting an online room: everyone gets these questions
+  if (online) { endless = false; if (mode !== "builtin") setMode("builtin"); }
+  let qs = [];
+  let pool;
+  if (mode === "builtin") {
+    if (!OPS.length) { $("setupErr").textContent = `The ${cat} list (${CATS[cat].file}) isn't ready yet.`; return; }
+    pool = buildPool();
+  } else {
+    const { out, bad } = parseCustom($("customText").value);
+    if (bad.length) { $("setupErr").textContent = `Couldn't read line ${bad.join(", ")}: each line needs a title and a YouTube link.`; return; }
+    if (!out.length) { $("setupErr").textContent = "Add at least one line first."; return; }
+    pool = out;
+  }
+  // Endless: skill based. Starts at Very Easy; questions are picked one at a time from your current level (see endlessStep).
+  // Normal: levels go up in order; songs are random inside each level.
+  // Avoid two openings of the same anime in a row where possible.
+  const per = mode === "builtin" ? (online ? MP.count / 5 : SONGS_PER_LEVEL) : Infinity;
+  if (endless) qs = [];
+  else for (let t = 0; t < 5; t++) {
+    let lvl = shuffle(pool.filter(q => q.tier === t));
+    if (per !== Infinity) {   // pick distinct anime first, then fill up
+      const seen = new Set(), first = [], rest = [];
+      for (const q of lvl) (seen.has(q.title) ? rest : first).push(q), seen.add(q.title);
+      lvl = first.concat(rest).slice(0, per);
+    }
+    for (let i = 1; i < lvl.length; i++) if (lvl[i].title === lvl[i - 1].title) {
+      const j = lvl.findIndex((q, k) => k > i && q.title !== lvl[i].title); if (j > 0) [lvl[i], lvl[j]] = [lvl[j], lvl[i]];
+    }
+    qs.push(...lvl);
+  }
+  const btns = [$("btnStart"), $("btnEndless")];
+  try { btns.forEach(b => b.disabled = true); $("setupErr").textContent = "Loading YouTube…"; await ensureYT(); $("setupErr").textContent = ""; }
+  catch (e) { $("setupErr").textContent = e.message; return; }
+  finally { btns.forEach(b => b.disabled = false); }
+  S = { qs, i: -1, results: [], time: GUESS_SECONDS, failStreak: 0, endless, pool, level: 0, lvlOk: 0, lvlBad: 0, queues: {}, lvlMove: "" };
+  if (online && MP?.inRoom) mpHostStarted();   // sends the questions (and the random picks inside them) to everyone
+  $("ytWrap").classList.remove("hidden");
+  $("vid").classList.add("hidden");
+  show("game"); mpGameUI();
+  next();
+}
+// Endless is skill based: 3 right at your level moves you up a level, 2 wrong drops you back down.
+// Both counts start again whenever the level changes. Very Hard is the top, Very Easy the bottom.
+const LEVEL_UP = 3, LEVEL_DOWN = 2;
+function endlessStep() {
+  const r = S.results[S.results.length - 1];
+  S.lvlMove = "";
+  if (r && r.q === S.qs[S.i - 1] && r.ok !== null && !r.counted) {   // the answer to the question just played (skipped ones don't count)
+    r.counted = true;
+    r.ok ? S.lvlOk++ : S.lvlBad++;
+    if (S.lvlOk >= LEVEL_UP) { if (S.level < 4) { S.level++; S.lvlMove = "up"; } S.lvlOk = S.lvlBad = 0; }
+    else if (S.lvlBad >= LEVEL_DOWN) { if (S.level > 0) { S.level--; S.lvlMove = "down"; } S.lvlOk = S.lvlBad = 0; }
+  }
+  S.qs.push(endlessPick(S.level));
+}
+// next question from a level: each level is a shuffled queue, refilled when it runs out; no anime twice in a row
+function endlessPick(level) {
+  let t = level;
+  for (let d = 0; d < 5; d++) {   // a level with nothing in it (e.g. own links): use the nearest level that has something
+    if (S.pool.some(q => q.tier === level - d)) { t = level - d; break; }
+    if (S.pool.some(q => q.tier === level + d)) { t = level + d; break; }
+  }
+  const prev = S.qs[S.qs.length - 1]?.title;
+  let qu = S.queues[t];
+  if (!qu?.length) qu = S.queues[t] = shuffle(S.pool.filter(q => q.tier === t));
+  const k = qu.findIndex(q => q.title !== prev);
+  return qu.splice(k >= 0 ? k : 0, 1)[0];
+}
+// keep the same anime from playing twice in a row
+function spreadOut(list) {
+  for (let i = 1; i < list.length; i++) if (list[i].title === list[i - 1].title) {
+    const j = list.findIndex((q, k) => k > i && q.title !== list[i].title); if (j > 0) [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+$("btnStart").onclick = () => startGame(false);
+$("btnEndless").onclick = () => startGame(true);
+
+function endlessHud() {
+  const move = S.lvlMove === "up" ? `<b style="color:var(--t0)">⬆ Level up!</b> ` : S.lvlMove === "down" ? `<b style="color:var(--t4)">⬇ Level down</b> ` : "";
+  const dots = (n, of, c) => Array.from({ length: of }, (_, i) => `<span style="color:${i < n ? c : "#ffffff30"}">●</span>`).join("");
+  return `${move}∞ <b style="color:${TIERS[S.level].ink}">${TIERS[S.level].name}</b> · #${S.i + 1} · ` +
+    `<span title="${LEVEL_UP} right to go up">${dots(S.lvlOk, LEVEL_UP, "var(--t0)")}</span> <span title="${LEVEL_DOWN} wrong to go down">${dots(S.lvlBad, LEVEL_DOWN, "var(--t4)")}</span>`;
+}
+
+/* ===================== GAME LOOP ===================== */
+function clearTimers() { cancelAnimationFrame(tick); clearTimeout(advanceTimer); clearTimeout(loadTimeout); tick = advanceTimer = loadTimeout = null; }
+function stopMedia() {
+  const v = $("vid"); v.pause(); v.removeAttribute("src"); v.load();
+  if (ytPlayer?.stopVideo) ytPlayer.stopVideo();
+}
+async function next() {
+  clearTimers(); stopMedia();
+  S.i++;
+  if (S.i >= S.qs.length) {
+    if (!S.endless) return finish();
+    endlessStep();   // endless: move up / down a level, then pick the next question from it
+  }
+  const q = S.qs[S.i];
+  S.phase = "loading"; S.locked = false;
+  if (S.mp && MP?.host) mpHostNewQ();
+  bgmUpdate();
+  if (S.i > 0) glitch();
+  $("stage").classList.remove("revealed");
+  paintBg(); setTier(q.tier); waveStop();
+  $("qnum").textContent = S.i + 1;
+  $("counter").innerHTML = S.endless ? endlessHud() : `${S.i + 1} / ${S.qs.length}`;
+  $("scoreLbl").textContent = scoreText();
+  $("answerBox").classList.remove("hidden"); $("revealBox").classList.add("hidden");
+  $("guess").value = ""; $("guess").disabled = false; suggHide();
+  $("timerFill").style.width = "0%";
+  $("btnReveal").classList.remove("ready");
+  resetFlagUI();
+  // audio-only songs (no usable opening video): show the anime's cover art in the reveal card instead
+  $("coverImg").classList.toggle("hidden", !(q.audioOnly && q.cover));
+  const vc = document.querySelector(".vcard"), hasCover = !!(q.audioOnly && q.cover);
+  vc.classList.toggle("has-cover", hasCover);
+  if (hasCover) { $("coverImg").src = q.cover; vc.style.setProperty("--cover", `url("${q.cover}")`); } else $("coverImg").removeAttribute("src");
+  const isCh = isTiles(q);
+  $("stage").classList.toggle("chars", isCh);
+  $("stage").classList.toggle("locs", q.kind === "Locations");
+  $("stage").classList.toggle("frame", q.kind === "Frame");
+  if (q.kind === "Frame") { document.querySelector(".player").classList.add("hidden"); $("btnNextChar").classList.add("hidden"); $("guess").focus(); return startFrame(q); }
+  $("btnNextChar").textContent = q.kind === "Locations" ? "🏯 Next location" : "👤 Next character";
+  document.querySelector(".player").classList.toggle("hidden", isCh);   // nothing to play until the reveal
+  $("btnNextChar").classList.toggle("hidden", !isCh); $("btnNextChar").disabled = false;
+  if (isCh) { $("guess").focus(); return startChars(q); }
+  $("status").textContent = "Loading song…";
+  $("guess").focus();
+
+  loadTimeout = setTimeout(() => skipBroken(q, "the video didn't start"), 15000);
+  // Load muted, jump to a random point once YouTube knows the length, then unmute and start the timer.
+  S.ytStep = "first";
+  ytPlayer.mute();
+  ytPlayer.setVolume($("vol").value * 100);
+  ytPlayer.loadVideoById({ videoId: q.id, startSeconds: q.start });
+}
+/* --- characters mode --- */
+// No timer: the Hard character shows first, and each click opens the next one (Medium, Easy, Very Easy).
+// The fewer characters you needed, the more points a right answer is worth.
+const CH_PTS = [4, 3, 2, 1];
+// One character per tile, from rank ranges of the anime's most-favourited characters:
+// Very Easy = top 2, Easy = 3rd-4th, Medium = 5th-7th, Hard = 8th-12th (squeezed if the anime has fewer).
+function pickFour(chars) {
+  const n = chars.length, used = new Set();
+  const ranges = n >= 12 ? [[7, 11], [4, 6], [2, 3], [0, 1]] : [[Math.floor(n * .6), n - 1], [Math.floor(n * .35), Math.floor(n * .6) - 1], [1, Math.floor(n * .35) - 1], [0, 0]];
+  return ranges.map(([a, b]) => {
+    b = Math.max(a, Math.min(b, n - 1));
+    let opts = []; for (let i = a; i <= b; i++) if (!used.has(i)) opts.push(i);
+    if (!opts.length) opts = chars.map((_, i) => i).filter(i => !used.has(i));
+    const i = opts[Math.random() * opts.length | 0]; used.add(i); return chars[i];
+  });
+}
+const chTiles = () => [...$("cgrid").children];
+/* --- one frame mode --- */
+async function startFrame(q) {
+  S.frame = q.frames[S.mpX?.[S.i]?.f] || q.frames[Math.random() * q.frames.length | 0];   // online: the host's pick
+  const img = $("frameImg");
+  $("status").textContent = "Loading frame…";
+  await new Promise(r => { img.onload = img.onerror = r; img.src = `https://i.ytimg.com/vi/${S.frame.id}/${S.frame.q}${S.frame.n}.jpg`; setTimeout(r, 6000); });
+  if (!S || S.qs[S.i] !== q || S.phase !== "loading") return;
+  $("status").textContent = "";
+  S.phase = "guess"; S.failStreak = 0;
+}
+// reveal: play the scene the frame came from (YouTube's frames are at 1/4, 1/2 and 3/4 of the video), with sound
+function playFrameScene(f) {
+  ytPlayer.loadVideoById({ videoId: f.id, startSeconds: 0 }); ytPlayer.unMute();
+  let tries = 0;
+  const iv = setInterval(() => {
+    const d = ytPlayer.getDuration?.() || 0;
+    if (d > 0) { ytPlayer.seekTo(Math.max(0, d * f.n / 4 - 2), true); clearInterval(iv); }
+    else if (++tries > 50) clearInterval(iv);
+  }, 200);
+}
+async function startChars(q) {
+  const hp = S.mpX?.[S.i]?.p;   // online: the host's picks, so everyone sees the same four
+  S.picks = Array.isArray(hp) && hp.length === 4 && hp.every(k => q.chars[k]) ? hp.map(k => q.chars[k]) : pickFour(q.chars);   // [Hard, Medium, Easy, Very Easy]
+  chTiles().forEach((t, k) => {
+    t.classList.remove("open");
+    const c = S.picks[k];
+    t.querySelector(".pic").src = c.img; t.querySelector(".bgimg").src = c.img;
+  });
+  $("cbarFill").style.width = "0%";
+  $("status").textContent = "Loading characters…";
+  await Promise.race([Promise.all(S.picks.map(c => new Promise(r => { const im = new Image(); im.referrerPolicy = "no-referrer"; im.onload = im.onerror = r; im.src = c.img; }))), sleep(5000)]);
+  if (!S || S.qs[S.i] !== q || S.phase !== "loading") return;
+  $("status").textContent = "";
+  S.phase = "guess"; S.failStreak = 0; S.opened = 0;
+  chOpenNext();
+}
+function chOpenNext() {
+  if (!S || S.phase !== "guess" || S.locked || S.opened >= 4) return;
+  S.opened++;
+  chTiles().forEach((t, k) => { t.classList.toggle("open", k < S.opened); t.classList.toggle("next", k === S.opened); });
+  $("cbarFill").style.width = 25 * S.opened + "%";
+  $("btnNextChar").disabled = S.opened >= 4;
+  if (S.opened >= 4) { $("status").textContent = S.mp ? "That's all four! Type your guess and press Enter to lock in." : "That's all four! Type your guess and click Reveal."; if (!S.mp) $("btnReveal").classList.add("ready"); }
+  else $("status").textContent = "";
+  $("guess").focus();
+}
+$("cgrid").addEventListener("click", e => { if (e.target.closest(".ctile:not(.open)")) chOpenNext(); });
+$("btnNextChar").onclick = () => chOpenNext();// points for a right answer: set by how many tiles were open when you locked in (or revealed)
+const chPoints = () => CH_PTS[Math.max(1, S.locked ? S.lockOpened : S.opened) - 1];
+function scoreText() {
+  if (isTiles(S?.qs[0])) return `Points ${S.results.reduce((a, r) => a + (r.pts || 0), 0)}`;
+  return `Score ${S ? S.results.filter(r => r.ok).length : 0}`;
+}
+
+// Pick two 6-second clips: one from the first half of the song, one from the second half.
+const CLIP = GUESS_SECONDS / 2;
+// One continuous 12 s clip from the middle of the song (the two halves play back to back).
+function pickClips(d) {
+  if (!(d > 0)) return [0, CLIP];
+  const a = Math.max(0, d / 2 - CLIP);
+  return [a, a + CLIP];
+}
+// clip position (0..12 s) <-> time in the video
+const clipToVideo = p => p < CLIP ? S.clips[0] + p : S.clips[1] + (p - CLIP);
+function ytState(st) {
+  if (!S || S.phase !== "loading" || st !== YT.PlayerState.PLAYING) return;
+  const q = S.qs[S.i];
+  if (S.ytStep === "first") {           // still muted: choose the clips and jump to the first one
+    // endings: the first 12 s of the song in one go; openings: 12 s from the middle of the song
+    S.clips = q.kind === "Ending" ? [0, CLIP] : pickClips(ytPlayer.getDuration());
+    S.ytStep = "seeking";
+    ytPlayer.seekTo(S.clips[0], true);
+    setTimeout(() => { if (S && S.qs[S.i] === q && S.ytStep === "seeking") ytGo(); }, 900); // in case no new PLAYING event comes
+    return;
+  }
+  if (S.ytStep) ytGo();
+}
+function ytGo() { S.ytStep = null; S.seg = 0; S.clipPos = 0; ytPlayer.unMute(); startCountdown(); }function ytError(code) { if (S && S.phase === "loading") skipBroken(S.qs[S.i], `YouTube error ${code} (the video may block embedding)`); }
+
+async function skipBroken(q, why) {
+  if (S.qs[S.i] !== q || S.phase !== "loading") return;
+  if (S.mp) {   // online: don't run ahead of the others; wait for the reveal
+    clearTimers(); S.phase = "timeup";
+    $("status").innerHTML = `<span class="err">Couldn't play this one: ${why}. Waiting for the others…</span>`;
+    mpDone(); return;
+  }
+  clearTimers(); S.phase = "skipping";
+  S.failStreak++;
+  $("status").innerHTML = `<span class="err">Skipped “${q.title}”: ${why}</span>`;
+  S.results.push({ q, ok: null, guess: "" });
+  await sleep(1800);
+  if (S && S.qs[S.i] === q && S.phase === "skipping") next();   // unless the player went Home meanwhile
+}
+
+function startCountdown() {
+  clearTimeout(loadTimeout);
+  S.phase = "guess"; S.failStreak = 0;
+  $("status").textContent = ""; waveStart();
+  // Only 12 s of audio exist while guessing: clip 1 (6 s) then clip 2 (6 s).
+  // The timer bar is simply how far you are through those 12 s.
+  const loop = () => {
+    if (!["guess", "timeup"].includes(S.phase)) return;
+    if (!dragging && isPlaying()) {
+      const t = ytPlayer.getCurrentTime();
+      if (S.seg === 0) {
+        S.clipPos = Math.max(0, t - S.clips[0]);
+        if (S.clipPos >= CLIP) { S.seg = 1; S.clipPos = CLIP; if (Math.abs(t - S.clips[1]) > 0.5) ytPlayer.seekTo(S.clips[1], true); }   // no jump when the clips are back to back
+      } else {
+        S.clipPos = CLIP + Math.max(0, t - S.clips[1]);
+        if (S.clipPos >= GUESS_SECONDS) { S.clipPos = GUESS_SECONDS; ytPlayer.pauseVideo(); if (S.phase === "guess") timeUp(); }
+      }
+    }
+    $("timerFill").style.width = Math.min(100, 100 * S.clipPos / GUESS_SECONDS) + "%";
+    tick = requestAnimationFrame(loop);
+  };
+  tick = requestAnimationFrame(loop);
+}
+// move to a point inside the 12 s of clips
+function clipSeek(p) {
+  p = Math.min(GUESS_SECONDS - 0.05, Math.max(0, p));
+  S.seg = p < CLIP ? 0 : 1; S.clipPos = p;
+  ytPlayer.seekTo(clipToVideo(p), true);
+}
+
+// The 12 s are used up: audio stops, wait for the player to click Reveal
+function timeUp() {
+  S.phase = "timeup";
+  if (S.mp) {   // online: the answer shows for everyone once all players are done (or the host reveals)
+    $("status").textContent = S.locked ? "Time's up! Waiting for the others…" : "Time's up! Lock in your answer now (Enter).";
+    return mpDone();
+  }
+  $("status").textContent = "Time's up! Click Reveal when you're ready.";
+  $("btnReveal").classList.add("ready");
+}
+function reveal() {
+  if (S.phase !== "guess" && S.phase !== "timeup") return;
+  clearTimers(); S.phase = "reveal"; bgmUpdate();
+  $("btnReveal").classList.remove("ready"); $("status").textContent = "";
+  const q = S.qs[S.i], guess = $("guess").value.trim();
+  const ok = isCorrect(guess, [...(q.answers || [q.title]), (window.JAPANESE || {})[q.title]].filter(Boolean));
+  const isCh = isTiles(q);
+  S.revealWorth = isCh ? chPoints() : 1;   // what the players' "+" buttons add for this question
+  S.results.push({ q, ok, guess, pts: isCh && ok ? chPoints() : 0 });
+  recordStat(q, { seen: 1, correct: ok ? 1 : 0 });
+  resetFlagUI();
+  waveStop();
+  if (q.kind === "Frame") {
+    document.querySelector(".player").classList.remove("hidden");
+    playFrameScene(S.frame);
+  } else if (isCh) {
+    // show every character, then pop up the anime's opening (or its cover if there's no video)
+    chTiles().forEach(t => t.classList.add("open"));
+    document.querySelector(".player").classList.remove("hidden");
+    if (q.id) { ytPlayer.loadVideoById({ videoId: q.id, startSeconds: 0 }); ytPlayer.unMute(); }
+  } else {
+    // the whole song is now available: play it from the first clip
+    ytPlayer.seekTo(S.clips ? S.clips[0] : 0, true); ytPlayer.playVideo();
+  }
+  $("caption").textContent = q.kind === "Frame" ? `${q.title} - ${S.frame.k}: ${S.frame.song}` : q.song && !isCh ? `${q.title} - ${q.song}` : q.title;
+  $("stage").classList.add("revealed");
+  $("guess").disabled = true;
+  $("answerBox").classList.add("hidden"); $("revealBox").classList.remove("hidden");
+  $("verdict").className = "verdict " + (ok ? "ok" : "no");
+  $("verdict").textContent = ok ? (isCh ? `✓ Correct! +${chPoints()} point${chPoints() > 1 ? "s" : ""}` : "✓ Correct!") : guess ? `✗ You said “${guess}”` : "✗ No answer";
+  $("revTitle").textContent = q.title;
+  $("revSong").textContent = isCh ? `${q.kind}: ${S.picks.map(c => c.n).join(" · ")}` : q.kind === "Frame" ? `From the ${S.frame.k.toLowerCase()}: “${S.frame.song}”` : q.song ? `${q.kind || "Opening"}: “${q.song}”` : "";
+  $("btnOverride").classList.toggle("hidden", ok);
+  $("btnOverride").textContent = "I actually got it";
+  $("scoreLbl").textContent = scoreText();
+  $("btnNext").focus();   // the reveal stays up until you click Next (or press Enter/Space)
+  if (S.mp) mpReportAns();   // online: tell the host how you did
+}
+
+function finish() {
+  clearTimers(); stopMedia(); waveStop(); S.phase = "done"; bgmUpdate();
+  if (document.fullscreenElement) document.exitFullscreen();   // results are shown outside the full-screen game
+  const played = S.results.filter(r => r.ok !== null), correct = played.filter(r => r.ok).length;
+  const pct = played.length ? Math.round(correct / played.length * 100) : 0;
+  const ranks = [[90, "Legendary Otaku 👑"], [75, "Anime Veteran"], [55, "Seasoned Watcher"], [35, "Weekend Watcher"], [0, "Casual Viewer"]];
+  $("finPct").textContent = pct + "%";
+  const isChGame = isTiles(S.qs[0]);
+  $("finRaw").textContent = `${correct} of ${played.length} ${isChGame ? "anime" : "songs"}` + (isChGame ? ` · ${S.results.reduce((a, r) => a + (r.pts || 0), 0)} points` : "") + (S.results.length > played.length ? ` (${S.results.length - played.length} skipped because they didn't load)` : "");
+  $("finRank").textContent = played.length ? ranks.find(([m]) => pct >= m)[1] : "No songs loaded";
+  $("finBars").innerHTML = TIERS.map((t, i) => {
+    const rs = played.filter(r => r.q.tier === i); if (!rs.length) return "";
+    const c = rs.filter(r => r.ok).length;
+    return `<div class="bar"><span style="color:${t.ink}">${t.name}</span><div class="track"><div class="fill" style="width:${c / rs.length * 100}%;background:${t.color};box-shadow:inset 0 0 0 1.5px ${t.ink}"></div></div><span>${c}/${rs.length}</span></div>`;
+  }).join("");
+  $("finList").innerHTML = S.results.map((r, n) => `<div><span>${n + 1}. ${r.q.title}</span><span>${r.ok === null ? "⚠ skipped" : r.ok ? "✓" : "✗ " + (r.guess ? "“" + r.guess.replace(/</g, "&lt;") + "”" : "—")}</span></div>`).join("");
+  show("results");
+  mpRenderFinal();
+}
+
+/* ===================== CONTROLS ===================== */
+$("guess").addEventListener("keydown", e => {
+  if (suggKey(e)) return;   // arrows / Enter / Tab / Esc inside the answer dropdown
+  if (e.key !== "Enter") return;
+  lockIn();
+});
+function lockIn() {
+  if ((S?.phase !== "guess" && S?.phase !== "timeup") || S.locked) return;
+  S.locked = true; $("guess").disabled = true; suggHide();
+  const tiles = isTiles(S.qs[S.i]);
+  if (tiles) S.lockOpened = Math.max(1, S.opened);
+  if (S.mp) {
+    $("status").textContent = (tiles ? `Locked in for +${chPoints()} if you're right!` : "Locked in!") + " Waiting for the others…";
+    if (MP?.host) $("btnReveal").focus();
+    return mpDone();
+  }
+  $("btnReveal").focus();
+  $("status").textContent = tiles ? `Locked in for +${chPoints()} if you're right! Click Reveal.` : "Locked in! Click Reveal when you're ready.";
+}
+
+/* --- player bar: pause / play, drag to move around the song --- */
+const isPlaying = () => ytPlayer?.getPlayerState?.() === 1;
+const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const canControl = () => S && ["guess", "timeup", "reveal"].includes(S.phase);
+let dragging = false;
+const isPaused = () => [2, 0, 5].includes(ytPlayer?.getPlayerState?.());   // paused, ended or cued
+const guessing = () => S && (S.phase === "guess" || S.phase === "timeup");
+function togglePause() {
+  if (!canControl()) return;
+  if (guessing() && isTiles(S.qs[S.i])) return;   // nothing plays while guessing characters
+  if (!isPaused()) return ytPlayer.pauseVideo();
+  if (guessing() && S.clipPos >= GUESS_SECONDS - 0.05) clipSeek(0);   // at the end of the 12 s: replay from the start
+  ytPlayer.playVideo();
+}
+$("btnPause").onclick = togglePause;
+// While guessing, the bar covers only the 12 s of clips; after the reveal it covers the whole song.
+$("seek").addEventListener("input", () => { dragging = true; $("tCur").textContent = fmt(+$("seek").value); });
+$("seek").addEventListener("change", () => {
+  if (canControl()) guessing() ? clipSeek(+$("seek").value) : ytPlayer.seekTo(+$("seek").value, true);
+  dragging = false;
+});
+setInterval(() => {
+  const ok = canControl() && ytPlayer?.getDuration;
+  $("btnPause").disabled = $("seek").disabled = !ok;
+  $("seekWrap").classList.toggle("split", !!ok && guessing() && S.clips && S.clips[1] - S.clips[0] > CLIP + 0.5);
+  if (!ok) { $("btnPause").textContent = "⏸"; if (!dragging) { $("seek").value = 0; $("tCur").textContent = "0:00"; $("tDur").textContent = "0:00"; } return; }
+  $("btnPause").textContent = isPaused() ? "▶" : "⏸";
+  if (dragging) return;
+  const g = guessing(), d = g ? GUESS_SECONDS : ytPlayer.getDuration(), t = g ? S.clipPos : ytPlayer.getCurrentTime();
+  $("seek").max = d || 100; $("seek").value = t || 0; $("tCur").textContent = fmt(t); $("tDur").textContent = fmt(d);
+}, 200);
+// online: the host's Reveal shows the answer to everyone; for other players the button locks in their answer
+$("btnReveal").onclick = () => S?.mp ? (MP?.host ? mpRevealAll() : lockIn()) : reveal();
+// online: only the host moves the game on, and everyone follows
+function advance() {
+  if (S?.mp) {
+    if (!MP?.host) return;
+    mpSendAll(S.i + 1 >= S.qs.length ? { t: "end" } : { t: "q", i: S.i + 1 });
+  }
+  next();
+}
+$("btnNext").onclick = () => advance();
+$("btnOverride").onclick = () => {
+  const r = S.results[S.results.length - 1]; r.ok = !r.ok;
+  if (isTiles(r.q)) r.pts = r.ok ? chPoints() : 0;
+  $("btnOverride").textContent = r.ok ? "Undo" : "I actually got it";
+  $("verdict").className = "verdict " + (r.ok ? "ok" : "no");
+  $("verdict").textContent = r.ok ? "✓ Counted as correct" : (r.guess ? `✗ You said “${r.guess}”` : "✗ No answer");
+  $("scoreLbl").textContent = scoreText();
+  if (S.mp) mpReportAns();   // online: send the corrected result to the host
+};
+$("vol").oninput = () => { $("vid").volume = +$("vol").value; if (ytPlayer?.setVolume) ytPlayer.setVolume($("vol").value * 100); localStorage.setItem("aoq-vol", $("vol").value); };
+if (localStorage.getItem("aoq-vol")) $("vol").value = localStorage.getItem("aoq-vol");
+$("btnQuit").onclick = () => {
+  if (S.phase === "done") return;
+  if (S.mp) { if (MP?.host) mpSendAll({ t: "end" }); else mpLeave(); }   // online: the host ends it for everyone; others leave the room
+  finish();
+};
+$("btnAgain").onclick = () => goHome();
+// Home: stop whatever is playing and go back to the start screen
+function goHome() {
+  if (S?.mp && S.phase !== "done") { if (MP?.host) mpSendAll({ t: "end" }); else mpLeave(); }   // online, mid-game: same as Quit
+  if (S) { clearTimers(); stopMedia(); waveStop(); S.phase = "done"; }
+  S = null; bgmUpdate();
+  if (document.fullscreenElement) document.exitFullscreen();
+  $("stage").classList.remove("revealed", "chars", "locs", "frame");
+  document.querySelector(".player").classList.remove("hidden");
+  show("setup");
+  boardCountLabel();
+  window.scrollTo(0, 0);
+}
+$("btnHome").onclick = goHome;
+// Full screen: the game section only (Esc or the button again to leave)
+function toggleFull() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else $("game").requestFullscreen?.().catch(() => {});
+}
+$("btnFull").onclick = toggleFull;
+document.addEventListener("fullscreenchange", () => { $("game").classList.toggle("fs", document.fullscreenElement === $("game")); (document.fullscreenElement === $("game") ? $("game") : $("topleft")).appendChild($("bgmCtl")); $("btnFull").textContent = document.fullscreenElement ? "✕ Exit full screen" : "⛶ Full screen"; });
+document.addEventListener("keydown", e => {
+  const typing = ["guess", "customText", "flagNote", "statsSearch"].some(id => document.activeElement === $(id)) || !!document.activeElement?.closest?.(".pcard, #boardBody");
+  if (typing) return;
+  if (e.key === " " && canControl()) { e.preventDefault(); togglePause(); return; }   // Space = pause / play
+  if ((e.key === "f" || e.key === "F") && !$("game").classList.contains("hidden")) { toggleFull(); return; }   // F = full screen
+  if (S?.phase === "reveal" && e.key === "Enter" && document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); advance(); }
+});
+
+/* ===================== PLAYERS (scoreboard at the bottom, saved in this browser) ===================== */
+// "+N" adds what the current question is worth: Characters / Locations = the tile points (4, 3, 2 or 1,
+// by how many pictures were showing when the guess was locked in or revealed); everything else = its level
+// (Very Easy 1, Easy 2, Medium 3, Hard 4, Very Hard 5).
+// "−1" takes a point off, for fixing mistakes.
+const PL_KEY = "aoq-players";
+let players = (() => { try { return JSON.parse(localStorage.getItem(PL_KEY)) || []; } catch { return []; } })();
+const savePlayers = () => localStorage.setItem(PL_KEY, JSON.stringify(players));
+// Leaderboard log: one entry per point change {n: name, p: points (+/-), d: day, m: match, id: player}.
+// A "match" runs from when players are added (or scores reset) to the next reset, so a name's games = its matches.
+const BOARD_KEY = "aoq-board";
+const loadBoard = () => { try { return JSON.parse(localStorage.getItem(BOARD_KEY)) || []; } catch { return []; } };
+const saveBoard = b => localStorage.setItem(BOARD_KEY, JSON.stringify(b));
+const newId = () => Math.random().toString(36).slice(2, 9);
+let matchId = localStorage.getItem("aoq-match") || newId();
+localStorage.setItem("aoq-match", matchId);
+const newMatch = () => { matchId = newId(); localStorage.setItem("aoq-match", matchId); };
+players.forEach(p => p.id ||= newId());
+function boardAdd(p, pts) {
+  if (!pts) return;
+  const b = loadBoard(); b.push({ n: p.name.trim() || "Player", p: pts, d: today(), m: matchId, id: p.id }); saveBoard(b);
+}
+// renaming a player moves their points in this match to the new name
+function boardRename(p) {
+  const b = loadBoard(); let ch = false;
+  for (const e of b) if (e.id === p.id && e.m === matchId) { e.n = p.name.trim() || "Player"; ch = true; }
+  if (ch) saveBoard(b);
+}
+function questionWorth() {
+  const q = S?.qs?.[S.i];
+  if (!q) return 1;
+  if (!isTiles(q)) return (q.tier || 0) + 1;
+  if (S.phase === "reveal") return S.revealWorth || 1;
+  return chPoints();
+}
+function renderPlayers() {
+  const on = players.length > 0;
+  document.body.classList.toggle("has-players", on); $("game").classList.toggle("has-players", on);
+  $("pbar").classList.toggle("hidden", !on);
+  $("btnPlayers").textContent = on ? "👥 Players ✓" : "👥 Players";
+  const w = questionWorth();
+  $("pbar").innerHTML = players.map((p, i) => `
+    <div class="pcard" data-i="${i}">
+      <button class="pdel" data-act="del" title="Remove this player">✕</button>
+      <input value="${esc(p.name)}" data-act="name" maxlength="20" title="Click to rename">
+      <div class="pts">${p.pts}</div>
+      <div class="pbtns"><button class="psub" data-act="sub" title="Take a point off">−1</button><button class="padd" data-act="add" title="Add what this question is worth">+${w}</button></div>
+    </div>`).join("") +
+    `<div class="ptools"><button class="ghost" data-act="new">＋ Player</button><button class="ghost" data-act="reset" title="Set everyone back to 0">Reset scores</button></div>`;
+}
+// keep the "+N" labels in step with the tiles as they open
+setInterval(() => { if (players.length) { const w = "+" + questionWorth(); for (const b of $("pbar").querySelectorAll(".padd")) if (b.textContent !== w) b.textContent = w; } }, 250);
+$("pbar").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const act = b.dataset.act, card = b.closest(".pcard"), i = card ? +card.dataset.i : -1;
+  if (act === "add" || act === "sub") {
+    const before = players[i].pts;
+    players[i].pts = Math.max(0, players[i].pts + (act === "add" ? questionWorth() : -1));
+    boardAdd(players[i], players[i].pts - before);
+    savePlayers(); renderPlayers();
+    const c = $("pbar").querySelector(`.pcard[data-i="${i}"]`); c?.classList.add("bump");
+  } else if (act === "del") { players.splice(i, 1); savePlayers(); renderPlayers(); }
+  else if (act === "new") { players.push({ name: `Player ${players.length + 1}`, pts: 0, id: newId() }); savePlayers(); renderPlayers(); }
+  else if (act === "reset") { if (confirm("Set every player's points back to 0?")) { players.forEach(p => p.pts = 0); newMatch(); savePlayers(); renderPlayers(); } }
+});
+$("pbar").addEventListener("input", e => {
+  if (e.target.dataset.act !== "name") return;
+  const p = players[+e.target.closest(".pcard").dataset.i]; p.name = e.target.value; savePlayers(); boardRename(p);
+});
+$("pbar").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.act === "name") e.target.blur(); });
+// the Players button: first click adds two players; after that it shows / hides the scoreboard
+$("btnPlayers").onclick = () => {
+  if (!players.length) { newMatch(); players = [{ name: "Player 1", pts: 0, id: newId() }, { name: "Player 2", pts: 0, id: newId() }]; savePlayers(); renderPlayers(); return; }
+  $("pbar").classList.toggle("hidden");
+};
+setTimeout(renderPlayers);   // after the rest of the script has loaded (it uses esc() from below)
+
+/* ===================== LEADERBOARD ===================== */
+// Names are grouped when they match after ignoring case, accents, spaces and symbols ("Asim", "asim ", "Asím"),
+// or when they're one typo apart (two for long names), as long as any numbers in them are the same
+// (so "Player 1" and "Player 2" stay apart).
+const nameKey = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function editDist(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function similar(a, b) {
+  if (a === b) return true;
+  if (a.replace(/\D/g, "") !== b.replace(/\D/g, "")) return false;
+  const n = Math.min(a.length, b.length);
+  if (n < 3) return false;                       // very short names must match exactly ("Al" vs "Ali")
+  if (n === 3 && a.length === b.length) return false;   // 3 letters: only a missing letter ("Jak" = "Jack"), not a swap ("Tom" ≠ "Tim")
+  return editDist(a, b) <= (n >= 8 ? 2 : 1);
+}
+let boardRange = "all", boardEditing = false;
+function boardGroups(entries) {
+  const keys = {};                               // key -> {spellings, points, matches}
+  for (const e of entries) {
+    const k = nameKey(e.n) || "player";
+    const g = keys[k] || (keys[k] = { keys: [k], names: {}, pts: 0, matches: new Set() });
+    g.names[e.n] = (g.names[e.n] || 0) + Math.abs(e.p); g.pts += e.p; if (e.m !== "edit") g.matches.add(e.m);
+  }
+  // join similar keys together (the most-played first, so typos join the usual spelling)
+  const list = Object.entries(keys).sort((a, b) => Object.values(b[1].names).reduce((x, y) => x + y, 0) - Object.values(a[1].names).reduce((x, y) => x + y, 0));
+  const groups = [];
+  for (const [k, g] of list) {
+    const into = groups.find(G => G.keys.some(x => similar(x, k)));
+    if (!into) { groups.push(g); continue; }
+    into.keys.push(k); into.pts += g.pts; g.matches.forEach(m => into.matches.add(m));
+    for (const [n, c] of Object.entries(g.names)) into.names[n] = (into.names[n] || 0) + c;
+  }
+  return groups.map(g => {
+    const spellings = Object.entries(g.names).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    return { name: spellings[0], aka: spellings.slice(1), keys: g.keys, pts: g.pts, games: g.matches.size };
+  }).filter(g => g.pts > 0 || boardEditing).sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name));
+}
+function renderBoard() {
+  for (const b of document.querySelectorAll("#boardRanges button")) b.classList.toggle("on", b.dataset.range === boardRange);
+  const r = RANGES[boardRange];
+  const rows = boardGroups(loadBoard().filter(e => !r.days || (e.d && e.d >= daysAgo(r.days - 1))));
+  const medal = ["🥇", "🥈", "🥉"];
+  let rank = 0, last = null;
+  $("boardBody").innerHTML = rows.map((g, i) => {
+    if (g.pts !== last) { rank = i + 1; last = g.pts; }         // ties share a rank
+    const aka = g.aka.length ? `<div class="aka">also as ${g.aka.map(esc).join(", ")}</div>` : "";
+    if (boardEditing) {
+      const others = rows.filter(o => o !== g).map(o => `<option value="${esc(o.name)}">${esc(o.name)}</option>`).join("");
+      return `<tr data-i="${i}"><td class="rk">${rank}</td><td><input class="bname" value="${esc(g.name)}" maxlength="20" title="Rename (Enter to save)">${aka}` +
+        (others ? `<div><select class="bmerge"><option value="">Merge into…</option>${others}</select></div>` : "") +
+        `</td><td>${g.games}</td><td><div class="bedit"><button class="ghost" data-act="sub">−1</button><input class="bpts" type="number" value="${g.pts}" title="Type a new total (Enter to save)"><button class="ghost" data-act="add">+1</button><button class="ghost" data-act="del" title="Remove from the leaderboard">🗑</button></div></td></tr>`;
+    }
+    return `<tr class="${rank <= 3 ? "top" + rank : ""}"><td class="rk">${medal[rank - 1] || rank}</td><td><b>${esc(g.name)}</b>${aka}</td><td>${g.games}</td><td class="pts">${g.pts}</td></tr>`;
+  }).join("");
+  boardRows = rows;
+  $("boardEmpty").textContent = rows.length ? "" : `No points scored ${r.label} yet. Add players in a game with the 👥 Players button.`;
+}
+// ---- editing ----
+// Points changes are saved as extra entries (dated today, not counted as games), so "This week" and
+// "This month" change by the same amount. Renaming, merging and removing apply to every date.
+let boardRows = [];
+const inGroup = (g, name) => { const k = nameKey(name) || "player"; return g.keys.some(x => similar(x, k)); };
+function boardSetName(g, name) {
+  name = name.trim(); if (!name || name === g.name) return renderBoard();
+  const b = loadBoard(); for (const e of b) if (inGroup(g, e.n)) e.n = name; saveBoard(b);
+  for (const p of players) if (inGroup(g, p.name)) { p.name = name; } savePlayers(); renderPlayers();   // keep the in-game cards in step
+  renderBoard(); boardCountLabel();
+}
+function boardAdjust(g, delta) {
+  if (!delta) return;
+  const b = loadBoard(); b.push({ n: g.name, p: delta, d: today(), m: "edit", id: "" }); saveBoard(b); renderBoard();
+}
+$("boardBody").addEventListener("click", e => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  const g = boardRows[+btn.closest("tr").dataset.i];
+  if (btn.dataset.act === "add") boardAdjust(g, 1);
+  else if (btn.dataset.act === "sub") boardAdjust(g, -1);
+  else if (btn.dataset.act === "del" && confirm(`Remove ${g.name} and all their points from the leaderboard?`)) {
+    saveBoard(loadBoard().filter(x => !inGroup(g, x.n))); renderBoard(); boardCountLabel();
+  }
+});
+$("boardBody").addEventListener("change", e => {
+  const tr = e.target.closest("tr"), g = boardRows[+tr.dataset.i];
+  if (e.target.classList.contains("bname")) boardSetName(g, e.target.value);
+  else if (e.target.classList.contains("bpts")) { const v = Math.round(+e.target.value); if (Number.isFinite(v)) boardAdjust(g, v - g.pts); else renderBoard(); }
+  else if (e.target.classList.contains("bmerge") && e.target.value) {
+    if (confirm(`Merge ${g.name} into ${e.target.value}? Their points and games are added together.`)) boardSetName(g, e.target.value); else renderBoard();
+  }
+});
+$("boardBody").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input")) e.target.blur(); });
+$("btnEditBoard").onclick = () => {
+  boardEditing = !boardEditing;
+  $("btnEditBoard").classList.toggle("on", boardEditing);
+  $("btnEditBoard").textContent = boardEditing ? "✓ Done editing" : "✏️ Edit leaderboard";
+  renderBoard();
+};
+function boardCountLabel() { const n = boardGroups(loadBoard()).length; $("btnBoard").title = n ? `${n} player${n === 1 ? "" : "s"} ranked by points` : "Players ranked by points"; }
+for (const b of document.querySelectorAll("#boardRanges button")) b.onclick = () => { boardRange = b.dataset.range; renderBoard(); };
+$("btnBoard").onclick = () => { goHome(); renderBoard(); show("boardPage"); };
+$("btnResetBoard").onclick = () => {
+  if (!confirm("Clear the whole leaderboard? This can't be undone.")) return;
+  saveBoard([]); renderBoard(); boardCountLabel();
+};
+setTimeout(boardCountLabel);
+
+/* ===================== STATS (saved in this browser, one record per song played) ===================== */
+// Each record: { d: "YYYY-MM-DD" (local day, null for old undated stats), t: anime, s: song, tier, n: songs, c: correct }
+const LOG_KEY = "aoq-log";
+const dayStr = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+const today = () => dayStr(new Date());
+const daysAgo = n => { const dt = new Date(); dt.setDate(dt.getDate() - n); return dayStr(dt); };
+function loadLog() { try { return JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch { return []; } }
+function saveLog(log) { localStorage.setItem(LOG_KEY, JSON.stringify(log)); }
+// Stats saved before daily tracking had no dates: keep them, counted in "All time" only.
+(function migrateOldStats() {
+  const old = localStorage.getItem("aoq-stats"); if (!old) return;
+  try {
+    const log = loadLog();
+    for (const e of Object.values(JSON.parse(old))) if (e.seen > 0) log.unshift({ d: null, t: e.title, s: e.song, tier: e.tier, n: e.seen, c: e.correct });
+    saveLog(log);
+  } catch {}
+  localStorage.removeItem("aoq-stats");
+})();
+// d.seen = 1: a new song was played. d.seen = 0: "I actually got it" changed the last answer.
+function recordStat(q, d) {
+  const log = loadLog();
+  if (d.seen) log.push({ d: today(), t: q.title, s: q.song || "", k: q.kind === "Ending" ? "ED" : q.kind === "Characters" ? "CH" : q.kind === "Locations" ? "LO" : q.kind === "Frame" ? "FR" : "OP", tier: q.tier, n: 1, c: d.correct > 0 ? 1 : 0 });
+  else {
+    for (let i = log.length - 1; i >= 0; i--) if (log[i].t === q.title && log[i].s === (q.song || "")) { log[i].c = Math.max(0, Math.min(log[i].n, log[i].c + d.correct)); break; }
+  }
+  saveLog(log);
+}
+const pctColor = p => p >= 75 ? "var(--t0)" : p >= 50 ? "var(--t2)" : p >= 25 ? "var(--t3)" : "var(--t4)";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const RANGES = { today: { label: "today", days: 1 }, week: { label: "this week", days: 7 }, month: { label: "this month", days: 30 }, all: { label: "all time", days: null } };
+let statsRange = "week";
+function inRange(rec) {
+  const r = RANGES[statsRange];
+  if (!r.days) return true;
+  return rec.d && rec.d >= daysAgo(r.days - 1);
+}
+function renderStats() {
+  for (const b of document.querySelectorAll("#statsRanges button")) b.classList.toggle("on", b.dataset.range === statsRange);
+  const all = loadLog(), recs = all.filter(inRange);
+  // merge records into one entry per song (openings and endings kept apart)
+  const opsMap = {};
+  for (const r of recs) { const k = `${r.t}|${r.s}|${r.k || "OP"}`; const e = opsMap[k] || (opsMap[k] = { title: r.t, song: r.s, k: r.k || "OP", tier: r.tier, seen: 0, correct: 0 }); e.seen += r.n; e.correct += r.c; e.tier = r.tier; }
+  const ops = Object.values(opsMap);
+  const seen = ops.reduce((a, e) => a + e.seen, 0), correct = ops.reduce((a, e) => a + e.correct, 0);
+  const byAnime = {};
+  for (const e of ops) (byAnime[e.title] ||= { title: e.title, seen: 0, correct: 0, ops: [] }), byAnime[e.title].seen += e.seen, byAnime[e.title].correct += e.correct, byAnime[e.title].ops.push(e);
+  let rows = Object.values(byAnime);
+  const activeDays = new Set(recs.filter(r => r.d).map(r => r.d)).size;
+  $("statsSummary").innerHTML =
+    `<div><b>${seen}</b><span>songs played ${RANGES[statsRange].label}</span></div>` +
+    `<div><b>${seen ? Math.round(100 * correct / seen) : 0}%</b><span>success rate</span></div>` +
+    `<div><b>${rows.length}</b><span>different anime</span></div>` +
+    `<div><b>${activeDays}</b><span>day${activeDays === 1 ? "" : "s"} played</span></div>`;
+  renderDailyChart(all);
+  $("statsLevels").innerHTML = TIERS.map((t, i) => {
+    const l = ops.filter(e => e.tier === i), s = l.reduce((a, e) => a + e.seen, 0), c = l.reduce((a, e) => a + e.correct, 0);
+    if (!s) return "";
+    return `<div class="bar"><span style="color:${t.ink}">${t.name}</span><div class="track"><div class="fill" style="width:${100 * c / s}%;background:${t.color};box-shadow:inset 0 0 0 1.5px ${t.ink}"></div></div><span>${Math.round(100 * c / s)}%</span></div>`;
+  }).join("");
+  const q = $("statsSearch").value.trim().toLowerCase();
+  if (q) rows = rows.filter(r => r.title.toLowerCase().includes(q) || r.ops.some(o => o.song.toLowerCase().includes(q)));
+  const rate = r => r.correct / r.seen;
+  const sorts = { worst: (a, b) => rate(a) - rate(b) || b.seen - a.seen, best: (a, b) => rate(b) - rate(a) || b.seen - a.seen, most: (a, b) => b.seen - a.seen, az: (a, b) => a.title.localeCompare(b.title) };
+  rows.sort(sorts[$("statsSort").value]);
+  $("statsBody").innerHTML = rows.map(r => {
+    const p = Math.round(100 * rate(r));
+    const opsLine = r.ops.map(o => `${o.k !== "OP" ? `<span class="edtag">${o.k}</span>` : ""}${esc(o.k === "CH" ? "Characters" : o.k === "LO" ? "Locations" : o.k === "FR" ? "One frame" : o.song || "?")} ${o.correct}/${o.seen}`).join(" · ");
+    return `<tr><td><b>${esc(r.title)}</b><div class="ops">${opsLine}</div></td><td>${r.correct} / ${r.seen}</td>` +
+      `<td><div class="rate"><div class="track"><div class="fill" style="width:${p}%;background:${pctColor(p)}"></div></div><b>${p}%</b></div></td></tr>`;
+  }).join("");
+  $("statsEmpty").textContent = !ops.length ? `No songs played ${RANGES[statsRange].label} yet.` : !rows.length ? "No anime match that search." : "";
+}
+// One bar per day: height = songs played, green part = correct. Today view shows the last 7 days for context.
+function renderDailyChart(all) {
+  const r = RANGES[statsRange];
+  let n = r.days && r.days > 1 ? r.days : 7;
+  if (!r.days) {                                   // all time: from the first dated day (at most a year)
+    const first = all.map(x => x.d).filter(Boolean).sort()[0];
+    n = first ? Math.min(365, Math.max(7, Math.round((new Date(today()) - new Date(first)) / 864e5) + 1)) : 7;
+  }
+  const days = [];
+  for (let i = n - 1; i >= 0; i--) { const d = daysAgo(i); days.push({ d, n: 0, c: 0 }); }
+  const idx = Object.fromEntries(days.map((x, i) => [x.d, i]));
+  for (const rec of all) if (rec.d && rec.d in idx) { days[idx[rec.d]].n += rec.n; days[idx[rec.d]].c += rec.c; }
+  const max = Math.max(1, ...days.map(x => x.n));
+  const fmtDay = d => new Date(d + "T12:00").toLocaleDateString(undefined, n <= 7 ? { weekday: "short" } : { month: "short", day: "numeric" });
+  const labelEvery = n <= 7 ? 1 : n <= 31 ? 5 : Math.ceil(n / 8);
+  $("dailyChart").innerHTML = days.map((x, i) => {
+    const p = x.n ? Math.round(100 * x.c / x.n) : 0;
+    const tip = `${new Date(x.d + "T12:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}: ${x.n ? `${x.c} / ${x.n} correct (${p}%)` : "no songs played"}`;
+    const lbl = (i % labelEvery === 0 || i === n - 1) ? fmtDay(x.d) : "";
+    return `<div class="day${x.d === today() ? " today" : ""}" title="${esc(tip)}">` +
+      `<div class="col"><div class="stack" style="height:${100 * x.n / max}%"><div class="ok" style="height:${x.n ? 100 * x.c / x.n : 0}%"></div></div></div>` +
+      `<span>${lbl}</span></div>`;
+  }).join("");
+  $("dailyChart").style.setProperty("--n", n);
+  $("chartTitle").textContent = statsRange === "today" ? "Last 7 days" : `Songs per day, ${RANGES[statsRange].label}`;
+}
+$("statsSearch").oninput = renderStats;
+$("statsSort").onchange = renderStats;
+for (const b of document.querySelectorAll("#statsRanges button")) b.onclick = () => { statsRange = b.dataset.range; renderStats(); };
+$("btnStats").onclick = () => { goHome(); renderStats(); show("statsPage"); };
+$("btnResetStats").onclick = () => {
+  if (!confirm("Delete all your saved stats (every day)? This can't be undone.")) return;
+  localStorage.removeItem(LOG_KEY); renderStats();
+};
+/* ===================== FLAGS (saved to flags.txt by the local server) ===================== */
+async function sendFlag(q, reason, note) {
+  const data = { anime: q.title, song: q.kind === "Frame" ? `[FR] ${S.frame.id}/${S.frame.n} (${S.frame.k.toLowerCase()} “${S.frame.song}”)` : isTiles(q) ? (q.kind === "Locations" ? "[LO] " : "[CH] ") + (S.picks || []).map(c => c.n).join(", ") : (q.kind === "Ending" ? "[ED] " : "") + (q.song || ""), id: q.kind === "Frame" ? S.frame.id : q.id, reason, note: note || "" };
+  try {
+    const r = await fetch("/flag", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    if (!r.ok) throw new Error();
+    return true;
+  } catch {   // server not reachable: keep it in this browser so it isn't lost
+    const p = JSON.parse(localStorage.getItem("aoq-flags-pending") || "[]"); p.push(data);
+    localStorage.setItem("aoq-flags-pending", JSON.stringify(p));
+    return false;
+  }
+}
+let flagReason = "";
+function resetFlagUI() {
+  flagReason = ""; $("flagNote").value = ""; $("btnFlagSend").disabled = true;
+  $("flagPanel").classList.add("hidden");
+  $("btnFlag").classList.remove("done"); $("btnFlag").disabled = false; $("btnFlag").textContent = "🚩 Flag";
+  for (const b of $("flagReasons").children) b.classList.remove("on");
+}
+$("btnFlag").onclick = () => $("flagPanel").classList.toggle("hidden");
+for (const b of $("flagReasons").children) b.onclick = () => {
+  flagReason = b.dataset.r;
+  for (const x of $("flagReasons").children) x.classList.toggle("on", x === b);
+  $("btnFlagSend").disabled = false;
+};
+$("btnFlagSend").onclick = async () => {
+  if (!S || !flagReason) return;
+  const q = S.qs[S.i];
+  $("btnFlagSend").disabled = true;
+  const ok = await sendFlag(q, flagReason, $("flagNote").value.trim());
+  $("flagPanel").classList.add("hidden");
+  $("btnFlag").classList.add("done"); $("btnFlag").disabled = true;
+  $("btnFlag").textContent = ok ? "🚩 Flagged, thanks" : "🚩 Saved in this browser";
+};
+/* ===================== ANSWER DROPDOWN ===================== */
+// Every anime in every category (plus the current game's own, e.g. custom songs), so the list never
+// gives away which category the answer is in. Typing filters it; ↑/↓ choose, Enter or Tab fills it in.
+const sNorm = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
+const sFlat = s => sNorm(s).replace(/[^a-z0-9]/g, "");
+let SUGG_ALL = null, suggItems = [], suggOn = -1;
+function suggList() {
+  const by = new Map();
+  // searched: the anime's title and its Japanese title (japanese.js); not other names, not song names
+  const JP = window.JAPANESE || {};
+  const add = title => {
+    if (!title) return; const k = sFlat(title); if (!k || by.has(k)) return;
+    by.set(k, { title, keys: new Set([title, JP[title]].filter(Boolean)) });
+  };
+  if (!SUGG_ALL) {
+    for (const list of [window.OPENINGS, window.ENDINGS, window.CHARACTERS, window.LOCATIONS]) for (const o of list || []) {
+      add(o.title); (o.also || []).forEach(t => add(t));
+    }
+    SUGG_ALL = by;
+  }
+  const extra = (S?.qs || []).filter(q => !SUGG_ALL.has(sFlat(q.title)));
+  if (!extra.length) return SUGG_ALL;
+  const m = new Map(SUGG_ALL); for (const q of extra) { const k = sFlat(q.title); if (k && !m.has(k)) m.set(k, { title: q.title, keys: new Set([q.title, JP[q.title]].filter(Boolean)) }); }
+  return m;
+}
+function hilite(text, q) {
+  const i = sNorm(text).indexOf(sNorm(q).trim());
+  if (i < 0 || !q.trim()) return esc(text);
+  const n = sNorm(q).trim().length;
+  return esc(text.slice(0, i)) + "<b>" + esc(text.slice(i, i + n)) + "</b>" + esc(text.slice(i + n));
+}
+function suggHide() { $("sugg").classList.add("hidden"); $("guess").setAttribute("aria-expanded", "false"); suggItems = []; suggOn = -1; }
+function suggShow() {
+  const raw = $("guess").value, q = sFlat(raw), qw = sNorm(raw).trim();
+  if (!q || $("guess").disabled) return suggHide();
+  const hits = [];
+  for (const e of suggList().values()) {
+    let best = 9, via = null;
+    for (const k of e.keys) {
+      const f = sFlat(k); let s = 9;
+      if (f.startsWith(q)) s = 0;
+      else if (sNorm(k).split(/[^a-z0-9]+/).some((w, i, ws) => ws.slice(i).join("").startsWith(q))) s = 1;
+      else if (k === e.title && sNorm(k).includes(qw)) s = 2;   // mid-word matches: English title only, never across a space
+      if (s < best || (s === best && k === e.title)) { best = s; via = k; }
+    }
+    if (best < 9) hits.push({ e, s: best, via });
+  }
+  hits.sort((a, b) => a.s - b.s || (a.via !== a.e.title) - (b.via !== b.e.title) || a.e.title.length - b.e.title.length || a.e.title.localeCompare(b.e.title));
+  suggItems = hits.slice(0, 40); suggOn = -1;
+  const box = $("sugg");
+  box.innerHTML = suggItems.length
+    ? suggItems.map((h, i) => {
+        const alt = h.via !== h.e.title && !sFlat(h.e.title).includes(sFlat(h.via)) ? `<small>${hilite(h.via, qw)}</small>` : "";
+        return `<div role="option" data-i="${i}">${hilite(h.e.title, qw)}${alt}</div>`;
+      }).join("")
+    : `<div class="none">No anime matches “${esc(raw.trim())}”</div>`;
+  box.classList.remove("hidden"); $("guess").setAttribute("aria-expanded", "true");
+  // open upwards when there isn't room below (e.g. full screen)
+  box.classList.remove("up");
+  const r = $("guess").getBoundingClientRect(), need = box.offsetHeight + 12, below = window.innerHeight - r.bottom;
+  if (below < need && r.top > below) box.classList.add("up");
+  box.scrollTop = 0;
+}
+function suggMark(i) {
+  suggOn = i;
+  [...$("sugg").children].forEach((d, n) => d.classList.toggle("on", n === i));
+  $("sugg").children[i]?.scrollIntoView({ block: "nearest" });
+}
+function suggPick(i) {
+  const h = suggItems[i]; if (!h) return;
+  $("guess").value = h.e.title; suggHide(); $("guess").focus();
+}
+// returns true when the key was used by the dropdown
+function suggKey(e) {
+  const open = !$("sugg").classList.contains("hidden") && suggItems.length;
+  if (!open) return false;
+  if (e.key === "ArrowDown") { e.preventDefault(); suggMark((suggOn + 1) % suggItems.length); return true; }
+  if (e.key === "ArrowUp") { e.preventDefault(); suggMark((suggOn - 1 + suggItems.length) % suggItems.length); return true; }
+  if (e.key === "Escape") { suggHide(); return true; }
+  if ((e.key === "Enter" || e.key === "Tab") && suggOn >= 0) { e.preventDefault(); suggPick(suggOn); return true; }
+  if (e.key === "Tab" && suggItems.length) { e.preventDefault(); suggPick(0); return true; }
+  if (e.key === "Enter") suggHide();   // Enter with nothing highlighted: lock in what's typed, as before
+  return false;
+}
+$("guess").addEventListener("input", suggShow);
+$("guess").addEventListener("focus", () => { if ($("guess").value) suggShow(); });
+$("guess").addEventListener("blur", () => setTimeout(suggHide, 120));
+$("sugg").addEventListener("mousedown", e => {   // mousedown so it fires before the box loses focus
+  const d = e.target.closest("[data-i]"); if (!d) return;
+  e.preventDefault(); suggPick(+d.dataset.i);
+});
+
+/* ===================== ONLINE MULTIPLAYER ===================== */
+// Peer to peer: the host's browser is the room, found through PeerJS's free public server (no account needed).
+// The host picks the questions and moves the game on (reveal / next). Each player hears the song and judges
+// their own answer in their own browser, then sends the result to the host, who keeps the scores and sends
+// the scoreboard to everyone. Messages: hello, welcome, refuse, lobby, start, q, done, reveal, ans, board, end.
+var MP = null;   // var (not let) because setCat() looks at it before this part of the script has run
+const MP_PREFIX = "aoq-room-", MP_MAX = 12, MP_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const MP_CATNAME = { openings: "Openings", endings: "Endings", characters: "Characters", locations: "Locations", frames: "One Frame" };
+const mpRoomInUrl = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+function loadPeerJS() {
+  if (window.Peer) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+    s.onload = () => window.Peer ? res() : rej(new Error("Couldn't start online play."));
+    s.onerror = () => rej(new Error("Couldn't load online play. Check your internet connection."));
+    document.head.appendChild(s);
+  });
+}
+const mpErr = t => { const e = $("mpErr"); if (e) e.textContent = t || ""; };
+function mpErrText(err) {
+  const t = err?.type || "";
+  if (t === "peer-unavailable") return "There's no room with that code. Check it, and that the host still has the page open.";
+  if (["network", "server-error", "socket-error", "socket-closed", "disconnected"].includes(t)) return "Couldn't reach the online play server. Check your internet connection.";
+  if (t === "browser-incompatible") return "This browser can't play online. Try Chrome, Edge, Firefox or Safari.";
+  return `Something went wrong (${t || err?.message || "unknown"}).`;
+}
+function mpTakeName() {
+  const n = ($("mpNameIn")?.value || "").replace(/\s+/g, " ").trim().slice(0, 16);
+  if (!n) { mpErr("Type your name first."); $("mpNameIn")?.focus(); return null; }
+  localStorage.setItem("aoq-name", n);
+  return n;
+}
+function mpReset() {
+  const old = MP;
+  MP = null;   // first, so the close events that destroy() fires straight away are ignored
+  if (old) { clearTimeout(old.joinT); clearTimeout(old.autoT); try { old.peer?.destroy(); } catch {} }
+  if (!S || S.phase === "done") document.body.classList.remove("mp-game");
+  mpRender();
+}
+function mpLeave() { mpReset(); }   // closing the peer closes every connection, so the others notice at once
+
+/* --- the panel on the start page --- */
+function mpRender() {
+  const box = $("mpBox"); if (!box) return;
+  const inRoom = !!MP?.inRoom;
+  document.body.classList.toggle("mp-on", inRoom);
+  document.body.classList.toggle("mp-guest", inRoom && !MP.host);
+  if (!MP) {
+    box.innerHTML = `
+      <label class="mpname"><span>Your name</span><input type="text" id="mpNameIn" maxlength="16" placeholder="e.g. Asim" autocomplete="off" value="${esc(localStorage.getItem("aoq-name") || "")}"></label>
+      <div class="mpgrid">
+        <div class="mode"><button class="primary online" id="mpHostBtn">🌐 Host a room</button><p>Get a <b>room code</b> to send to your friends</p></div>
+        <div class="mode"><div class="mpjoin"><input type="text" id="mpCodeIn" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" value="${esc(mpRoomInUrl)}"><button class="primary" id="mpJoinBtn">Join</button></div><p>Type the <b>code</b> a friend sent you</p></div>
+      </div>
+      <p class="note err mperr" id="mpErr"></p>`;
+    $("mpHostBtn").onclick = mpHost;
+    $("mpJoinBtn").onclick = mpJoin;
+    $("mpCodeIn").addEventListener("keydown", e => { if (e.key === "Enter") mpJoin(); });
+    $("mpCodeIn").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+    return;
+  }
+  if (!inRoom) {
+    box.innerHTML = `<p class="mpconn">${MP.host ? "Opening a room…" : `Joining room <b>${esc(MP.code)}</b>…`}</p><p class="note err mperr" id="mpErr"></p>
+      <div class="row" style="justify-content:center"><button class="ghost" id="mpLeaveBtn">Cancel</button></div>`;
+    $("mpLeaveBtn").onclick = mpLeave;
+    return;
+  }
+  box.innerHTML = `
+    <div class="mproom">
+      <div class="mpcodewrap">
+        <span class="mpk">Room code</span><span class="mpcode">${esc(MP.code)}</span>
+        <button class="ghost" id="mpCopy">🔗 Copy invite link</button>
+      </div>
+      <div class="mpplayers" id="mpPlayers"></div>
+      ${MP.host ? `
+        <div class="mpcount"><span>Questions</span>${[10, 20, 30, 50].map(n => `<button class="ghost${MP.count === n ? " on" : ""}" data-n="${n}">${n}</button>`).join("")}</div>
+        <button class="primary mpstart" id="mpStartBtn">▶ Start online game</button>
+        <p class="mphint">Pick a category above, then start. Everyone gets the same questions; you reveal and move on for the room.</p>`
+      : `<p class="mphint" id="mpWaitMsg"></p>`}
+      ${/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? `<p class="mphint mplocal">This page is only on your computer for now, so the invite link works in your own browser tabs. Friends can join once the site is online.</p>` : ""}
+      <p class="note err mperr" id="mpErr"></p>
+      <div class="row" style="justify-content:center"><button class="ghost" id="mpLeaveBtn">Leave room</button></div>
+    </div>`;
+  $("mpLeaveBtn").onclick = mpLeave;
+  $("mpCopy").onclick = async () => {
+    const link = `${location.origin}${location.pathname}?room=${MP.code}`;
+    try { await navigator.clipboard.writeText(link); $("mpCopy").textContent = "✓ Link copied"; }
+    catch { $("mpCopy").textContent = link; }
+    setTimeout(() => { if ($("mpCopy")) $("mpCopy").textContent = "🔗 Copy invite link"; }, 2500);
+  };
+  if (MP.host) {
+    for (const b of document.querySelectorAll(".mpcount button")) b.onclick = () => { MP.count = +b.dataset.n; mpRender(); mpLobbyOut(); };
+    $("mpStartBtn").onclick = () => { mpErr(""); if (MP.players.size < 2) return mpErr("Wait for at least one friend to join."); startGame(false); };
+  }
+  mpRenderPlayers();
+}
+function mpRenderPlayers() {
+  const el = $("mpPlayers"); if (!el || !MP) return;
+  const ps = MP.roster || [];
+  el.innerHTML = `<span class="mpk">${ps.length} player${ps.length === 1 ? "" : "s"}</span>` +
+    ps.map(p => `<span class="mpchip${p.id === MP.myId ? " me" : ""}">${p.host ? "👑 " : ""}${esc(p.name)}${p.id === MP.myId ? " (you)" : ""}</span>`).join("");
+  const w = $("mpWaitMsg");
+  if (w) w.innerHTML = `Waiting for <b>${esc(MP.hostName || "the host")}</b> to start · <b>${MP_CATNAME[cat] || cat}</b> · ${MP.count} questions`;
+}
+
+/* --- hosting --- */
+async function mpHost() {
+  const name = mpTakeName(); if (!name) return;
+  try { await loadPeerJS(); } catch (e) { return mpErr(e.message); }
+  MP = { host: true, inRoom: false, name, hostName: name, myId: "host", players: new Map(), count: 20, board: [], roster: [] };
+  mpRender();
+  const open = tries => {
+    const code = Array.from({ length: 4 }, () => MP_ALPHA[Math.random() * MP_ALPHA.length | 0]).join("");
+    const peer = new Peer(MP_PREFIX + code);
+    MP.peer = peer;
+    peer.on("open", () => {
+      if (MP?.peer !== peer) return peer.destroy();
+      MP.code = code; MP.inRoom = true;
+      MP.players.set("host", { id: "host", name, host: true, score: 0, ans: {}, st: "wait", gain: 0 });
+      mpRender(); mpLobbyOut();
+    });
+    peer.on("connection", c => mpHostConn(c));
+    peer.on("disconnected", () => { if (MP?.peer === peer && !peer.destroyed) peer.reconnect(); });   // lost the server only: players already in keep playing
+    peer.on("error", err => {
+      if (MP?.peer !== peer) return;
+      if (err.type === "unavailable-id" && tries < 5) { peer.destroy(); return open(tries + 1); }   // code taken: try another
+      if (err.type === "peer-unavailable") return;
+      if (!MP.inRoom) { mpReset(); mpErr(mpErrText(err)); }
+    });
+  };
+  open(0);
+}
+function mpHostConn(c) {
+  c.on("data", d => { if (MP?.host) mpHostData(c, d); });
+  c.on("close", () => mpHostDrop(c));
+  c.on("error", () => mpHostDrop(c));
+}
+function mpHostData(c, d) {
+  if (!d || typeof d !== "object") return;
+  if (d.t === "hello") {
+    const refuse = why => { c.send({ t: "refuse", why }); setTimeout(() => c.close(), 800); };
+    if (S?.mp && S.phase !== "done") return refuse("A game is already running in that room. Join when it ends.");
+    if (MP.players.size >= MP_MAX) return refuse(`That room is full (${MP_MAX} players).`);
+    const base = String(d.name || "").replace(/\s+/g, " ").trim().slice(0, 16) || "Player";
+    let name = base, k = 1;
+    while ([...MP.players.values()].some(p => p.name.toLowerCase() === name.toLowerCase())) name = `${base} ${++k}`;
+    MP.players.set(c.peer, { id: c.peer, name, conn: c, score: 0, ans: {}, st: "wait", gain: 0 });
+    c.send({ t: "welcome", id: c.peer, code: MP.code, name });
+    return mpLobbyOut();
+  }
+  const p = MP.players.get(c.peer); if (!p || p.conn !== c) return;
+  if (d.t === "done") mpHostDone(p.id, d.i);
+  else if (d.t === "ans") mpHostAns(p.id, d);
+}
+function mpHostDrop(c) {
+  if (!MP?.host) return;
+  const p = MP.players.get(c.peer); if (!p || p.conn !== c) return;
+  MP.players.delete(c.peer);
+  mpLobbyOut(); mpBoardOut(); mpCheckAllDone();
+}
+function mpSendAll(msg) { if (MP?.host) for (const p of MP.players.values()) if (p.conn?.open) try { p.conn.send(msg); } catch {} }
+function mpLobbyOut() {
+  if (!MP?.host || !MP.inRoom) return;
+  MP.roster = [...MP.players.values()].map(p => ({ id: p.id, name: p.name, host: !!p.host }));
+  mpSendAll({ t: "lobby", roster: MP.roster, cat, count: MP.count, hostName: MP.name });
+  mpRenderPlayers();
+}
+// called by startGame once the host's questions are picked
+function mpHostStarted() {
+  S.mp = true;
+  S.mpX = S.qs.map(q => isTiles(q) ? { p: pickFour(q.chars.map((_, k) => k)) } : q.kind === "Frame" ? { f: Math.random() * q.frames.length | 0 } : null);
+  for (const p of MP.players.values()) { p.score = 0; p.ans = {}; p.st = "wait"; p.gain = 0; }
+  mpSendAll({ t: "start", cat, list: S.qs.map((q, n) => ({ k: q.k, title: q.title, song: q.song || "", x: S.mpX[n] })) });
+}
+function mpHostNewQ() {
+  MP.revealed = false; clearTimeout(MP.autoT);
+  for (const p of MP.players.values()) { p.st = "wait"; p.gain = 0; }
+  mpBoardOut();
+}
+function mpHostDone(id, i) {
+  if (!S?.mp || i !== S.i || MP.revealed) return;
+  const p = MP.players.get(id); if (p && p.st === "wait") p.st = "locked";
+  mpBoardOut(); mpCheckAllDone();
+}
+// everyone locked in or out of time: reveal for the room (a little later if anyone ran out of time without locking in)
+function mpCheckAllDone() {
+  if (!MP?.host || !S?.mp || MP.revealed || !["loading", "guess", "timeup", "skipping"].includes(S.phase)) return;
+  if (![...MP.players.values()].every(p => p.st !== "wait")) return;
+  clearTimeout(MP.autoT);
+  MP.autoT = setTimeout(mpRevealAll, 1200);
+}
+function mpRevealAll() {
+  if (!MP?.host || !S?.mp || MP.revealed) return;
+  MP.revealed = true; clearTimeout(MP.autoT);
+  mpSendAll({ t: "reveal", i: S.i });
+  mpForceReveal();
+}
+function mpHostAns(id, d) {
+  const p = MP.players.get(id);
+  if (!p || !S?.mp || !Number.isInteger(d.i) || d.i < 0 || d.i >= S.qs.length) return;
+  const max = isTiles(S.qs[d.i]) ? 4 : 1, ok = !!d.ok;
+  p.ans[d.i] = { ok, pts: ok ? Math.max(1, Math.min(max, Math.round(+d.pts) || 1)) : 0 };
+  p.score = Object.values(p.ans).reduce((a, x) => a + x.pts, 0);
+  if (d.i === S.i) { p.st = ok ? "ok" : "no"; p.gain = p.ans[d.i].pts; }
+  mpBoardOut();
+}
+function mpBoardOut() {
+  if (!MP?.host) return;
+  MP.board = [...MP.players.values()].map(p => ({ id: p.id, name: p.name, host: !!p.host, score: p.score || 0, st: p.st || "wait", gain: p.gain || 0 }));
+  mpSendAll({ t: "board", rows: MP.board });
+  mpRenderBoard();
+  if (S?.phase === "done") mpRenderFinal();
+}
+
+/* --- joining --- */
+async function mpJoin() {
+  const name = mpTakeName(); if (!name) return;
+  const code = ($("mpCodeIn")?.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (code.length !== 4) { mpErr("Room codes are 4 letters or numbers."); return $("mpCodeIn")?.focus(); }
+  try { await loadPeerJS(); } catch (e) { return mpErr(e.message); }
+  MP = { host: false, inRoom: false, name, code, roster: [], count: 20, board: [] };
+  mpRender();
+  const peer = new Peer();
+  MP.peer = peer;
+  const fail = msg => { if (MP?.peer !== peer) return; const inGame = S?.mp && S.phase !== "done"; mpReset(); if (inGame) goHome(); mpErr(msg); };
+  peer.on("open", () => {
+    if (MP?.peer !== peer) return;
+    const conn = peer.connect(MP_PREFIX + code, { reliable: true, serialization: "json" });
+    MP.conn = conn;
+    conn.on("open", () => conn.send({ t: "hello", name }));
+    conn.on("data", d => { if (MP?.conn === conn) mpGuestData(d); });
+    conn.on("close", () => { if (MP?.conn === conn) fail(MP.inRoom ? "The host left, so the room closed." : "Couldn't join that room."); });
+    MP.joinT = setTimeout(() => { if (MP?.peer === peer && !MP.inRoom) fail("Couldn't reach that room. Check the code, and that the host still has the page open."); }, 15000);
+  });
+  peer.on("error", err => fail(mpErrText(err)));
+}
+function mpGuestData(d) {
+  if (!d || typeof d !== "object") return;
+  switch (d.t) {
+    case "welcome":
+      clearTimeout(MP.joinT);
+      MP.inRoom = true; MP.myId = String(d.id); MP.code = String(d.code || MP.code); MP.name = String(d.name || MP.name);
+      mpRender(); break;
+    case "refuse": {
+      const why = String(d.why || "Couldn't join that room.");
+      mpReset(); mpErr(why); break;
+    }
+    case "lobby":
+      MP.roster = Array.isArray(d.roster) ? d.roster.map(p => ({ id: String(p.id), name: String(p.name).slice(0, 20), host: !!p.host })) : [];
+      MP.count = +d.count || 20; MP.hostName = String(d.hostName || "").slice(0, 20);
+      if (d.cat in CATS && d.cat !== cat && !(S?.mp && S.phase !== "done")) setCat(d.cat);
+      mpRenderPlayers(); break;
+    case "start": mpGuestStart(d); break;
+    case "q":
+      if (!Number.isInteger(d.i)) break;
+      if (MP.starting || !S?.mp) { MP.pendingQ = d.i; break; }
+      if (d.i !== S.i && d.i < S.qs.length) { S.i = d.i - 1; next(); }
+      break;
+    case "reveal":
+      if (MP.starting) { MP.pendingReveal = d.i; break; }
+      if (S?.mp && d.i === S.i) mpForceReveal();
+      break;
+    case "board":
+      MP.board = Array.isArray(d.rows) ? d.rows.map(r => ({ id: String(r.id), name: String(r.name).slice(0, 20), host: !!r.host, score: +r.score || 0, st: String(r.st), gain: +r.gain || 0 })) : [];
+      mpRenderBoard();
+      if (S?.phase === "done") mpRenderFinal();
+      break;
+    case "end": if (S?.mp && S.phase !== "done") finish(); break;
+  }
+}
+async function mpGuestStart(d) {
+  if (!Array.isArray(d.list) || !d.list.length || !(d.cat in CATS)) return;
+  MP.starting = true; MP.pendingQ = 0; MP.pendingReveal = null;
+  if (S) { clearTimers(); stopMedia(); waveStop(); }
+  setMode("builtin"); setCat(d.cat);
+  const pool = buildPool();
+  const same = (a, e) => a && a.title === e.title && (a.song || "") === (e.song || "");
+  const qs = d.list.map(e => same(pool[e.k], e) ? pool[e.k] : pool.find(a => same(a, e)) || pool.find(a => a.title === e.title) || pool[e.k] || pool[0]);
+  try { await ensureYT(); } catch (e) { MP.starting = false; mpErr(e.message); return; }
+  if (!MP) return;
+  S = { qs, i: -1, results: [], time: GUESS_SECONDS, failStreak: 0, endless: false, pool, level: 0, lvlOk: 0, lvlBad: 0, queues: {}, lvlMove: "", mp: true, mpX: d.list.map(e => e.x || null) };
+  $("ytWrap").classList.remove("hidden"); $("vid").classList.add("hidden");
+  show("game"); mpGameUI();
+  MP.starting = false;
+  S.i = Math.min(MP.pendingQ || 0, qs.length - 1) - 1;
+  await next();
+  if (MP?.pendingReveal === S.i) mpForceReveal();
+}
+
+/* --- during the game (everyone) --- */
+// this player has locked in, run out of time, or couldn't load the question
+function mpDone() {
+  if (!S?.mp || !MP) return;
+  if (MP.host) mpHostDone("host", S.i);
+  else if (MP.conn?.open) MP.conn.send({ t: "done", i: S.i });
+}
+function mpForceReveal() {
+  if (["loading", "skipping"].includes(S.phase)) { clearTimers(); S.phase = "timeup"; }
+  if (S.phase === "guess" || S.phase === "timeup") reveal();
+}
+function mpReportAns() {
+  const r = S.results[S.results.length - 1]; if (!r || !MP) return;
+  const msg = { t: "ans", i: S.i, ok: !!r.ok, pts: r.ok ? (isTiles(r.q) ? r.pts || 1 : 1) : 0 };
+  if (MP.host) mpHostAns("host", msg);
+  else if (MP.conn?.open) MP.conn.send(msg);
+}
+function mpGameUI() {
+  const on = !!S?.mp, guest = on && !MP?.host;
+  document.body.classList.toggle("mp-game", on);
+  $("btnReveal").textContent = !on ? "Reveal" : guest ? "🔒 Lock in" : "Reveal for all";
+  $("btnNext").classList.toggle("hidden", guest);
+  $("mpWait").classList.toggle("hidden", !guest);
+  $("btnQuit").textContent = !on ? "Quit" : guest ? "Leave game" : "End game for all";
+  if (!on) $("mpBoard").classList.add("hidden");
+  mpRenderBoard();
+}
+function mpRenderBoard() {
+  const el = $("mpBoard"); if (!el) return;
+  const on = !!(S?.mp && MP);
+  el.classList.toggle("hidden", !on); if (!on) return;
+  const rows = (MP.board || []).slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  const unit = isTiles(S.qs[0]) ? "pts" : "";
+  const st = r => r.st === "ok" ? `<span class="st ok">✓ +${r.gain}</span>` : r.st === "no" ? `<span class="st no">✗</span>`
+    : r.st === "locked" ? `<span class="st lk" title="Done">🔒</span>` : `<span class="st wt" title="Still guessing">…</span>`;
+  el.innerHTML = `<div class="mphead"><span>🌐 Room <b>${esc(MP.code || "")}</b></span><span>${rows.length} player${rows.length === 1 ? "" : "s"}</span></div>
+    <div class="mprows">${rows.map((r, n) => `<div class="mprow${r.id === MP.myId ? " me" : ""}"><span class="rk">${n + 1}</span><span class="nm">${r.host ? "👑 " : ""}${esc(r.name)}</span>${st(r)}<span class="sc">${r.score}${unit ? ` <small>${unit}</small>` : ""}</span></div>`).join("")}</div>`;
+}
+function mpRenderFinal() {
+  const el = $("finMp"); if (!el) return;
+  const on = !!(S?.mp && MP?.board?.length);
+  el.classList.toggle("hidden", !on); if (!on) return;
+  const rows = MP.board.slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  const medal = ["🥇", "🥈", "🥉"], unit = isTiles(S.qs[0]) ? "points" : "correct";
+  let place = 0;
+  el.innerHTML = `<div class="mpk">Room ${esc(MP.code || "")} · final standings</div>` + rows.map((r, n) => {
+    if (n === 0 || r.score < rows[n - 1].score) place = n;   // ties share a place
+    return `<div class="mprow${r.id === MP.myId ? " me" : ""}"><span class="rk">${medal[place] || place + 1}</span><span class="nm">${esc(r.name)}${r.id === MP.myId ? " (you)" : ""}</span><span class="sc">${r.score} <small>${unit}</small></span></div>`;
+  }).join("");
+}
+mpRender();
+if (mpRoomInUrl) setTimeout(() => $("mpBox")?.scrollIntoView({ block: "center" }), 300);
+
+// phones: a shorter answer hint so it isn't cut off
+(() => { const mq = matchMedia("(max-width: 640px)"), set = () => { $("guess").placeholder = mq.matches ? "Type the anime…" : "Type the anime… (Enter to lock in)"; }; set(); mq.addEventListener("change", set); })();
+</script>
+</body>
+</html>
