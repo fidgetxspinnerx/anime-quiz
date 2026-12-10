@@ -1040,6 +1040,9 @@ function setCat(c) {
 }
 // Fixed rules, like the reference video
 const GUESS_SECONDS = 12, SONGS_PER_LEVEL = 10;
+// online: time to answer after the song clip ends (picture modes get the clip's 12 s on top), then how long the answer shows
+const MP_ANSWER_SECONDS = 30, MP_REVEAL_SECONDS = 10;
+let mpClock = null;
 let mode = "builtin";   // "builtin" (category buttons) or "custom" (own YouTube links)
 function setMode(m) {
   mode = m;
@@ -1157,7 +1160,7 @@ function endlessHud() {
 }
 
 /* ===================== GAME LOOP ===================== */
-function clearTimers() { cancelAnimationFrame(tick); clearTimeout(advanceTimer); clearTimeout(loadTimeout); tick = advanceTimer = loadTimeout = null; }
+function clearTimers() { cancelAnimationFrame(tick); clearTimeout(advanceTimer); clearTimeout(loadTimeout); clearInterval(mpClock); tick = advanceTimer = loadTimeout = mpClock = null; }
 function stopMedia() {
   const v = $("vid"); v.pause(); v.removeAttribute("src"); v.load();
   if (ytPlayer?.stopVideo) ytPlayer.stopVideo();
@@ -1234,6 +1237,7 @@ async function startFrame(q) {
   if (!S || S.qs[S.i] !== q || S.phase !== "loading") return;
   $("status").textContent = "";
   S.phase = "guess"; S.failStreak = 0;
+  if (S.mp) mpAnswerClock(GUESS_SECONDS + MP_ANSWER_SECONDS);
 }
 // reveal: play the scene the frame came from (YouTube's frames are at 1/4, 1/2 and 3/4 of the video), with sound
 function playFrameScene(f) {
@@ -1260,6 +1264,7 @@ async function startChars(q) {
   $("status").textContent = "";
   S.phase = "guess"; S.failStreak = 0; S.opened = 0;
   chOpenNext();
+  if (S.mp) mpAnswerClock(GUESS_SECONDS + MP_ANSWER_SECONDS);
 }
 function chOpenNext() {
   if (!S || S.phase !== "guess" || S.locked || S.opened >= 4) return;
@@ -1309,6 +1314,7 @@ async function skipBroken(q, why) {
   if (S.mp) {   // online: don't run ahead of the others; wait for the reveal
     clearTimers(); S.phase = "timeup";
     $("status").innerHTML = `<span class="err">Couldn't play this one: ${why}. Waiting for the others…</span>`;
+    mpHostFallback(GUESS_SECONDS + MP_ANSWER_SECONDS + 8);
     mpDone(); return;
   }
   clearTimers(); S.phase = "skipping";
@@ -1352,10 +1358,7 @@ function clipSeek(p) {
 // The 12 s are used up: audio stops, wait for the player to click Reveal
 function timeUp() {
   S.phase = "timeup";
-  if (S.mp) {   // online: the answer shows for everyone once all players are done (or the host reveals)
-    $("status").textContent = S.locked ? "Time's up! Waiting for the others…" : "Time's up! Lock in your answer now (Enter).";
-    return mpDone();
-  }
+  if (S.mp) return mpAnswerClock(MP_ANSWER_SECONDS);   // online: 30 s more to answer, then it locks in by itself
   $("status").textContent = "Time's up! Click Reveal when you're ready.";
   $("btnReveal").classList.add("ready");
 }
@@ -1395,7 +1398,7 @@ function reveal() {
   $("btnOverride").textContent = "I actually got it";
   $("scoreLbl").textContent = scoreText();
   $("btnNext").focus();   // the reveal stays up until you click Next (or press Enter/Space)
-  if (S.mp) mpReportAns();   // online: tell the host how you did
+  if (S.mp) { mpReportAns(); mpRevealClock(); }   // online: tell the host how you did, then move on after 10 s
 }
 
 function finish() {
@@ -1469,12 +1472,12 @@ setInterval(() => {
   const g = guessing(), d = g ? GUESS_SECONDS : ytPlayer.getDuration(), t = g ? S.clipPos : ytPlayer.getCurrentTime();
   $("seek").max = d || 100; $("seek").value = t || 0; $("tCur").textContent = fmt(t); $("tDur").textContent = fmt(d);
 }, 200);
-// online: the host's Reveal shows the answer to everyone; for other players the button locks in their answer
-$("btnReveal").onclick = () => S?.mp ? (MP?.host ? mpRevealAll() : lockIn()) : reveal();
-// online: only the host moves the game on, and everyone follows
-function advance() {
+// online: the button locks in your answer (the host too); the answer shows once everyone is in or time runs out
+$("btnReveal").onclick = () => S?.mp ? lockIn() : reveal();
+// online: the game moves on by itself after the reveal countdown (run by the host), never by a click
+function advance(auto) {
   if (S?.mp) {
-    if (!MP?.host) return;
+    if (!MP?.host || !auto) return;
     mpSendAll(S.i + 1 >= S.qs.length ? { t: "end" } : { t: "q", i: S.i + 1 });
   }
   next();
@@ -2026,7 +2029,7 @@ function mpRender() {
       ${MP.host ? `
         <div class="mpcount"><span>Questions</span>${[10, 20, 30, 50].map(n => `<button class="ghost${MP.count === n ? " on" : ""}" data-n="${n}">${n}</button>`).join("")}</div>
         <button class="primary mpstart" id="mpStartBtn">▶ Start online game</button>
-        <p class="mphint">Pick a category above, then start. Everyone gets the same questions; you reveal and move on for the room.</p>`
+        <p class="mphint">Pick a category above, then start. Everyone gets the same questions. After each song ends there are 30 seconds to answer (42 in picture modes), then the answer shows for 10 seconds and the game moves on.</p>`
       : `<p class="mphint" id="mpWaitMsg"></p>`}
       ${/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? `<p class="mphint mplocal">This page is only on your computer for now, so the invite link works in your own browser tabs. Friends can join once the site is online.</p>` : ""}
       <p class="note err mperr" id="mpErr"></p>
@@ -2124,7 +2127,7 @@ function mpHostStarted() {
   mpSendAll({ t: "start", cat, list: S.qs.map((q, n) => ({ k: q.k, title: q.title, song: q.song || "", x: S.mpX[n] })) });
 }
 function mpHostNewQ() {
-  MP.revealed = false; clearTimeout(MP.autoT);
+  MP.revealed = false; clearTimeout(MP.autoT); clearTimeout(MP.graceT);
   for (const p of MP.players.values()) { p.st = "wait"; p.gain = 0; }
   mpBoardOut();
 }
@@ -2245,6 +2248,43 @@ function mpDone() {
   if (MP.host) mpHostDone("host", S.i);
   else if (MP.conn?.open) MP.conn.send({ t: "done", i: S.i });
 }
+// a countdown on wall-clock time (keeps counting in a background tab); stops if the question changes
+function mpCountdown(secs, show, done) {
+  clearInterval(mpClock);
+  const end = Date.now() + secs * 1000, i0 = S.i;
+  const step = () => {
+    if (!S?.mp || S.i !== i0) { clearInterval(mpClock); mpClock = null; return; }
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    show(left);
+    if (left <= 0) { clearInterval(mpClock); mpClock = null; done(); }
+  };
+  mpClock = setInterval(step, 250); step();
+}
+// time to answer: when it runs out, whatever you typed is locked in
+function mpAnswerClock(secs) {
+  const answering = () => S.phase === "guess" || S.phase === "timeup";
+  mpCountdown(secs, left => {
+    if (!answering()) return;
+    $("status").textContent = S.locked ? `Locked in! Waiting for the others… ${left}s` : `⏱ ${left}s left to answer · Enter locks it in`;
+  }, () => {
+    if (!answering()) return;
+    if (!S.locked) lockIn(); else mpDone();
+    mpHostFallback(8);   // a player whose page stalled can't hold up the room
+  });
+}
+function mpHostFallback(secs) {
+  if (!MP?.host) return;
+  clearTimeout(MP.graceT);
+  const i0 = S.i;
+  MP.graceT = setTimeout(() => { if (S?.mp && S.i === i0 && !MP.revealed) mpRevealAll(); }, secs * 1000);
+}
+// after the reveal: the answer stays up for 10 s, then the host moves everyone on
+function mpRevealClock() {
+  const last = S.i + 1 >= S.qs.length;
+  mpCountdown(MP_REVEAL_SECONDS, left => {
+    $("mpWait").textContent = left > 0 ? `${last ? "Results" : "Next question"} in ${left}s` : last ? "Results…" : "Next question…";
+  }, () => { if (MP?.host) advance(true); });
+}
 function mpForceReveal() {
   if (["loading", "skipping"].includes(S.phase)) { clearTimers(); S.phase = "timeup"; }
   if (S.phase === "guess" || S.phase === "timeup") reveal();
@@ -2258,9 +2298,9 @@ function mpReportAns() {
 function mpGameUI() {
   const on = !!S?.mp, guest = on && !MP?.host;
   document.body.classList.toggle("mp-game", on);
-  $("btnReveal").textContent = !on ? "Reveal" : guest ? "🔒 Lock in" : "Reveal for all";
-  $("btnNext").classList.toggle("hidden", guest);
-  $("mpWait").classList.toggle("hidden", !guest);
+  $("btnReveal").textContent = on ? "🔒 Lock in" : "Reveal";
+  $("btnNext").classList.toggle("hidden", on);
+  $("mpWait").classList.toggle("hidden", !on);
   $("btnQuit").textContent = !on ? "Quit" : guest ? "Leave game" : "End game for all";
   if (!on) $("mpBoard").classList.add("hidden");
   mpRenderBoard();
