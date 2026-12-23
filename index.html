@@ -859,6 +859,7 @@ function ensureYT() {
 // It pauses for the reveal (the answer's own video plays then) and carries on from the same spot afterwards.
 // It never plays a song from an anime that's still to come in this run, so it can't give an answer away.
 let bgm = null, bgmReadyP = null, bgmHist = [], bgmPos = -1, bgmWant = false, bgmUserPaused = false;
+let bgmFails = 0, bgmRest = 0;   // songs refused in a row; no new try before this time
 // its own volume slider (saved); the bars light up and move while it's playing
 if (localStorage.getItem("aoq-bgmvol")) $("bgmVol").value = localStorage.getItem("aoq-bgmvol");
 const bgmVolume = () => $("bgmVol").value * 100;
@@ -874,8 +875,14 @@ function bgmEnsure() {
     bgm = new YT.Player("bgmYt", { width: 200, height: 200, playerVars: { controls: 0, disablekb: 1, playsinline: 1, iv_load_policy: 3, rel: 0 },
       events: {
         onReady: () => res(),
-        onStateChange: e => { bgmShowState(e.data); if (e.data === 0) bgmSkip(); else if (e.data === 1 && (!bgmWant || bgmUserPaused)) bgm.pauseVideo(); },
-        onError: () => { bgmHist.splice(bgmPos, 1); bgmPos--; bgmSkip(); },   // blocked video: drop it and move on
+        onStateChange: e => { bgmShowState(e.data); if (e.data === 1) bgmFails = 0; if (e.data === 0) bgmSkip(); else if (e.data === 1 && (!bgmWant || bgmUserPaused)) bgm.pauseVideo(); },
+        // blocked video: drop it and move on. Three in a row: it isn't the songs, YouTube itself is refusing, so leave it alone for 10 minutes
+        onError: () => {
+          bgmHist.splice(bgmPos, 1); bgmPos--;
+          if (++bgmFails < 3) return bgmSkip();
+          bgmFails = 0; bgmRest = Date.now() + 10 * 60e3; bgmShowState(2);
+          $("bgmNow").textContent = "YouTube isn't playing music right now"; $("bgmNow").title = "The music tries again in a few minutes";
+        },
       } });
   }));
   return bgmReadyP;
@@ -927,6 +934,7 @@ async function bgmUpdate() {
   if (!bgmWant) { if (bgm?.pauseVideo) bgm.pauseVideo(); return; }
   await bgmEnsure();
   if (!bgmWant) return;
+  if (bgmRest) { if (Date.now() < bgmRest) return; bgmRest = 0; if (!bgmUserPaused) bgmSkip(); return; }   // YouTube was refusing: try again once the break is over
   if (bgmBad(bgmHist[bgmPos])) { const keep = bgmUserPaused; bgmSkip(); bgmUserPaused = keep && !!bgmHist[bgmPos]; return; }   // swapped songs stay paused if you paused   // nothing playing yet, or it's from this question's anime
   bgm.setVolume(bgmVolume());
   if (!bgmUserPaused) bgm.playVideo();   // stays paused if you paused it
@@ -1369,6 +1377,11 @@ async function skipBroken(q, why) {
   S.failStreak++;
   $("status").innerHTML = `<span class="err">Skipped “${q.title}”: ${why}</span>`;
   S.results.push({ q, ok: null, guess: "" });
+  if (S.failStreak >= 3) {   // three in a row: YouTube itself is refusing. Stop here instead of using up all the songs
+    $("status").innerHTML = `<div style="display:inline-block;max-width:60%;background:rgba(10,6,24,.88);color:#fff;border-radius:12px;padding:14px 18px">YouTube isn't playing anything right now. That usually passes by itself, so try again in a while.<br><button id="btnAgain" style="margin-top:10px">Try again</button></div>`;
+    $("btnAgain").onclick = () => { if (S && S.qs[S.i] === q && S.phase === "skipping") next(); };
+    return;
+  }
   await sleep(1800);
   if (S && S.qs[S.i] === q && S.phase === "skipping") next();   // unless the player went Home meanwhile
 }
