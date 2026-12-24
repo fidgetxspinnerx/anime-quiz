@@ -298,6 +298,13 @@
   .stage.odd .opic{position:absolute;inset:0;height:100%}
   .stage.odd .olab{position:absolute;left:0;right:0;bottom:0;padding:30px 8px 9px;background:linear-gradient(transparent,#0b0818e6 34%);opacity:0;visibility:hidden}
   .stage.odd.revealed .olab{opacity:1;visibility:visible;transition:opacity .25s}
+  /* Same Voice: two characters on top who share a voice, four to choose from below */
+  .clues{flex:0 0 26%;display:flex;justify-content:center;gap:2.2%;min-height:0}
+  .clue{display:flex;width:37%;border:3px solid #ffd23f;border-radius:14px;overflow:hidden;background:#17132b;color:#fff;box-shadow:0 8px 20px #0005;font-weight:600}
+  .clue .opic{flex:0 0 31%}
+  .clue .olab{align-items:flex-start;text-align:left;padding:6px 12px;font-size:clamp(12px,1.6vw,18px)}
+  .stage.voice .opts .opt{width:22.5%}
+  .stage.voice .opts .olab{min-height:5.4em}
   @media (max-width: 480px){   /* phones: a taller stage */
     .picks{left:3%;right:3%;top:10.5%;bottom:7.5%}
     .opts{gap:3%}
@@ -314,6 +321,16 @@
     .stage.odd{aspect-ratio:4/5}
     .stage.odd .opts{flex-wrap:wrap;align-content:center;gap:2.2% 3%}
     .stage.odd .opt{width:auto;height:48.6%;aspect-ratio:5/6}
+    .stage.voice{aspect-ratio:7/10}
+    .stage.voice .chead{font-size:12px;top:3.6%}
+    .stage.voice .clues{flex-basis:19%;gap:3%}
+    .stage.voice .clue{width:48.5%;border-width:2.5px}
+    .stage.voice .clue .olab{font-size:12px;padding:4px 7px}
+    .stage.voice .opts{flex-wrap:wrap;align-content:stretch;gap:2.4% 3%}
+    .stage.voice .opts .opt{width:48.5%;height:48.6%}   /* the picture fills the card, the names lie on it */
+    .stage.voice .opts .opic{position:absolute;inset:0;height:100%}
+    .stage.voice .opts .olab{position:absolute;left:0;right:0;bottom:0;min-height:0;padding:26px 6px 6px;background:linear-gradient(transparent,#0b0818d9 42%,#0b0818f2)}
+    .stage.voice:not(.revealed) .opts .ans{display:none}
   }
   /* full screen: the game fills the screen, sized so the 16:9 stage plus the controls fit the height */
   #btnFull{padding:6px 12px;font-size:14px}
@@ -712,6 +729,7 @@
       <button class="cat" data-cat="names"><span class="ico">🏷️</span>Name the Character<small id="catNaCount"></small></button>
       <button class="cat" data-cat="duels"><span class="ico">📈</span>Higher or Lower<small id="catHlCount"></small></button>
       <button class="cat" data-cat="odd"><span class="ico">🕵️</span>Odd One Out<small id="catOoCount"></small></button>
+      <button class="cat" data-cat="voices"><span class="ico">🎙️</span>Same Voice<small id="catSvCount"></small></button>
     </div>
 
     <div id="paneBuiltin">
@@ -895,6 +913,7 @@
 <script src="names.js"></script>
 <script src="duels.js"></script>
 <script src="odd.js"></script>
+<script src="voices.js"></script>
 <script>
 /* ===================== DATA ===================== */
 // Level colours get hotter and darker as the level rises, ending in an almost-black blood red.
@@ -1151,6 +1170,7 @@ const isSilent = q => isSteps(q) || isPick(q) || q?.kind === "Frame" || q?.kind 
 const PICK = {
   Duel: { head: "WHICH IS MORE <span>POPULAR?</span>", tap: "Tap the anime more people have on their AniList.", flag: "Wrong number", unit: "pairs" },
   Odd: { head: "WHO <span>DOESN'T BELONG?</span>", tap: "Three are from the same anime. Tap the one who isn't.", flag: "Wrong picture", unit: "puzzles" },
+  Voice: { head: "THESE TWO SHARE A VOICE. <span>WHO ELSE?</span>", tap: "Tap the character with the same English dub voice.", flag: "Wrong voice", unit: "voices" },
 };
 const showsOf = q => q.shows || [q.title];   // the anime in a question: not used again in the same game as long as there are others
 function buildCharacterList() { return balanceTiers(buildTileList(window.CHARACTERS || [], c => c.chars), "characters", [0.13, 0.17, 0.265, 0.255, 0.18]); }
@@ -1232,6 +1252,16 @@ function buildOddList() {
       rev: [name(odd), `${name(odd)} is from ${B}. The other three are from ${A}.`], fin: `${name(odd)} from ${B} (the others: ${A})` };
   }).filter(Boolean);
 }
+// Same Voice: voices.js has the English dub actors and the questions: two characters who share a voice, the one to find, and three others (whose own voices show up with the answer).
+function buildVoiceList() {
+  const V = window.VOICES || { v: [], q: [] }, by = new Map((window.WHO || []).flatMap(w => w.c.map(c => [charId(c.i), { img: c.i, n: c.n, t: w.t }])));
+  return V.q.map(([tier, v, p, q, r, ...wrong]) => {
+    const [c1, c2, right, ...no] = [p, q, r, ...wrong.filter((_, k) => k % 2 === 0)].map(i => by.get(i)), actors = [v, ...wrong.filter((_, k) => k % 2)].map(i => V.v[i]);
+    if (!c1 || !c2 || !right || no.length !== 3 || !no.every(Boolean) || !actors.every(Boolean)) return null;
+    return { title: right.t, song: right.n, tier, key: [p, q, r].join(), shows: ["voice " + v, right.t], clues: [c1, c2], opts: [right, ...no].map((c, k) => ({ ...c, a: actors[k] })),
+      rev: [right.n, `${actors[0]} is the English voice of ${c1.n}, ${c2.n} and ${right.n}.`], fin: `${right.n} (${actors[0]}, like ${c1.n} and ${c2.n})` };
+  }).filter(Boolean);
+}
 const charId = u => +(/\/character\/[a-z]+\/[a-z]*(\d+)/.exec(u)?.[1] || 0);
 function buildTileList(entries, pics) {
   const by = new Map();   // title -> its songs (ed: 1 = ending)
@@ -1255,6 +1285,7 @@ const CATS = {
   names:      { list: buildNameList(), kind: "Name", file: "names.js", h1: "Name the Character", sub: "One picture. Who is it? The first name is enough.", noun: "characters", one: "character" },
   duels:      { list: buildDuelList(), kind: "Duel", file: "duels.js", h1: "Which Anime Is More Popular?", sub: "Two anime, and you tap the more popular one. What counts is how many people have it on their list on AniList, the big anime site.", noun: "pairs", one: "pair" },
   odd:        { list: buildOddList(), kind: "Odd", file: "odd.js", h1: "Find the Odd One Out", sub: "Four characters, three of them from the same anime. Tap the one who doesn't belong.", noun: "puzzles", one: "puzzle" },
+  voices:     { list: buildVoiceList(), kind: "Voice", file: "voices.js", h1: "Who Has the Same Voice?", sub: "Two characters share the same English dub voice. Tap the third character who has it too.", noun: "questions", one: "question" },
   characters: { list: buildCharacterList(), kind: "Characters", file: "characters.js", h1: "Guess the Anime by 4 Characters", sub: "Click to show the characters one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
 };
 let cat = localStorage.getItem("aoq-cat") in CATS ? localStorage.getItem("aoq-cat") : "openings";
@@ -1269,6 +1300,7 @@ $("catPlCount").textContent = CATS.plots.list.length ? `${CATS.plots.list.length
 $("catNaCount").textContent = CATS.names.list.length ? `${CATS.names.list.length} characters` : "Loading list…";
 $("catHlCount").textContent = CATS.duels.list.length ? `${CATS.duels.list.length} pairs` : "Loading list…";
 $("catOoCount").textContent = CATS.odd.list.length ? `${CATS.odd.list.length} puzzles` : "Loading list…";
+$("catSvCount").textContent = CATS.voices.list.length ? `${CATS.voices.list.length} questions` : "Loading list…";
 function setCat(c) {
   cat = c; OPS = CATS[c].list; localStorage.setItem("aoq-cat", c);
   for (const b of document.querySelectorAll(".cat[data-cat]")) b.classList.toggle("on", mode === "builtin" && b.dataset.cat === c);
@@ -1444,7 +1476,7 @@ async function next() {
   if (hasCover) { $("coverImg").src = q.cover; vc.style.setProperty("--cover", `url("${q.cover}")`); } else $("coverImg").removeAttribute("src");
   const k = q.kind, one = k === "Cover" || k === "Name";
   // chars: four tiles   one: a single upright picture   beside: that picture stays next to the video in the reveal (not if the video card shows the same cover)
-  const looks = { pick: isPick(q), duel: k === "Duel", odd: k === "Odd", chars: isTiles(q) || k === "Plot", locs: k === "Locations", plot: k === "Plot", frame: k === "Frame", one, cover: k === "Cover", beside: k === "Name" || (k === "Cover" && !hasCover) };
+  const looks = { pick: isPick(q), duel: k === "Duel", odd: k === "Odd", voice: k === "Voice", chars: isTiles(q) || k === "Plot", locs: k === "Locations", plot: k === "Plot", frame: k === "Frame", one, cover: k === "Cover", beside: k === "Name" || (k === "Cover" && !hasCover) };
   for (const c in looks) $("stage").classList.toggle(c, looks[c]);
   $("chead").innerHTML = isPick(q) ? PICK[k].head : k === "Name" ? "WHO IS <span>THIS?</span>" : "GUESS THE <span>ANIME</span>";
   guessHint();
@@ -1832,7 +1864,7 @@ function goHome() {
   if (S) { clearTimers(); stopMedia(); waveStop(); S.phase = "done"; }
   S = null; bgmUpdate();
   if (document.fullscreenElement) document.exitFullscreen();
-  $("stage").classList.remove("revealed", "chars", "locs", "frame", "plot", "one", "cover", "beside", "pick", "duel", "odd");
+  $("stage").classList.remove("revealed", "chars", "locs", "frame", "plot", "one", "cover", "beside", "pick", "duel", "odd", "voice");
   document.querySelector(".player").classList.remove("hidden");
   show("setup");
   boardCountLabel();
@@ -2065,8 +2097,8 @@ function saveLog(log) { localStorage.setItem(LOG_KEY, JSON.stringify(log)); }
   } catch {}
   localStorage.removeItem("aoq-stats");
 })();
-const STAT_KIND = { Ending: "ED", Characters: "CH", Locations: "LO", Frame: "FR", Cover: "CV", Plot: "PL", Name: "NA", Duel: "HL", Odd: "OO" };   // everything else: OP
-const STAT_LABEL = { CH: "Characters", LO: "Locations", FR: "One frame", CV: "Blurred cover", PL: "Plot", HL: "Higher or lower", OO: "Odd one out" };   // the others show the song (NA: the character)
+const STAT_KIND = { Ending: "ED", Characters: "CH", Locations: "LO", Frame: "FR", Cover: "CV", Plot: "PL", Name: "NA", Duel: "HL", Odd: "OO", Voice: "SV" };   // everything else: OP
+const STAT_LABEL = { CH: "Characters", LO: "Locations", FR: "One frame", CV: "Blurred cover", PL: "Plot", HL: "Higher or lower", OO: "Odd one out" };   // the others show the song (NA and SV: the character)
 // d.seen = 1: a new song was played. d.seen = 0: "I actually got it" changed the last answer.
 function recordStat(q, d) {
   const log = loadLog();
@@ -2309,7 +2341,7 @@ const MP_PEER_OPTS = { config: { iceServers: [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: ["turn:global.relay.metered.ca:80", "turn:global.relay.metered.ca:80?transport=tcp", "turn:global.relay.metered.ca:443", "turns:global.relay.metered.ca:443?transport=tcp"], ...MP_TURN },
 ] } };
-const MP_CATNAME = { openings: "Openings", endings: "Endings", characters: "Characters", locations: "Locations", frames: "One Frame", covers: "Blurred Cover", plots: "The Plot", names: "Name the Character", duels: "Higher or Lower", odd: "Odd One Out" };
+const MP_CATNAME = { openings: "Openings", endings: "Endings", characters: "Characters", locations: "Locations", frames: "One Frame", covers: "Blurred Cover", plots: "The Plot", names: "Name the Character", duels: "Higher or Lower", odd: "Odd One Out", voices: "Same Voice" };
 const mpRoomInUrl = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
 function loadPeerJS() {
   if (window.Peer) return Promise.resolve();
