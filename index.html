@@ -599,8 +599,8 @@
   .mixcat i{font-style:normal;font-size:17px;filter:grayscale(1);opacity:.45} .mixcat span{min-width:0;flex:1} .mixcat::after{content:"";width:15px;height:15px;flex:none;border-radius:5px;border:1.5px solid rgba(255,255,255,.28)}
   .mixcat.on{color:var(--text);border-color:color-mix(in srgb,var(--g) 50%,transparent);background:color-mix(in srgb,var(--g) 12%,transparent)} .mixcat.on i{filter:none;opacity:1} .mixcat.on i.lift{filter:brightness(1.75) saturate(.85)} .mixcat.on::after{content:"✓";border-color:var(--g);background:var(--g);color:#120d1c;font:900 11px/13px "Outfit",sans-serif;text-align:center}
   #mixNote{text-align:center;margin:10px 0 0} #mixNote.no{color:#ffc36b;font-weight:600}
-  #setup.g-mix .tcount,#setup.g-mix .modelbl{display:none} #setup.g-mix #mixNote{margin-bottom:18px} #setup.g-mix .modes{grid-template-columns:minmax(0,1fr)} #setup.g-mix .mode{max-width:460px;width:100%;justify-self:center} #setup.g-mix .mode.hidden{display:none}
-  .fsonly{display:none} #game.fs .fsonly{display:inline}
+  #setup.g-mix .tcount{display:none}
+  .fsonly{display:none;white-space:nowrap} #game.fs .fsonly{display:inline}
   .stage.mixed .lid small{display:none}   /* in the mix every right answer is worth one point, however much was showing */
   @media (max-width: 860px){ .mixcats{grid-template-columns:repeat(3,minmax(0,1fr))} }
   @media (max-width: 620px){ .mixcats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px} .mixcat{padding:9px 10px;font-size:13.5px;gap:7px} }
@@ -783,7 +783,7 @@
     .cat:nth-child(3):last-child{grid-column:1 / -1}
     .heroes{gap:8px;margin-bottom:12px}
     .hero{min-height:84px;padding:11px 12px;column-gap:10px;border-radius:18px}
-    .hero .ico{width:38px;height:38px;font-size:20px;border-radius:12px;grid-row:auto} .hero .cname{font-size:16px;align-self:center} .hero small{font-size:12px;grid-column:1 / -1;margin-top:4px}
+    .hero .ico{width:38px;height:38px;font-size:20px;border-radius:12px;grid-row:auto} .hero .cname{font-size:16px;align-self:center} .hero small{font-size:12px;grid-column:1 / -1;margin-top:4px} .hero.last::after{top:-8px;right:8px;padding:1px 7px;font-size:9.5px;background:#c9d8ff;color:#120d1c}
   }
   @media (max-width: 374px){ .cat{font-size:12px} }
   @media (max-width: 350px){ .cat{grid-template-columns:minmax(0,1fr)} .cat .ico{display:none} }   /* very small phones: no room for the little pictures */
@@ -832,7 +832,7 @@
   <section id="home">
     <div class="heroes">
       <button class="hero hidden" id="btnDaily"><span class="ico">📅</span><span class="cname">Daily Anime</span><small id="dailyLine">One mystery anime a day, six guesses</small></button>
-      <button class="hero mix" data-cat="mix"><span class="ico">🎲</span><span class="cname">Mix</span><small id="mixLine">50 questions from all the games</small></button>
+      <button class="hero mix" data-cat="mix"><span class="ico">🎲</span><span class="cname">Mix</span><small id="mixLine">Questions from all the games</small></button>
     </div>
     <div class="card"><div class="groups" id="groups"></div></div>
   </section>
@@ -1464,7 +1464,7 @@ const CATS = {
   odd:        { name: "Odd One Out", ico: "🕵️", list: buildOddList(), kind: "Odd", file: "odd.js", h1: "Find the Odd One Out", sub: "Four characters, three of them from the same anime. Tap the one who doesn't belong.", noun: "puzzles", one: "puzzle" },
   voices:     { name: "Same Voice", ico: "🎙️", list: buildVoiceList(), kind: "Voice", file: "voices.js", h1: "Who Has the Same Voice?", sub: "Two characters share the same English dub voice. Tap the third character who has it too.", noun: "questions", one: "question" },
   characters: { name: "Four Characters", ico: "👥", list: buildCharacterList(), kind: "Characters", file: "characters.js", h1: "Guess the Anime by 4 Characters", sub: "Click to show the characters one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
-  mix:        { name: "Mix", ico: "🎲", list: [], kind: "Mix", h1: "Anime Mix", sub: "A bit of every game. The questions climb from Very Easy to Very Hard, and every right answer is worth one point.", noun: "questions", one: "question" },   // no list of its own: buildMix() takes from the others
+  mix:        { name: "Mix", ico: "🎲", list: [], kind: "Mix", h1: "Anime Mix", sub: "A bit of every game, and every right answer is worth one point.", noun: "questions", one: "game in the mix" },   // no list of its own: mixPicker() takes from the others
 };
 const SONGS_PER_LEVEL = 10;   // questions on each of the five levels in a normal game
 const GROUPS = [
@@ -1475,7 +1475,7 @@ const GROUPS = [
 ];
 const groupOf = c => GROUPS.find(g => g.cats.includes(c)), groupClass = g => "g-" + g.name.toLowerCase();
 const icoOf = c => `<i${["openings", "characters"].includes(c) ? ' class="lift"' : ""}>${CATS[c].ico}</i>`;   // lift: these two are dark violet, so they're drawn lighter
-const mixCount = () => (MP?.inRoom ? MP.count : 5 * SONGS_PER_LEVEL) + " questions";
+const mixCount = () => (MP?.inRoom ? MP.count : mixCats().reduce((n, c) => n + CATS[c].list.length, 0).toLocaleString("en-US")) + " questions";   // online: as many as the host has chosen
 const countText = c => c === "mix" ? mixCount() : CATS[c].list.length ? `${CATS[c].list.length.toLocaleString("en-US")} ${CATS[c].noun}` : "Loading list…";
 $("groups").innerHTML = GROUPS.map(g => `<div class="group ${groupClass(g)}"><h2>${g.name}</h2><div class="cats">${g.cats.map(c =>
   `<button class="cat" data-cat="${c}"><span class="ico">${icoOf(c)}</span><span class="cname">${CATS[c].name}</span><small>${countText(c)}</small></button>`).join("")}</div></div>`).join("");
@@ -1507,24 +1507,27 @@ $("mixCats").onclick = e => {
 let MAIN_T = null;
 const mainTitle = t => (MAIN_T ||= new Map((window.CHARACTERS || []).flatMap(c => [c.title, ...(c.also || [])].map(n => [n, c.title])))).get(t) || t;
 const animeOf = o => [...new Set((o.clues ? [o.title, ...o.clues.map(c => c.t)] : o.shows || [o.title]).map(mainTitle))];
-// per questions on each level. For each one: the game used least so far (never the one before), then one of its anime of that level that hasn't come up in this game yet, then one of its questions
-function buildMix(per) {
-  const cats = mixCats(), used = {}, seen = new Set(), qs = [], by = {};
-  for (const c of cats) { used[c] = 0; by[c] = [[], [], [], [], []]; CATS[c].list.forEach((o, k) => by[c][o.tier].push([k, o.title, animeOf(o)])); }
-  for (let t = 0; t < 5; t++) for (let n = 0; n < per; n++) {
-    const before = qs.at(-1)?.c, order = shuffle(cats.filter(c => c !== before)).sort((a, b) => used[a] - used[b]);
-    for (const again of [false, true]) {   // an anime comes back only if no game has a new one left on this level
-      const c = order.find(c => by[c][t].some(x => again || !x[2].some(a => seen.has(a)))); if (!c) continue;
-      const can = by[c][t].filter(x => again || !x[2].some(a => seen.has(a))), titles = [...new Set(can.map(x => x[1]))], title = titles[Math.random() * titles.length | 0], hit = shuffle(can.filter(x => x[1] === title))[0];
-      qs.push(asQ(c, hit[0])); hit[2].forEach(a => seen.add(a)); used[c]++; break;
+// Picks the questions of a mix one by one. Each time: the game used least so far (never the one before), then one of its anime of that level that hasn't
+// come up in the last `gap` questions, then one of its questions that hasn't been asked yet
+function mixPicker(gap) {
+  const cats = mixCats(), used = {}, by = {}, last = new Map(), asked = new Set(); let n = 0, before = "";   // last: in which question an anime came up last
+  for (const c of cats) { used[c] = 0; by[c] = [[], [], [], [], []]; CATS[c].list.forEach((o, k) => by[c][o.tier].push({ k, title: o.title, shows: animeOf(o) })); }
+  return t => {
+    const order = shuffle(cats.filter(c => c !== before)).sort((a, b) => used[a] - used[b]); n++;
+    for (const g of [gap, 10, 5, 2, 0]) for (const c of order) {   // an anime comes back sooner only if no game has another one left on this level
+      const lvl = by[c][t]; if (lvl.every(x => asked.has(x))) lvl.forEach(x => asked.delete(x));   // a very long Endless: all of them have been asked, so they start over
+      const can = lvl.filter(x => !asked.has(x) && !x.shows.some(a => n - last.get(a) <= g)); if (!can.length) continue;
+      const titles = [...new Set(can.map(x => x.title))], title = titles[Math.random() * titles.length | 0], hit = shuffle(can.filter(x => x.title === title))[0];
+      hit.shows.forEach(a => last.set(a, n)); asked.add(hit); used[c]++; before = c; return asQ(c, hit.k);
     }
-  }
-  return qs;
+  };
 }
+const MIX_GAP = 20;   // Endless: an anime can come back after this many questions. In a normal mix it never does
+function buildMix(per) { const pick = mixPicker(Infinity); return [0, 1, 2, 3, 4].flatMap(t => Array.from({ length: per }, () => pick(t))).filter(Boolean); }
 // what a game's page says about it
 function setCat(c) {
   cat = c; OPS = CATS[c].list;
-  const mix = c === "mix"; $("setup").classList.toggle("g-mix", mix); $("mixPane").classList.toggle("hidden", !mix); $("btnEndless").parentElement.classList.toggle("hidden", mix); mixDraw();
+  const mix = c === "mix"; $("setup").classList.toggle("g-mix", mix); $("mixPane").classList.toggle("hidden", !mix); mixDraw();
   for (const g of GROUPS) $("setup").classList.toggle(groupClass(g), g === groupOf(c));
   $("gameIco").innerHTML = icoOf(c); $("gameName").textContent = CATS[c].name; $("gameCount").textContent = countText(c);
   $("tierChips").innerHTML = TIERS.map((t, i) => `<div class="tierchip${t.dark ? " dark" : ""}" style="--c:${t.color};--ci:${t.ink}">
@@ -1579,7 +1582,7 @@ async function startGame(endless) {
   if (online) { endless = false; if (mode !== "builtin") setMode("builtin"); }
   let qs = [];
   let pool;
-  const mix = mode === "builtin" && cat === "mix"; if (mix) endless = false;
+  const mix = mode === "builtin" && cat === "mix";
   if (mode === "builtin") {
     if (!OPS.length && !mix) { $("setupErr").textContent = `The ${cat} list (${CATS[cat].file}) isn't ready yet.`; return; }
     pool = buildPool();
@@ -1594,8 +1597,8 @@ async function startGame(endless) {
   // Avoid two openings of the same anime in a row where possible.
   const per = mode === "builtin" ? (online ? MP.count / 5 : SONGS_PER_LEVEL) : Infinity;
   const asked = new Set();   // anime from the easier levels of this game: not asked again as long as there are others
-  if (mix) qs = buildMix(per);
-  else if (endless) qs = [];
+  if (endless) qs = [];
+  else if (mix) qs = buildMix(per);
   else for (let t = 0; t < 5; t++) {
     let lvl = pool.filter(q => q.tier === t);
     if (per !== Infinity) {   // different anime, each one equally likely
@@ -1610,12 +1613,12 @@ async function startGame(endless) {
     qs.push(...lvl);
   }
   const btns = [$("btnStart"), $("btnEndless")];
-  if (!(mix ? qs.every(isPick) : mode === "builtin" && isPick(CATS[cat])))   // the tap modes don't need YouTube to start (only the background music does)
+  if (mode !== "builtin" || !(mix ? mixCats() : [cat]).every(c => isPick(CATS[c])))   // the tap modes don't need YouTube to start (only the background music does)
   try { btns.forEach(b => b.disabled = true); $("setupErr").textContent = "Loading YouTube…"; await ensureYT(); $("setupErr").textContent = ""; }
   catch (e) { $("setupErr").textContent = e.message; return; }
   finally { btns.forEach(b => b.disabled = false); }
   if (mode === "builtin") localStorage.setItem("aoq-cat", cat);   // the game played last: marked on the home page
-  S = { qs, mix, i: -1, results: [], time: GUESS_SECONDS, failStreak: 0, endless, pool, level: 0, lvlOk: 0, lvlBad: 0, queues: {}, lvlMove: "" };
+  S = { qs, mix, i: -1, results: [], time: GUESS_SECONDS, failStreak: 0, endless, pool, pickMix: mix && endless ? mixPicker(MIX_GAP) : null, level: 0, lvlOk: 0, lvlBad: 0, queues: {}, lvlMove: "" };
   if (online && MP?.inRoom) mpHostStarted();   // sends the questions (and the random picks inside them) to everyone
   $("ytWrap").classList.remove("hidden");
   $("vid").classList.add("hidden");
@@ -1634,7 +1637,7 @@ function endlessStep() {
     if (S.lvlOk >= LEVEL_UP) { if (S.level < 4) { S.level++; S.lvlMove = "up"; } S.lvlOk = S.lvlBad = 0; }
     else if (S.lvlBad >= LEVEL_DOWN) { if (S.level > 0) { S.level--; S.lvlMove = "down"; } S.lvlOk = S.lvlBad = 0; }
   }
-  S.qs.push(endlessPick(S.level));
+  S.qs.push(S.pickMix ? S.pickMix(S.level) : endlessPick(S.level));
 }
 // next question from a level: each level is a shuffled queue (one song of every anime before any anime comes again), refilled when it runs out; no anime twice in a row
 function endlessPick(level) {
@@ -1687,7 +1690,7 @@ async function next() {
   $("stage").classList.remove("revealed");
   paintBg(); setTier(q.tier); waveStop();
   $("qnum").textContent = S.i + 1;
-  $("counter").innerHTML = S.endless ? endlessHud() : `${S.i + 1} / ${S.qs.length}${S.mix ? ` <span class="fsonly">· ${CATS[q.c].ico} ${CATS[q.c].name}</span>` : ""}`;   // full screen has no title above the game
+  $("counter").innerHTML = (S.endless ? endlessHud() : `${S.i + 1} / ${S.qs.length}`) + (S.mix ? ` <span class="fsonly">· ${CATS[q.c].ico} ${CATS[q.c].name}</span>` : "");   // full screen has no title above the game
   $("scoreLbl").textContent = scoreText();
   $("answerBox").classList.remove("hidden"); $("revealBox").classList.add("hidden");
   $("guess").value = ""; $("guess").disabled = false; suggHide();
