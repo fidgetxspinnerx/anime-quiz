@@ -293,6 +293,11 @@
   .stage.duel .olab{min-height:5.6em}
   .stage.duel .olab .ans{font-size:1.15em}
   .vs{flex:none;width:52px;height:52px;margin:0 -1.2%;border-radius:50%;display:grid;place-items:center;background:#17132b;border:3px solid #ffd23f;color:#ffd23f;font-family:var(--display);font-style:normal;font-size:19px;z-index:2}
+  /* Odd One Out: four pictures; the names come with the answer */
+  .stage.odd .opt{width:22.5%;height:auto;aspect-ratio:46/66}
+  .stage.odd .opic{position:absolute;inset:0;height:100%}
+  .stage.odd .olab{position:absolute;left:0;right:0;bottom:0;padding:30px 8px 9px;background:linear-gradient(transparent,#0b0818e6 34%);opacity:0;visibility:hidden}
+  .stage.odd.revealed .olab{opacity:1;visibility:visible;transition:opacity .25s}
   @media (max-width: 480px){   /* phones: a taller stage */
     .picks{left:3%;right:3%;top:10.5%;bottom:7.5%}
     .opts{gap:3%}
@@ -306,6 +311,9 @@
     .stage.duel{aspect-ratio:10/11}
     .stage.duel .opt{width:47%}
     .vs{width:38px;height:38px;font-size:14px;margin:0 -7%;border-width:2.5px}
+    .stage.odd{aspect-ratio:4/5}
+    .stage.odd .opts{flex-wrap:wrap;align-content:center;gap:2.2% 3%}
+    .stage.odd .opt{width:auto;height:48.6%;aspect-ratio:5/6}
   }
   /* full screen: the game fills the screen, sized so the 16:9 stage plus the controls fit the height */
   #btnFull{padding:6px 12px;font-size:14px}
@@ -703,6 +711,7 @@
       <button class="cat" data-cat="plots"><span class="ico">📖</span>The Plot<small id="catPlCount"></small></button>
       <button class="cat" data-cat="names"><span class="ico">🏷️</span>Name the Character<small id="catNaCount"></small></button>
       <button class="cat" data-cat="duels"><span class="ico">📈</span>Higher or Lower<small id="catHlCount"></small></button>
+      <button class="cat" data-cat="odd"><span class="ico">🕵️</span>Odd One Out<small id="catOoCount"></small></button>
     </div>
 
     <div id="paneBuiltin">
@@ -885,6 +894,7 @@
 <script src="plots.js"></script>
 <script src="names.js"></script>
 <script src="duels.js"></script>
+<script src="odd.js"></script>
 <script>
 /* ===================== DATA ===================== */
 // Level colours get hotter and darker as the level rises, ending in an almost-black blood red.
@@ -1140,6 +1150,7 @@ const isSilent = q => isSteps(q) || isPick(q) || q?.kind === "Frame" || q?.kind 
 // The tap modes. head = on the stage, tap = the line under it, flag = what can be wrong with it, unit = what the end page counts
 const PICK = {
   Duel: { head: "WHICH IS MORE <span>POPULAR?</span>", tap: "Tap the anime more people have on their AniList.", flag: "Wrong number", unit: "pairs" },
+  Odd: { head: "WHO <span>DOESN'T BELONG?</span>", tap: "Three are from the same anime. Tap the one who isn't.", flag: "Wrong picture", unit: "puzzles" },
 };
 const showsOf = q => q.shows || [q.title];   // the anime in a question: not used again in the same game as long as there are others
 function buildCharacterList() { return balanceTiers(buildTileList(window.CHARACTERS || [], c => c.chars), "characters", [0.13, 0.17, 0.265, 0.255, 0.18]); }
@@ -1209,6 +1220,19 @@ function buildDuelList() {
     title: a, tier, key: b, shows: [a, b], opts: [a, b].map(t => ({ img: by.get(t).cover, n: t, a: num(P[t]) + " people" })),
     rev: [a, `${num(P[a])} people have it on their AniList, ${more(P[a] / P[b])} ${b}.`], fin: `${a} (more popular than ${b})` }));
 }
+// Odd One Out: odd.js has the puzzles: three characters of one anime and one of another, by their numbers on AniList (they're in the picture's address).
+function buildOddList() {
+  const O = window.ODD || { t: [], q: [] }, by = new Map((window.CHARACTERS || []).map(c => [c.title, new Map(c.chars.map(x => [charId(x.img), x]))]));
+  const dub = new Map((window.WHO || []).flatMap(w => w.c.map(c => [charId(c.i), c.n]))), name = c => dub.get(charId(c.img)) || O.n?.[charId(c.img)] || c.n;   // names.js and O.n have the names of the English version
+  return O.q.map(([tier, a, x, y, z, b, o]) => {
+    const A = O.t[a], B = O.t[b], three = [x, y, z].map(i => by.get(A)?.get(i)), odd = by.get(B)?.get(o);
+    if (!odd || !three.every(Boolean)) return null;
+    const card = (c, t) => ({ img: c.img, a: name(c), t });
+    return { title: A, tier, key: [o, x, y, z].join(), shows: [A, B], opts: [card(odd, B), ...three.map(c => card(c, A))],
+      rev: [name(odd), `${name(odd)} is from ${B}. The other three are from ${A}.`], fin: `${name(odd)} from ${B} (the others: ${A})` };
+  }).filter(Boolean);
+}
+const charId = u => +(/\/character\/[a-z]+\/[a-z]*(\d+)/.exec(u)?.[1] || 0);
 function buildTileList(entries, pics) {
   const by = new Map();   // title -> its songs (ed: 1 = ending)
   for (const [list, ed] of [[window.OPENINGS, 0], [window.ENDINGS, 1]]) for (const o of list || []) (by.get(o.title) || by.set(o.title, []).get(o.title)).push({ o, ed });
@@ -1230,6 +1254,7 @@ const CATS = {
   plots:      { list: buildPlotList(), kind: "Plot", file: "plots.js", h1: "Guess the Anime from the Plot", sub: "Four hints about the story, the vague ones first. Guess with fewer for more points.", noun: "anime", one: "anime" },
   names:      { list: buildNameList(), kind: "Name", file: "names.js", h1: "Name the Character", sub: "One picture. Who is it? The first name is enough.", noun: "characters", one: "character" },
   duels:      { list: buildDuelList(), kind: "Duel", file: "duels.js", h1: "Which Anime Is More Popular?", sub: "Two anime, and you tap the more popular one. What counts is how many people have it on their list on AniList, the big anime site.", noun: "pairs", one: "pair" },
+  odd:        { list: buildOddList(), kind: "Odd", file: "odd.js", h1: "Find the Odd One Out", sub: "Four characters, three of them from the same anime. Tap the one who doesn't belong.", noun: "puzzles", one: "puzzle" },
   characters: { list: buildCharacterList(), kind: "Characters", file: "characters.js", h1: "Guess the Anime by 4 Characters", sub: "Click to show the characters one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
 };
 let cat = localStorage.getItem("aoq-cat") in CATS ? localStorage.getItem("aoq-cat") : "openings";
@@ -1243,6 +1268,7 @@ $("catCoCount").textContent = CATS.covers.list.length ? `${CATS.covers.list.leng
 $("catPlCount").textContent = CATS.plots.list.length ? `${CATS.plots.list.length} anime` : "Loading list…";
 $("catNaCount").textContent = CATS.names.list.length ? `${CATS.names.list.length} characters` : "Loading list…";
 $("catHlCount").textContent = CATS.duels.list.length ? `${CATS.duels.list.length} pairs` : "Loading list…";
+$("catOoCount").textContent = CATS.odd.list.length ? `${CATS.odd.list.length} puzzles` : "Loading list…";
 function setCat(c) {
   cat = c; OPS = CATS[c].list; localStorage.setItem("aoq-cat", c);
   for (const b of document.querySelectorAll(".cat[data-cat]")) b.classList.toggle("on", mode === "builtin" && b.dataset.cat === c);
@@ -1418,7 +1444,7 @@ async function next() {
   if (hasCover) { $("coverImg").src = q.cover; vc.style.setProperty("--cover", `url("${q.cover}")`); } else $("coverImg").removeAttribute("src");
   const k = q.kind, one = k === "Cover" || k === "Name";
   // chars: four tiles   one: a single upright picture   beside: that picture stays next to the video in the reveal (not if the video card shows the same cover)
-  const looks = { pick: isPick(q), duel: k === "Duel", chars: isTiles(q) || k === "Plot", locs: k === "Locations", plot: k === "Plot", frame: k === "Frame", one, cover: k === "Cover", beside: k === "Name" || (k === "Cover" && !hasCover) };
+  const looks = { pick: isPick(q), duel: k === "Duel", odd: k === "Odd", chars: isTiles(q) || k === "Plot", locs: k === "Locations", plot: k === "Plot", frame: k === "Frame", one, cover: k === "Cover", beside: k === "Name" || (k === "Cover" && !hasCover) };
   for (const c in looks) $("stage").classList.toggle(c, looks[c]);
   $("chead").innerHTML = isPick(q) ? PICK[k].head : k === "Name" ? "WHO IS <span>THIS?</span>" : "GUESS THE <span>ANIME</span>";
   guessHint();
@@ -1806,7 +1832,7 @@ function goHome() {
   if (S) { clearTimers(); stopMedia(); waveStop(); S.phase = "done"; }
   S = null; bgmUpdate();
   if (document.fullscreenElement) document.exitFullscreen();
-  $("stage").classList.remove("revealed", "chars", "locs", "frame", "plot", "one", "cover", "beside", "pick", "duel");
+  $("stage").classList.remove("revealed", "chars", "locs", "frame", "plot", "one", "cover", "beside", "pick", "duel", "odd");
   document.querySelector(".player").classList.remove("hidden");
   show("setup");
   boardCountLabel();
@@ -2039,8 +2065,8 @@ function saveLog(log) { localStorage.setItem(LOG_KEY, JSON.stringify(log)); }
   } catch {}
   localStorage.removeItem("aoq-stats");
 })();
-const STAT_KIND = { Ending: "ED", Characters: "CH", Locations: "LO", Frame: "FR", Cover: "CV", Plot: "PL", Name: "NA", Duel: "HL" };   // everything else: OP
-const STAT_LABEL = { CH: "Characters", LO: "Locations", FR: "One frame", CV: "Blurred cover", PL: "Plot", HL: "Higher or lower" };   // the others show the song (NA: the character)
+const STAT_KIND = { Ending: "ED", Characters: "CH", Locations: "LO", Frame: "FR", Cover: "CV", Plot: "PL", Name: "NA", Duel: "HL", Odd: "OO" };   // everything else: OP
+const STAT_LABEL = { CH: "Characters", LO: "Locations", FR: "One frame", CV: "Blurred cover", PL: "Plot", HL: "Higher or lower", OO: "Odd one out" };   // the others show the song (NA: the character)
 // d.seen = 1: a new song was played. d.seen = 0: "I actually got it" changed the last answer.
 function recordStat(q, d) {
   const log = loadLog();
@@ -2283,7 +2309,7 @@ const MP_PEER_OPTS = { config: { iceServers: [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: ["turn:global.relay.metered.ca:80", "turn:global.relay.metered.ca:80?transport=tcp", "turn:global.relay.metered.ca:443", "turns:global.relay.metered.ca:443?transport=tcp"], ...MP_TURN },
 ] } };
-const MP_CATNAME = { openings: "Openings", endings: "Endings", characters: "Characters", locations: "Locations", frames: "One Frame", covers: "Blurred Cover", plots: "The Plot", names: "Name the Character", duels: "Higher or Lower" };
+const MP_CATNAME = { openings: "Openings", endings: "Endings", characters: "Characters", locations: "Locations", frames: "One Frame", covers: "Blurred Cover", plots: "The Plot", names: "Name the Character", duels: "Higher or Lower", odd: "Odd One Out" };
 const mpRoomInUrl = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
 function loadPeerJS() {
   if (window.Peer) return Promise.resolve();
