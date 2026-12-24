@@ -288,7 +288,7 @@
   .stage.pick.revealed .ans{animation:anspop .35s cubic-bezier(.2,1.2,.4,1)}
   @keyframes anspop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
   .pickhint{flex:1;min-width:200px;align-self:center;color:var(--muted);font-weight:600;padding:12px 4px}
-  /* Higher or Lower: two covers */
+  /* Higher or Lower, Which Came First?: two covers */
   .stage.duel .opt{width:29%}
   .stage.duel .olab{min-height:5.6em}
   .stage.duel .olab .ans{font-size:1.15em}
@@ -974,6 +974,7 @@
 <script src="plots.js"></script>
 <script src="names.js"></script>
 <script src="duels.js"></script>
+<script src="firsts.js"></script>
 <script src="odd.js"></script>
 <script src="voices.js"></script>
 <script>
@@ -1247,9 +1248,11 @@ const isSilent = q => isSteps(q) || isPick(q) || q?.kind === "Frame" || q?.kind 
 // The tap modes. head = on the stage, tap = the line under it, flag = what can be wrong with it, unit = what the end page counts
 const PICK = {
   Duel: { head: "WHICH IS MORE <span>POPULAR?</span>", tap: "Tap the anime more people have on their AniList.", flag: "Wrong number", unit: "pairs" },
+  First: { head: "WHICH <span>CAME FIRST?</span>", tap: "Tap the anime that came out first. A series counts from its first season.", flag: "Wrong year", unit: "pairs" },
   Odd: { head: "WHO <span>DOESN'T BELONG?</span>", tap: "Three are from the same anime. Tap the one who isn't.", flag: "Wrong picture", unit: "puzzles" },
   Voice: { head: "THESE TWO SHARE A VOICE. <span>WHO ELSE?</span>", tap: "Tap the character with the same English dub voice.", flag: "Wrong voice", unit: "voices" },
 };
+const isDuel = q => q?.kind === "Duel" || q?.kind === "First";                      // two covers side by side
 const showsOf = q => q.shows || [q.title];   // the anime in a question: not used again in the same game as long as there are others
 function buildCharacterList() { return balanceTiers(buildTileList(window.CHARACTERS || [], c => c.chars), "characters", [0.13, 0.17, 0.265, 0.255, 0.18]); }
 function buildLocationList() {
@@ -1318,6 +1321,15 @@ function buildDuelList() {
     title: a, tier, key: b, shows: [a, b], opts: [a, b].map(t => ({ img: by.get(t).cover, n: t, a: num(P[t]) + " people" })),
     rev: [a, `${num(P[a])} people have it on their AniList, ${more(P[a] / P[b])} ${b}.`], fin: `${a} (more popular than ${b})` }));
 }
+// Which Came First?: firsts.js has the pairs, their levels and the years (of the first season), the older anime first.
+function buildFirstList() {
+  const D = window.FIRSTS || { t: [], y: [], p: [] }, by = new Map((window.CHARACTERS || []).map(c => [c.title, c]));
+  return D.p.filter(([a, b]) => by.get(D.t[a])?.cover && by.get(D.t[b])?.cover && D.y[a] < D.y[b]).map(([i, j, tier]) => {
+    const [a, b, ya, yb] = [D.t[i], D.t[j], D.y[i], D.y[j]], n = yb - ya;
+    return { title: a, tier, key: b, shows: [a, b], opts: [[a, ya], [b, yb]].map(([t, y]) => ({ img: by.get(t).cover, n: t, a: String(y) })),
+      rev: [a, `${a} came out in ${ya}, ${n === 1 ? "one year" : n + " years"} before ${b} (${yb}).`], fin: `${a}, ${ya} (${b}: ${yb})` };
+  });
+}
 // Odd One Out: odd.js has the puzzles: three characters of one anime and one of another, by their numbers on AniList (they're in the picture's address).
 function buildOddList() {
   const O = window.ODD || { t: [], q: [] }, by = new Map((window.CHARACTERS || []).map(c => [c.title, new Map(c.chars.map(x => [charId(x.img), x]))]));
@@ -1365,6 +1377,7 @@ const CATS = {
   plots:      { name: "The Plot", ico: "📖", list: buildPlotList(), kind: "Plot", file: "plots.js", h1: "Guess the Anime from the Plot", sub: "Four hints about the story, the vague ones first. Guess with fewer for more points.", noun: "anime", one: "anime" },
   names:      { name: "Name the Character", ico: "🏷️", list: buildNameList(), kind: "Name", file: "names.js", h1: "Name the Character", sub: "One picture. Who is it? The first name is enough.", noun: "characters", one: "character" },
   duels:      { name: "Higher or Lower", ico: "📈", list: buildDuelList(), kind: "Duel", file: "duels.js", h1: "Which Anime Is More Popular?", sub: "Two anime, and you tap the more popular one. What counts is how many people have it on their list on AniList, the big anime site.", noun: "pairs", one: "pair" },
+  firsts:     { name: "Which Came First?", ico: "⏳", list: buildFirstList(), kind: "First", file: "firsts.js", h1: "Which Anime Came First?", sub: "Two anime, and you tap the one that came out first. A series counts from its first season, and a remake is a show of its own.", noun: "pairs", one: "pair" },
   odd:        { name: "Odd One Out", ico: "🕵️", list: buildOddList(), kind: "Odd", file: "odd.js", h1: "Find the Odd One Out", sub: "Four characters, three of them from the same anime. Tap the one who doesn't belong.", noun: "puzzles", one: "puzzle" },
   voices:     { name: "Same Voice", ico: "🎙️", list: buildVoiceList(), kind: "Voice", file: "voices.js", h1: "Who Has the Same Voice?", sub: "Two characters share the same English dub voice. Tap the third character who has it too.", noun: "questions", one: "question" },
   characters: { name: "Four Characters", ico: "👥", list: buildCharacterList(), kind: "Characters", file: "characters.js", h1: "Guess the Anime by 4 Characters", sub: "Click to show the characters one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
@@ -1373,7 +1386,7 @@ const GROUPS = [
   { name: "Music", cats: ["openings", "endings"] },
   { name: "Pictures", cats: ["locations", "frames", "covers"] },
   { name: "Characters", cats: ["characters", "names", "odd", "voices"] },
-  { name: "Knowledge", cats: ["plots", "duels"] },
+  { name: "Knowledge", cats: ["plots", "duels", "firsts"] },
 ];
 const groupOf = c => GROUPS.find(g => g.cats.includes(c)), groupClass = g => "g-" + g.name.toLowerCase();
 const icoOf = c => `<i${["openings", "characters"].includes(c) ? ' class="lift"' : ""}>${CATS[c].ico}</i>`;   // lift: these two are dark violet, so they're drawn lighter
@@ -1559,7 +1572,7 @@ async function next() {
   if (hasCover) { $("coverImg").src = q.cover; vc.style.setProperty("--cover", `url("${q.cover}")`); } else $("coverImg").removeAttribute("src");
   const k = q.kind, one = k === "Cover" || k === "Name";
   // chars: four tiles   one: a single upright picture   beside: that picture stays next to the video in the reveal (not if the video card shows the same cover)
-  const looks = { pick: isPick(q), duel: k === "Duel", odd: k === "Odd", voice: k === "Voice", chars: isTiles(q) || k === "Plot", locs: k === "Locations", plot: k === "Plot", frame: k === "Frame", one, cover: k === "Cover", beside: k === "Name" || (k === "Cover" && !hasCover) };
+  const looks = { pick: isPick(q), duel: isDuel(q), odd: k === "Odd", voice: k === "Voice", chars: isTiles(q) || k === "Plot", locs: k === "Locations", plot: k === "Plot", frame: k === "Frame", one, cover: k === "Cover", beside: k === "Name" || (k === "Cover" && !hasCover) };
   for (const c in looks) $("stage").classList.toggle(c, looks[c]);
   $("chead").innerHTML = isPick(q) ? PICK[k].head : k === "Name" ? "WHO IS <span>THIS?</span>" : "GUESS THE <span>ANIME</span>";
   guessHint();
@@ -1596,7 +1609,7 @@ async function startPick(q) {
   S.pick = null;
   box.classList.add("wait");
   box.innerHTML = (q.clues ? `<div class="clues">${q.clues.map(c => `<div class="clue">${pic(c)}${label(c)}</div>`).join("")}</div>` : "") +
-    `<div class="opts">${order.map(k => `<button type="button" class="opt" data-k="${k}">${pic(q.opts[k])}${label(q.opts[k], q.opts[k].n ? "?" : "")}</button>`).join(q.kind === "Duel" ? '<i class="vs">VS</i>' : "")}</div>`;
+    `<div class="opts">${order.map(k => `<button type="button" class="opt" data-k="${k}">${pic(q.opts[k])}${label(q.opts[k], q.opts[k].n ? "?" : "")}</button>`).join(isDuel(q) ? '<i class="vs">VS</i>' : "")}</div>`;
   $("status").textContent = "Loading pictures…";
   const ok = await Promise.race([Promise.all(picksOf(q).map(o => loadPic(o.img))).then(a => a.every(Boolean)), sleep(8000)]);
   if (!S || S.qs[S.i] !== q || S.phase !== "loading") return;
@@ -2180,8 +2193,8 @@ function saveLog(log) { localStorage.setItem(LOG_KEY, JSON.stringify(log)); }
   } catch {}
   localStorage.removeItem("aoq-stats");
 })();
-const STAT_KIND = { Ending: "ED", Characters: "CH", Locations: "LO", Frame: "FR", Cover: "CV", Plot: "PL", Name: "NA", Duel: "HL", Odd: "OO", Voice: "SV" };   // everything else: OP
-const STAT_LABEL = { CH: "Characters", LO: "Locations", FR: "One frame", CV: "Blurred cover", PL: "Plot", HL: "Higher or lower", OO: "Odd one out" };   // the others show the song (NA and SV: the character)
+const STAT_KIND = { Ending: "ED", Characters: "CH", Locations: "LO", Frame: "FR", Cover: "CV", Plot: "PL", Name: "NA", Duel: "HL", First: "CF", Odd: "OO", Voice: "SV" };   // everything else: OP
+const STAT_LABEL = { CH: "Characters", LO: "Locations", FR: "One frame", CV: "Blurred cover", PL: "Plot", HL: "Higher or lower", CF: "Which came first", OO: "Odd one out" };   // the others show the song (NA and SV: the character)
 // d.seen = 1: a new song was played. d.seen = 0: "I actually got it" changed the last answer.
 function recordStat(q, d) {
   const log = loadLog();
