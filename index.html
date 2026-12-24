@@ -459,7 +459,7 @@
   /* home: four groups, each with a colour of its own (--g); the name on the left, its games on the right */
   .start{display:flex;flex-direction:column;gap:16px}
   .groups{display:grid;gap:14px}
-  .g-music{--g:#ff7a9c} .g-pictures{--g:#4fcdf3} .g-characters{--g:#a994ff} .g-knowledge{--g:#ffae61}
+  .g-music{--g:#ff7a9c} .g-pictures{--g:#4fcdf3} .g-characters{--g:#a994ff} .g-knowledge{--g:#ffae61} .g-mix{--g:#8fb0ff}
   .group{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:center;gap:12px}
   .group h2,.sgroup h3{margin:0;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
   .group h2{display:flex;align-items:center;gap:9px;white-space:nowrap}
@@ -590,7 +590,21 @@
   .mplocal{color:#ffd58a}
   /* in a room: the single-player buttons step aside; players who aren't hosting can't change the category */
   body.mp-on .modes,body.mp-on .modelbl{display:none}
-  body.mp-guest .groups{pointer-events:none;opacity:.5}
+  body.mp-guest .groups,body.mp-guest .heroes{pointer-events:none;opacity:.5}
+  body.mp-on .heroes{grid-template-columns:minmax(0,1fr)}
+  body.mp-guest #mixPane{display:none}   /* the host decides which games are in */
+  /* mix: which games are in it */
+  .mixcats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .mixcat{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:13px;font-size:14.5px;font-weight:700;line-height:1.2;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted);box-shadow:none}
+  .mixcat i{font-style:normal;font-size:17px;filter:grayscale(1);opacity:.45} .mixcat span{min-width:0;flex:1} .mixcat::after{content:"";width:15px;height:15px;flex:none;border-radius:5px;border:1.5px solid rgba(255,255,255,.28)}
+  .mixcat.on{color:var(--text);border-color:color-mix(in srgb,var(--g) 50%,transparent);background:color-mix(in srgb,var(--g) 12%,transparent)} .mixcat.on i{filter:none;opacity:1} .mixcat.on i.lift{filter:brightness(1.75) saturate(.85)} .mixcat.on::after{content:"✓";border-color:var(--g);background:var(--g);color:#120d1c;font:900 11px/13px "Outfit",sans-serif;text-align:center}
+  #mixNote{text-align:center;margin:10px 0 0} #mixNote.no{color:#ffc36b;font-weight:600}
+  #setup.g-mix .tcount,#setup.g-mix .modelbl{display:none} #setup.g-mix #mixNote{margin-bottom:18px} #setup.g-mix .modes{grid-template-columns:minmax(0,1fr)} #setup.g-mix .mode{max-width:460px;width:100%;justify-self:center} #setup.g-mix .mode.hidden{display:none}
+  .fsonly{display:none} #game.fs .fsonly{display:inline}
+  .stage.mixed .lid small{display:none}   /* in the mix every right answer is worth one point, however much was showing */
+  @media (max-width: 860px){ .mixcats{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width: 620px){ .mixcats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px} .mixcat{padding:9px 10px;font-size:13.5px;gap:7px} }
+  @media (max-width: 350px){ .mixcat i{display:none} }
   body.mp-guest #btnBack{display:none}
   body.mp-game #btnPlayers,body.mp-game #pbar{display:none!important}
   .mpwait{color:var(--muted);font-weight:700;font-size:14px;padding:0 6px}
@@ -818,7 +832,7 @@
   <section id="home">
     <div class="heroes">
       <button class="hero hidden" id="btnDaily"><span class="ico">📅</span><span class="cname">Daily Anime</span><small id="dailyLine">One mystery anime a day, six guesses</small></button>
-      <button class="hero mix hidden" data-cat="mix"><span class="ico">🎲</span><span class="cname">Mix</span><small>50 questions from all twelve games</small></button>
+      <button class="hero mix" data-cat="mix"><span class="ico">🎲</span><span class="cname">Mix</span><small id="mixLine">50 questions from all the games</small></button>
     </div>
     <div class="card"><div class="groups" id="groups"></div></div>
   </section>
@@ -829,6 +843,11 @@
     <div id="paneBuiltin">
       <div class="seclbl"><span>Difficulty</span></div>
       <div class="tierlist" id="tierChips"></div>
+    </div>
+    <div id="mixPane" class="hidden">
+      <div class="seclbl"><span>Games in the mix</span></div>
+      <div class="mixcats" id="mixCats"></div>
+      <p class="note" id="mixNote" role="status"></p>
     </div>
 
     <div id="paneCustom" class="hidden">
@@ -1306,6 +1325,7 @@ const backHome = () => away ? history.back() : goHome();
 // Its level, accepted answers and reveal video come from the song lists.
 const isTiles = q => q?.kind === "Characters" || q?.kind === "Locations";
 const isSteps = q => isTiles(q) || q?.kind === "Cover" || q?.kind === "Plot";      // opens in four steps: the fewer you need, the more points (4, 3, 2, 1)
+const hasPts = q => isSteps(q) && !S?.mix;                                         // ... except in the mix, where every right answer is worth one point
 const isPick = q => !!PICK[q?.kind];                                               // you tap a card instead of typing
 const isSilent = q => isSteps(q) || isPick(q) || q?.kind === "Frame" || q?.kind === "Name";     // no song while you guess
 // The tap modes. head = on the stage, tap = the line under it, flag = what can be wrong with it, unit = what the end page counts
@@ -1444,7 +1464,9 @@ const CATS = {
   odd:        { name: "Odd One Out", ico: "🕵️", list: buildOddList(), kind: "Odd", file: "odd.js", h1: "Find the Odd One Out", sub: "Four characters, three of them from the same anime. Tap the one who doesn't belong.", noun: "puzzles", one: "puzzle" },
   voices:     { name: "Same Voice", ico: "🎙️", list: buildVoiceList(), kind: "Voice", file: "voices.js", h1: "Who Has the Same Voice?", sub: "Two characters share the same English dub voice. Tap the third character who has it too.", noun: "questions", one: "question" },
   characters: { name: "Four Characters", ico: "👥", list: buildCharacterList(), kind: "Characters", file: "characters.js", h1: "Guess the Anime by 4 Characters", sub: "Click to show the characters one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
+  mix:        { name: "Mix", ico: "🎲", list: [], kind: "Mix", h1: "Anime Mix", sub: "A bit of every game. The questions climb from Very Easy to Very Hard, and every right answer is worth one point.", noun: "questions", one: "question" },   // no list of its own: buildMix() takes from the others
 };
+const SONGS_PER_LEVEL = 10;   // questions on each of the five levels in a normal game
 const GROUPS = [
   { name: "Music", cats: ["openings", "endings"] },
   { name: "Pictures", cats: ["locations", "frames", "covers"] },
@@ -1453,15 +1475,56 @@ const GROUPS = [
 ];
 const groupOf = c => GROUPS.find(g => g.cats.includes(c)), groupClass = g => "g-" + g.name.toLowerCase();
 const icoOf = c => `<i${["openings", "characters"].includes(c) ? ' class="lift"' : ""}>${CATS[c].ico}</i>`;   // lift: these two are dark violet, so they're drawn lighter
-const countText = c => CATS[c].list.length ? `${CATS[c].list.length.toLocaleString("en-US")} ${CATS[c].noun}` : "Loading list…";
+const mixCount = () => (MP?.inRoom ? MP.count : 5 * SONGS_PER_LEVEL) + " questions";
+const countText = c => c === "mix" ? mixCount() : CATS[c].list.length ? `${CATS[c].list.length.toLocaleString("en-US")} ${CATS[c].noun}` : "Loading list…";
 $("groups").innerHTML = GROUPS.map(g => `<div class="group ${groupClass(g)}"><h2>${g.name}</h2><div class="cats">${g.cats.map(c =>
   `<button class="cat" data-cat="${c}"><span class="ico">${icoOf(c)}</span><span class="cname">${CATS[c].name}</span><small>${countText(c)}</small></button>`).join("")}</div></div>`).join("");
 let cat = localStorage.getItem("aoq-cat") in CATS ? localStorage.getItem("aoq-cat") : "openings";   // the game whose page is open; saved when a game starts, so it's also the one played last
 let OPS = CATS[cat].list;
 function markLast() { for (const b of document.querySelectorAll("[data-cat]")) b.classList.toggle("last", b.dataset.cat === localStorage.getItem("aoq-cat")); }
+/* --- mix: one game with questions from all the others --- */
+// Saved: the games that are switched off, so a new game is in by itself. At least two stay on.
+const MIX_KEY = "aoq-mix", ALL_CATS = GROUPS.flatMap(g => g.cats);
+function mixCats() {
+  let off = []; try { off = JSON.parse(localStorage.getItem(MIX_KEY)); } catch {} if (!Array.isArray(off)) off = [];
+  const all = ALL_CATS.filter(c => CATS[c].list.length), on = all.filter(c => !off.includes(c)); return on.length > 1 ? on : all;
+}
+function mixDraw() {
+  const on = mixCats(), n = on.length, all = ALL_CATS.length;
+  if (!$("mixCats").children.length) $("mixCats").innerHTML = GROUPS.map(g => g.cats.map(c => `<button type="button" class="mixcat ${groupClass(g)}" data-c="${c}">${icoOf(c)}<span>${CATS[c].name}</span></button>`).join("")).join("");
+  for (const b of $("mixCats").children) { const y = on.includes(b.dataset.c); b.classList.toggle("on", y); b.setAttribute("aria-pressed", y); }
+  $("mixNote").classList.remove("no"); $("mixNote").textContent = n === all ? "All of them are in. Tap a game to leave it out." : `${n} of ${all} games are in. Tap one to switch it on or off.`;
+  $("mixLine").textContent = MP?.inRoom && !MP.host ? "Questions from many games" : `${mixCount()} from ${n === all ? "all the" : n} games`;   // a guest doesn't know which ones the host has switched on
+  if (cat === "mix") $("gameCount").textContent = mixCount();
+}
+$("mixCats").onclick = e => {
+  const c = e.target.closest(".mixcat")?.dataset.c; if (!c) return;
+  const on = mixCats(), now = on.includes(c) ? on.filter(x => x !== c) : [...on, c];
+  if (now.length < 2) { $("mixNote").classList.add("no"); $("mixNote").textContent = "At least two games have to stay in."; return; }
+  localStorage.setItem(MIX_KEY, JSON.stringify(ALL_CATS.filter(x => !now.includes(x)))); mixDraw();
+};
+// the anime a question is about, sequels under the main title (the characters list knows which belong together). Same Voice: the anime of the answer and of the two clues
+let MAIN_T = null;
+const mainTitle = t => (MAIN_T ||= new Map((window.CHARACTERS || []).flatMap(c => [c.title, ...(c.also || [])].map(n => [n, c.title])))).get(t) || t;
+const animeOf = o => [...new Set((o.clues ? [o.title, ...o.clues.map(c => c.t)] : o.shows || [o.title]).map(mainTitle))];
+// per questions on each level. For each one: the game used least so far (never the one before), then one of its anime of that level that hasn't come up in this game yet, then one of its questions
+function buildMix(per) {
+  const cats = mixCats(), used = {}, seen = new Set(), qs = [], by = {};
+  for (const c of cats) { used[c] = 0; by[c] = [[], [], [], [], []]; CATS[c].list.forEach((o, k) => by[c][o.tier].push([k, o.title, animeOf(o)])); }
+  for (let t = 0; t < 5; t++) for (let n = 0; n < per; n++) {
+    const before = qs.at(-1)?.c, order = shuffle(cats.filter(c => c !== before)).sort((a, b) => used[a] - used[b]);
+    for (const again of [false, true]) {   // an anime comes back only if no game has a new one left on this level
+      const c = order.find(c => by[c][t].some(x => again || !x[2].some(a => seen.has(a)))); if (!c) continue;
+      const can = by[c][t].filter(x => again || !x[2].some(a => seen.has(a))), titles = [...new Set(can.map(x => x[1]))], title = titles[Math.random() * titles.length | 0], hit = shuffle(can.filter(x => x[1] === title))[0];
+      qs.push(asQ(c, hit[0])); hit[2].forEach(a => seen.add(a)); used[c]++; break;
+    }
+  }
+  return qs;
+}
 // what a game's page says about it
 function setCat(c) {
   cat = c; OPS = CATS[c].list;
+  const mix = c === "mix"; $("setup").classList.toggle("g-mix", mix); $("mixPane").classList.toggle("hidden", !mix); $("btnEndless").parentElement.classList.toggle("hidden", mix); mixDraw();
   for (const g of GROUPS) $("setup").classList.toggle(groupClass(g), g === groupOf(c));
   $("gameIco").innerHTML = icoOf(c); $("gameName").textContent = CATS[c].name; $("gameCount").textContent = countText(c);
   $("tierChips").innerHTML = TIERS.map((t, i) => `<div class="tierchip${t.dark ? " dark" : ""}" style="--c:${t.color};--ci:${t.ink}">
@@ -1476,7 +1539,7 @@ function setCat(c) {
 }
 const openCat = c => { setMode("builtin"); setCat(c); show("setup"); window.scrollTo(0, 0); };
 // Fixed rules, like the reference video
-const GUESS_SECONDS = 12, SONGS_PER_LEVEL = 10;
+const GUESS_SECONDS = 12;
 // online: time to answer after the song clip ends (modes without a song get the clip's 12 s on top), then how long the answer shows
 const MP_ANSWER_SECONDS = 30, MP_REVEAL_SECONDS = 10;
 let mpClock = null;
@@ -1508,15 +1571,17 @@ function parseCustom(text) {
 }
 
 // the current category as playable questions; k = its place in the list (online games send k instead of the whole question)
-const buildPool = () => OPS.map((o, k) => ({ k, title: o.title, song: o.song, answers: o.answers, tier: o.tier, src: "yt", id: o.id, start: o.start || 0, audioOnly: !!o.audioOnly, cover: o.cover || "", chars: o.chars, frames: o.frames, hints: o.hints, names: o.names, img: o.img, opts: o.opts, clues: o.clues, rev: o.rev, fin: o.fin, key: o.key, shows: o.shows, kind: CATS[cat].kind }));
+const asQ = (c, k) => { const o = CATS[c].list[k]; return { k, c, title: o.title, song: o.song, answers: o.answers, tier: o.tier, src: "yt", id: o.id, start: o.start || 0, audioOnly: !!o.audioOnly, cover: o.cover || "", chars: o.chars, frames: o.frames, hints: o.hints, names: o.names, img: o.img, opts: o.opts, clues: o.clues, rev: o.rev, fin: o.fin, key: o.key, shows: o.shows, kind: CATS[c].kind }; };
+const buildPool = () => OPS.map((_, k) => asQ(cat, k));
 async function startGame(endless) {
   $("setupErr").textContent = "";
   const online = !!(MP?.inRoom && MP.host);   // hosting an online room: everyone gets these questions
   if (online) { endless = false; if (mode !== "builtin") setMode("builtin"); }
   let qs = [];
   let pool;
+  const mix = mode === "builtin" && cat === "mix"; if (mix) endless = false;
   if (mode === "builtin") {
-    if (!OPS.length) { $("setupErr").textContent = `The ${cat} list (${CATS[cat].file}) isn't ready yet.`; return; }
+    if (!OPS.length && !mix) { $("setupErr").textContent = `The ${cat} list (${CATS[cat].file}) isn't ready yet.`; return; }
     pool = buildPool();
   } else {
     const { out, bad } = parseCustom($("customText").value);
@@ -1529,7 +1594,8 @@ async function startGame(endless) {
   // Avoid two openings of the same anime in a row where possible.
   const per = mode === "builtin" ? (online ? MP.count / 5 : SONGS_PER_LEVEL) : Infinity;
   const asked = new Set();   // anime from the easier levels of this game: not asked again as long as there are others
-  if (endless) qs = [];
+  if (mix) qs = buildMix(per);
+  else if (endless) qs = [];
   else for (let t = 0; t < 5; t++) {
     let lvl = pool.filter(q => q.tier === t);
     if (per !== Infinity) {   // different anime, each one equally likely
@@ -1544,12 +1610,12 @@ async function startGame(endless) {
     qs.push(...lvl);
   }
   const btns = [$("btnStart"), $("btnEndless")];
-  if (mode !== "builtin" || !isPick(CATS[cat]))   // the tap modes don't need YouTube to start (only the background music does)
+  if (!(mix ? qs.every(isPick) : mode === "builtin" && isPick(CATS[cat])))   // the tap modes don't need YouTube to start (only the background music does)
   try { btns.forEach(b => b.disabled = true); $("setupErr").textContent = "Loading YouTube…"; await ensureYT(); $("setupErr").textContent = ""; }
   catch (e) { $("setupErr").textContent = e.message; return; }
   finally { btns.forEach(b => b.disabled = false); }
   if (mode === "builtin") localStorage.setItem("aoq-cat", cat);   // the game played last: marked on the home page
-  S = { qs, i: -1, results: [], time: GUESS_SECONDS, failStreak: 0, endless, pool, level: 0, lvlOk: 0, lvlBad: 0, queues: {}, lvlMove: "" };
+  S = { qs, mix, i: -1, results: [], time: GUESS_SECONDS, failStreak: 0, endless, pool, level: 0, lvlOk: 0, lvlBad: 0, queues: {}, lvlMove: "" };
   if (online && MP?.inRoom) mpHostStarted();   // sends the questions (and the random picks inside them) to everyone
   $("ytWrap").classList.remove("hidden");
   $("vid").classList.add("hidden");
@@ -1621,7 +1687,7 @@ async function next() {
   $("stage").classList.remove("revealed");
   paintBg(); setTier(q.tier); waveStop();
   $("qnum").textContent = S.i + 1;
-  $("counter").innerHTML = S.endless ? endlessHud() : `${S.i + 1} / ${S.qs.length}`;
+  $("counter").innerHTML = S.endless ? endlessHud() : `${S.i + 1} / ${S.qs.length}${S.mix ? ` <span class="fsonly">· ${CATS[q.c].ico} ${CATS[q.c].name}</span>` : ""}`;   // full screen has no title above the game
   $("scoreLbl").textContent = scoreText();
   $("answerBox").classList.remove("hidden"); $("revealBox").classList.add("hidden");
   $("guess").value = ""; $("guess").disabled = false; suggHide();
@@ -1637,6 +1703,11 @@ async function next() {
   // chars: four tiles   one: a single upright picture   beside: that picture stays next to the video in the reveal (not if the video card shows the same cover)
   const looks = { pick: isPick(q), duel: isDuel(q), odd: k === "Odd", voice: k === "Voice", chars: isTiles(q) || k === "Plot", locs: k === "Locations", plot: k === "Plot", frame: k === "Frame", one, cover: k === "Cover", beside: k === "Name" || (k === "Cover" && !hasCover) };
   for (const c in looks) $("stage").classList.toggle(c, looks[c]);
+  $("stage").classList.toggle("mixed", !!S.mix); $("btnNextChar").title = S.mix ? "Show more" : "Show more, for fewer points";
+  if (S.mix) {   // the title says which game this question is from; the next pictures load meanwhile
+    $("h1Text").textContent = $("h1Text").dataset.text = CATS[q.c].name;
+    const nx = S.qs[S.i + 1]; setTimeout(() => { if (S?.qs[S.i + 1] === nx) (isPick(nx) ? picksOf(nx).map(o => o.img) : nx?.kind === "Cover" ? [nx.cover] : nx?.kind === "Name" ? [nx.img] : []).forEach(loadPic); }, 1200);
+  }
   $("chead").innerHTML = isPick(q) ? PICK[k].head : k === "Name" ? "WHO IS <span>THIS?</span>" : "GUESS THE <span>ANIME</span>";
   guessHint();
   document.querySelector(".player").classList.toggle("hidden", isSilent(q));   // nothing to play until the reveal
@@ -1747,10 +1818,11 @@ async function startFrame(q) {
 // reveal: play the scene the frame came from (YouTube's frames are at 1/4, 1/2 and 3/4 of the video), with sound
 function playFrameScene(f) {
   ytPlayer.loadVideoById({ videoId: f.id, startSeconds: 0 }); ytPlayer.unMute();
-  let tries = 0;
+  let tries = 0; const i0 = S.i;
   const iv = setInterval(() => {
     const d = ytPlayer.getDuration?.() || 0;
-    if (d > 0) { ytPlayer.seekTo(Math.max(0, d * f.n / 4 - 2), true); clearInterval(iv); }
+    if (S?.i !== i0 || S.phase !== "reveal") clearInterval(iv);   // already on the next question: leave its song alone
+    else if (d > 0) { ytPlayer.seekTo(Math.max(0, d * f.n / 4 - 2), true); clearInterval(iv); }
     else if (++tries > 50) clearInterval(iv);
   }, 200);
 }
@@ -1791,7 +1863,7 @@ $("cgrid").addEventListener("click", e => { if (e.target.closest(".ctile:not(.op
 $("btnNextChar").onclick = () => chOpenNext();// points for a right answer: set by how many tiles were open when you locked in (or revealed)
 const chPoints = () => CH_PTS[Math.max(1, (S.locked ? S.lockOpened : S.opened) || 1) - 1];   // nothing opened yet while it loads: 1
 function scoreText() {
-  if (isSteps(S?.qs[0])) return `Points ${S.results.reduce((a, r) => a + (r.pts || 0), 0)}`;
+  if (hasPts(S?.qs[0])) return `Points ${S.results.reduce((a, r) => a + (r.pts || 0), 0)}`;
   return `Score ${S ? S.results.filter(r => r.ok).length : 0}`;
 }
 
@@ -1808,7 +1880,7 @@ function pickClips(d) {
 const clipToVideo = p => p < CLIP ? S.clips[0] + p : S.clips[1] + (p - CLIP);
 function ytState(st) {
   if (!S || S.phase !== "loading" || st !== YT.PlayerState.PLAYING) return;
-  const q = S.qs[S.i];
+  const q = S.qs[S.i]; if (isSilent(q)) return;   // a late message about the last question's video
   if (S.ytStep === "first") {           // still muted: choose the clips and jump to the first one
     // endings: the first 12 s of the song in one go; openings: 12 s from the middle of the song
     S.clips = q.kind === "Ending" ? [0, CLIP] : pickClips(ytPlayer.getDuration());
@@ -1819,7 +1891,7 @@ function ytState(st) {
   }
   if (S.ytStep) ytGo();
 }
-function ytGo() { S.ytStep = null; S.seg = 0; S.clipPos = 0; ytPlayer.unMute(); startCountdown(); }function ytError(code) { if (S && S.phase === "loading") skipBroken(S.qs[S.i], `YouTube error ${code} (the video may block embedding)`); }
+function ytGo() { S.ytStep = null; S.seg = 0; S.clipPos = 0; ytPlayer.unMute(); startCountdown(); }function ytError(code) { if (S && S.phase === "loading" && !isSilent(S.qs[S.i])) skipBroken(S.qs[S.i], `YouTube error ${code} (the video may block embedding)`); }
 
 async function skipBroken(q, why) {
   if (S.qs[S.i] !== q || S.phase !== "loading") return;
@@ -1884,10 +1956,10 @@ function reveal() {
   clearTimers(); S.phase = "reveal"; bgmUpdate();
   $("btnReveal").classList.remove("ready"); $("status").textContent = "";
   const q = S.qs[S.i], pick = isPick(q), mine = pick ? q.opts[S.pick] : null, guess = pick ? (mine ? mine.n || mine.a : "") : $("guess").value.trim();
-  const who = q.kind === "Name", isCh = isSteps(q);
+  const who = q.kind === "Name", isCh = isSteps(q), pts = hasPts(q);
   const ok = pick ? S.pick === 0 : who ? isWho(guess, q) : isCorrect(guess, [...(q.answers || [q.title]), (window.JAPANESE || {})[q.title]].filter(Boolean));
-  S.revealWorth = isCh ? chPoints() : 1;   // what the players' "+" buttons add for this question
-  S.results.push({ q, ok, guess, pts: isCh && ok ? chPoints() : 0 });
+  S.revealWorth = pts ? chPoints() : 1;   // what the players' "+" buttons add for this question
+  S.results.push({ q, ok, guess, pts: pts && ok ? chPoints() : 0 });
   recordStat(q, { seen: 1, correct: ok ? 1 : 0 });
   resetFlagUI();
   waveStop();
@@ -1908,7 +1980,7 @@ function reveal() {
   $("guess").disabled = true;
   $("answerBox").classList.add("hidden"); $("revealBox").classList.remove("hidden");
   $("verdict").className = "verdict " + (ok ? "ok" : "no");
-  $("verdict").textContent = ok ? (isCh ? `✓ Correct! +${chPoints()} point${chPoints() > 1 ? "s" : ""}` : "✓ Correct!") : guess ? `✗ You ${pick ? "picked" : "said"} “${guess}”` : "✗ No answer";
+  $("verdict").textContent = ok ? (pts ? `✓ Correct! +${chPoints()} point${chPoints() > 1 ? "s" : ""}` : "✓ Correct!") : guess ? `✗ You ${pick ? "picked" : "said"} “${guess}”` : "✗ No answer";
   $("revTitle").textContent = pick ? q.rev[0] : who ? q.song : q.title;
   $("revSong").textContent = pick ? q.rev[1] : who ? `From ${q.title}` : isTiles(q) ? `${q.kind}: ${S.picks.map(enName).join(" · ")}` : isCh ? "" : q.kind === "Frame" ? `From the ${S.frame.k.toLowerCase()}: “${S.frame.song}”${S.frame.t && S.frame.t !== q.title ? ` (${S.frame.t})` : ""}` : q.song ? `${q.kind || "Opening"}: “${q.song}”` : "";
   $("btnOverride").classList.toggle("hidden", ok || !!mine);   // a tapped card is either right or wrong
@@ -1925,7 +1997,7 @@ function finish() {
   const pct = played.length ? Math.round(correct / played.length * 100) : 0;
   const ranks = [[90, "Legendary Otaku 👑"], [75, "Anime Veteran"], [55, "Seasoned Watcher"], [35, "Weekend Watcher"], [0, "Casual Viewer"]];
   $("finPct").textContent = pct + "%";
-  const isChGame = isSteps(S.qs[0]), unit = PICK[S.qs[0].kind]?.unit || S.qs[0].kind === "Name" ? PICK[S.qs[0].kind]?.unit || "characters" : isSilent(S.qs[0]) ? "anime" : "songs";
+  const isChGame = hasPts(S.qs[0]), unit = S.mix ? "questions" : PICK[S.qs[0].kind]?.unit || S.qs[0].kind === "Name" ? PICK[S.qs[0].kind]?.unit || "characters" : isSilent(S.qs[0]) ? "anime" : "songs";
   $("finRaw").textContent = `${correct} of ${played.length} ${unit}` + (isChGame ? ` · ${S.results.reduce((a, r) => a + (r.pts || 0), 0)} points` : "") + (S.results.length > played.length ? ` (${S.results.length - played.length} skipped because they didn't load)` : "");
   $("finRank").textContent = played.length ? ranks.find(([m]) => pct >= m)[1] : "Nothing loaded";
   $("finBars").innerHTML = TIERS.map((t, i) => {
@@ -1933,7 +2005,7 @@ function finish() {
     const c = rs.filter(r => r.ok).length;
     return `<div class="bar"><span style="color:${t.ink}">${t.name}</span><div class="track"><div class="fill" style="width:${c / rs.length * 100}%;background:${t.color};box-shadow:inset 0 0 0 1.5px ${t.ink}"></div></div><span>${c}/${rs.length}</span></div>`;
   }).join("");
-  $("finList").innerHTML = S.results.map((r, n) => `<div><span>${n + 1}. ${r.q.fin ? esc(r.q.fin) : r.q.kind === "Name" ? `${r.q.song} (${r.q.title})` : r.q.title}</span><span>${r.ok === null ? "⚠ skipped" : r.ok ? "✓" : "✗ " + (r.guess ? "“" + r.guess.replace(/</g, "&lt;") + "”" : "—")}</span></div>`).join("");
+  $("finList").innerHTML = S.results.map((r, n) => `<div><span>${n + 1}. ${S.mix ? CATS[r.q.c].ico + " " : ""}${r.q.fin ? esc(r.q.fin) : r.q.kind === "Name" ? `${r.q.song} (${r.q.title})` : r.q.title}</span><span>${r.ok === null ? "⚠ skipped" : r.ok ? "✓" : "✗ " + (r.guess ? "“" + r.guess.replace(/</g, "&lt;") + "”" : "—")}</span></div>`).join("");
   show("results");
   mpRenderFinal();
 }
@@ -1947,7 +2019,7 @@ $("guess").addEventListener("keydown", e => {
 function lockIn() {
   if ((S?.phase !== "guess" && S?.phase !== "timeup") || S.locked) return;
   S.locked = true; $("guess").disabled = true; suggHide();
-  const tiles = isSteps(S.qs[S.i]);
+  const tiles = hasPts(S.qs[S.i]);
   if (tiles) S.lockOpened = Math.max(1, S.opened);
   if (S.mp) {
     $("status").textContent = (tiles ? `Locked in for +${chPoints()} if you're right!` : "Locked in!") + " Waiting for the others…";
@@ -2002,7 +2074,7 @@ function advance(auto) {
 $("btnNext").onclick = () => advance();
 $("btnOverride").onclick = () => {
   const r = S.results[S.results.length - 1]; r.ok = !r.ok;
-  if (isSteps(r.q)) r.pts = r.ok ? chPoints() : 0;
+  if (hasPts(r.q)) r.pts = r.ok ? chPoints() : 0;
   $("btnOverride").textContent = r.ok ? "Undo" : "I actually got it";
   $("verdict").className = "verdict " + (r.ok ? "ok" : "no");
   $("verdict").textContent = r.ok ? "✓ Counted as correct" : (r.guess ? `✗ You said “${r.guess}”` : "✗ No answer");
@@ -2051,7 +2123,7 @@ document.addEventListener("keydown", e => {
 /* ===================== PLAYERS (scoreboard at the bottom, saved in this browser) ===================== */
 // "+N" adds what the current question is worth: Characters / Locations / Blurred Cover / Plot = the step points (4, 3, 2 or 1,
 // by how much was showing when the guess was locked in or revealed); everything else = its level
-// (Very Easy 1, Easy 2, Medium 3, Hard 4, Very Hard 5).
+// (Very Easy 1, Easy 2, Medium 3, Hard 4, Very Hard 5). In the Mix every question is worth 1.
 // "−1" takes a point off, for fixing mistakes.
 const PL_KEY = "aoq-players";
 let players = (() => { try { return JSON.parse(localStorage.getItem(PL_KEY)) || []; } catch { return []; } })();
@@ -2078,7 +2150,7 @@ function boardRename(p) {
 }
 function questionWorth() {
   const q = S?.qs?.[S.i];
-  if (!q) return 1;
+  if (!q || S.mix) return 1;
   if (!isSteps(q)) return (q.tier || 0) + 1;
   if (S.phase === "reveal") return S.revealWorth || 1;
   return chPoints();
@@ -2659,7 +2731,7 @@ function mpRender() {
   const box = $("mpBox"); if (!box) return;
   const inRoom = !!MP?.inRoom;
   document.body.classList.toggle("mp-on", inRoom);
-  document.body.classList.toggle("mp-guest", inRoom && !MP.host);
+  document.body.classList.toggle("mp-guest", inRoom && !MP.host); mixDraw();
   if (!MP) {
     box.innerHTML = `
       <label class="mpname"><span>Your name</span><input type="text" id="mpNameIn" maxlength="16" placeholder="e.g. Asim" autocomplete="off" value="${esc(localStorage.getItem("aoq-name") || "")}"></label>
@@ -2786,7 +2858,7 @@ function mpHostStarted() {
   S.mp = true;
   S.mpX = S.qs.map(q => isTiles(q) ? { p: pickFour(q.chars.map((_, k) => k)) } : q.kind === "Frame" ? { f: Math.random() * q.frames.length | 0 } : isPick(q) ? { o: shuffle(q.opts.map((_, k) => k)) } : null);
   for (const p of MP.players.values()) { p.score = 0; p.ans = {}; p.st = "wait"; p.gain = 0; }
-  mpSendAll({ t: "start", cat, list: S.qs.map((q, n) => ({ k: q.k, title: q.title, song: q.key || q.song || "", x: S.mpX[n] })) });
+  mpSendAll({ t: "start", cat, list: S.qs.map((q, n) => ({ k: q.k, c: q.c, title: q.title, song: q.key || q.song || "", x: S.mpX[n] })) });
 }
 function mpHostNewQ() {
   MP.revealed = false; clearTimeout(MP.autoT); clearTimeout(MP.graceT);
@@ -2814,7 +2886,7 @@ function mpRevealAll() {
 function mpHostAns(id, d) {
   const p = MP.players.get(id);
   if (!p || !S?.mp || !Number.isInteger(d.i) || d.i < 0 || d.i >= S.qs.length) return;
-  const max = isSteps(S.qs[d.i]) ? 4 : 1, ok = !!d.ok;
+  const max = hasPts(S.qs[d.i]) ? 4 : 1, ok = !!d.ok;
   p.ans[d.i] = { ok, pts: ok ? Math.max(1, Math.min(max, Math.round(+d.pts) || 1)) : 0 };
   p.score = Object.values(p.ans).reduce((a, x) => a + x.pts, 0);
   if (d.i === S.i) { p.st = ok ? "ok" : "no"; p.gain = p.ans[d.i].pts; }
@@ -2864,7 +2936,7 @@ function mpGuestData(d) {
     case "lobby":
       MP.roster = Array.isArray(d.roster) ? d.roster.map(p => ({ id: String(p.id), name: String(p.name).slice(0, 20), host: !!p.host })) : [];
       MP.count = +d.count || 20; MP.hostName = String(d.hostName || "").slice(0, 20);
-      MP.open = !!d.open;
+      MP.open = !!d.open; mixDraw();
       if (d.cat in CATS && !(S?.mp && S.phase !== "done")) { if (d.cat !== cat) { setCat(d.cat); if (page === "setup") show("setup"); } mpFollow(); }
       mpRenderPlayers(); break;
     case "start": mpGuestStart(d); break;
@@ -2890,12 +2962,16 @@ async function mpGuestStart(d) {
   MP.starting = true; MP.pendingQ = 0; MP.pendingReveal = null;
   if (S) { clearTimers(); stopMedia(); waveStop(); }
   setMode("builtin"); setCat(d.cat);
-  const pool = buildPool();
+  const mix = cat === "mix", pool = mix ? [] : buildPool();
   const same = (a, e) => a && a.title === e.title && (a.key || a.song || "") === (e.song || "");
-  const qs = d.list.map(e => same(pool[e.k], e) ? pool[e.k] : pool.find(a => same(a, e)) || pool.find(a => a.title === e.title) || pool[e.k] || pool[0]);
-  if (!isPick(CATS[cat])) try { await ensureYT(); } catch (e) { MP.starting = false; mpErr(e.message); return; }
+  const find = e => {   // the host's question in this browser's lists, also if the two pages aren't the same version
+    const c = !mix ? cat : ALL_CATS.includes(e.c) ? e.c : "openings", L = CATS[c].list; if (same(L[e.k], e)) return asQ(c, e.k);
+    const at = [L.findIndex(a => same(a, e)), L.findIndex(a => a.title === e.title), L[e.k] ? e.k : 0].find(k => k >= 0); return asQ(c, at);
+  };
+  const qs = d.list.map(find);
+  if (!qs.every(isPick)) try { await ensureYT(); } catch (e) { MP.starting = false; mpErr(e.message); return; }
   if (!MP) return;
-  S = { qs, i: -1, results: [], time: GUESS_SECONDS, failStreak: 0, endless: false, pool, level: 0, lvlOk: 0, lvlBad: 0, queues: {}, lvlMove: "", mp: true, mpX: d.list.map(e => e.x || null) };
+  S = { qs, mix, i: -1, results: [], time: GUESS_SECONDS, failStreak: 0, endless: false, pool, level: 0, lvlOk: 0, lvlBad: 0, queues: {}, lvlMove: "", mp: true, mpX: d.list.map(e => e.x || null) };
   $("ytWrap").classList.remove("hidden"); $("vid").classList.add("hidden");
   show("game"); mpGameUI();
   MP.starting = false;
@@ -2954,7 +3030,7 @@ function mpForceReveal() {
 }
 function mpReportAns() {
   const r = S.results[S.results.length - 1]; if (!r || !MP) return;
-  const msg = { t: "ans", i: S.i, ok: !!r.ok, pts: r.ok ? (isSteps(r.q) ? r.pts || 1 : 1) : 0 };
+  const msg = { t: "ans", i: S.i, ok: !!r.ok, pts: r.ok ? (hasPts(r.q) ? r.pts || 1 : 1) : 0 };
   if (MP.host) mpHostAns("host", msg);
   else if (MP.conn?.open) MP.conn.send(msg);
 }
@@ -2973,7 +3049,7 @@ function mpRenderBoard() {
   const on = !!(S?.mp && MP);
   el.classList.toggle("hidden", !on); if (!on) return;
   const rows = (MP.board || []).slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-  const unit = isSteps(S.qs[0]) ? "pts" : "";
+  const unit = hasPts(S.qs[0]) ? "pts" : "";
   const st = r => r.st === "ok" ? `<span class="st ok">✓ +${r.gain}</span>` : r.st === "no" ? `<span class="st no">✗</span>`
     : r.st === "locked" ? `<span class="st lk" title="Done">🔒</span>` : `<span class="st wt" title="Still guessing">…</span>`;
   el.innerHTML = `<div class="mphead"><span>🌐 Room <b>${esc(MP.code || "")}</b></span><span>${rows.length} player${rows.length === 1 ? "" : "s"}</span></div>
@@ -2984,7 +3060,7 @@ function mpRenderFinal() {
   const on = !!(S?.mp && MP?.board?.length);
   el.classList.toggle("hidden", !on); if (!on) return;
   const rows = MP.board.slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-  const medal = ["🥇", "🥈", "🥉"], unit = isSteps(S.qs[0]) ? "points" : "correct";
+  const medal = ["🥇", "🥈", "🥉"], unit = hasPts(S.qs[0]) ? "points" : "correct";
   let place = 0;
   el.innerHTML = `<div class="mpk">Room ${esc(MP.code || "")} · final standings</div>` + rows.map((r, n) => {
     if (n === 0 || r.score < rows[n - 1].score) place = n;   // ties share a place
