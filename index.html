@@ -978,7 +978,7 @@ let WHO_ALL = null;   // every name of every character
 function whoAll() {
   if (WHO_ALL) return WHO_ALL;
   WHO_ALL = new Set(CATS.names.list.flatMap(whoForms));
-  for (const a of window.CHARACTERS || []) for (const c of a.chars) for (const w of [c.n, ...c.n.split(" ")]) { const f = whoFlat(w); if (f.length > 2) WHO_ALL.add(f); }
+  for (const a of window.CHARACTERS || []) for (const c of a.chars) for (const w of [c.n, ...c.n.split(" "), ...(c.e ? [c.e, ...c.e.split(" ")] : [])]) { const f = whoFlat(w); if (f.length > 2) WHO_ALL.add(f); }
   return WHO_ALL;
 }
 function isWho(guess, q) {
@@ -1243,13 +1243,12 @@ function buildDuelList() {
 // Odd One Out: odd.js has the puzzles: three characters of one anime and one of another, by their numbers on AniList (they're in the picture's address).
 function buildOddList() {
   const O = window.ODD || { t: [], q: [] }, by = new Map((window.CHARACTERS || []).map(c => [c.title, new Map(c.chars.map(x => [charId(x.img), x]))]));
-  const dub = new Map((window.WHO || []).flatMap(w => w.c.map(c => [charId(c.i), c.n]))), name = c => dub.get(charId(c.img)) || O.n?.[charId(c.img)] || c.n;   // names.js and O.n have the names of the English version
   return O.q.map(([tier, a, x, y, z, b, o]) => {
     const A = O.t[a], B = O.t[b], three = [x, y, z].map(i => by.get(A)?.get(i)), odd = by.get(B)?.get(o);
     if (!odd || !three.every(Boolean)) return null;
-    const card = (c, t) => ({ img: c.img, a: name(c), t });
+    const card = (c, t) => ({ img: c.img, a: enName(c), t });
     return { title: A, tier, key: [o, x, y, z].join(), shows: [A, B], opts: [card(odd, B), ...three.map(c => card(c, A))],
-      rev: [name(odd), `${name(odd)} is from ${B}. The other three are from ${A}.`], fin: `${name(odd)} from ${B} (the others: ${A})` };
+      rev: [enName(odd), `${enName(odd)} is from ${B}. The other three are from ${A}.`], fin: `${enName(odd)} from ${B} (the others: ${A})` };
   }).filter(Boolean);
 }
 // Same Voice: voices.js has the English dub actors and the questions: two characters who share a voice, the one to find, and three others (whose own voices show up with the answer).
@@ -1263,6 +1262,9 @@ function buildVoiceList() {
   }).filter(Boolean);
 }
 const charId = u => +(/\/character\/[a-z]+\/[a-z]*(\d+)/.exec(u)?.[1] || 0);
+// A character's name in the English version: names.js has it for the best-known ones, "e" in characters.js for others whose name on AniList ("n") is a different one.
+let EN_NAMES = null;
+const enName = c => (EN_NAMES ||= new Map((window.WHO || []).flatMap(w => w.c.map(x => [charId(x.i), x.n])))).get(charId(c.img)) || c.e || c.n;
 function buildTileList(entries, pics) {
   const by = new Map();   // title -> its songs (ed: 1 = ending)
   for (const [list, ed] of [[window.OPENINGS, 0], [window.ENDINGS, 1]]) for (const o of list || []) (by.get(o.title) || by.set(o.title, []).get(o.title)).push({ o, ed });
@@ -1751,7 +1753,7 @@ function reveal() {
   $("verdict").className = "verdict " + (ok ? "ok" : "no");
   $("verdict").textContent = ok ? (isCh ? `✓ Correct! +${chPoints()} point${chPoints() > 1 ? "s" : ""}` : "✓ Correct!") : guess ? `✗ You ${pick ? "picked" : "said"} “${guess}”` : "✗ No answer";
   $("revTitle").textContent = pick ? q.rev[0] : who ? q.song : q.title;
-  $("revSong").textContent = pick ? q.rev[1] : who ? `From ${q.title}` : isTiles(q) ? `${q.kind}: ${S.picks.map(c => c.n).join(" · ")}` : isCh ? "" : q.kind === "Frame" ? `From the ${S.frame.k.toLowerCase()}: “${S.frame.song}”${S.frame.t && S.frame.t !== q.title ? ` (${S.frame.t})` : ""}` : q.song ? `${q.kind || "Opening"}: “${q.song}”` : "";
+  $("revSong").textContent = pick ? q.rev[1] : who ? `From ${q.title}` : isTiles(q) ? `${q.kind}: ${S.picks.map(enName).join(" · ")}` : isCh ? "" : q.kind === "Frame" ? `From the ${S.frame.k.toLowerCase()}: “${S.frame.song}”${S.frame.t && S.frame.t !== q.title ? ` (${S.frame.t})` : ""}` : q.song ? `${q.kind || "Opening"}: “${q.song}”` : "";
   $("btnOverride").classList.toggle("hidden", ok || !!mine);   // a tapped card is either right or wrong
   $("btnOverride").textContent = "I actually got it";
   $("scoreLbl").textContent = scoreText();
@@ -2191,7 +2193,7 @@ $("btnResetStats").onclick = () => {
 // what was on screen, so the flag can be looked up later
 function flagWhat(q) {
   if (q.kind === "Frame") return `[FR] ${S.frame.id}/${S.frame.n} (${S.frame.k.toLowerCase()} “${S.frame.song}”)`;
-  if (isTiles(q)) return (q.kind === "Locations" ? "[LO] " : "[CH] ") + (S.picks || []).map(c => c.n).join(", ");
+  if (isTiles(q)) return (q.kind === "Locations" ? "[LO] " : "[CH] ") + (S.picks || []).map(enName).join(", ");
   if (isPick(q)) return `[${STAT_KIND[q.kind]}] ${q.fin}`;
   return { Cover: "[CV]", Plot: "[PL]", Name: `[NA] ${q.song}` }[q.kind] || (q.kind === "Ending" ? "[ED] " : "") + (q.song || "");
 }
