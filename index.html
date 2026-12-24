@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anime Opening Quiz</title>
+<title>Anime Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <style>
@@ -456,15 +456,47 @@
   input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgba(255,79,123,.6);box-shadow:0 0 0 3px rgba(255,79,123,.15)}
 
   /* category picker */
-  .cats{gap:12px;margin-bottom:4px}
-  .cat{flex:0 0 calc((100% - 36px)/4);min-width:0;position:relative;gap:4px;padding:12px 8px 11px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03);font-size:17px;font-weight:800;overflow:hidden}
-  .cat .ico{font-size:26px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:2px;transition:transform .2s}
-  .cat:hover{background:rgba(255,255,255,.06);border-color:var(--line2);filter:none;transform:translateY(-2px)}
+  /* home: four groups, each with a colour of its own (--g); the name on the left, its games on the right */
+  .start{display:flex;flex-direction:column;gap:16px}
+  .groups{display:grid;gap:14px}
+  .g-music{--g:#ff7a9c} .g-pictures{--g:#4fcdf3} .g-characters{--g:#a994ff} .g-knowledge{--g:#ffae61}
+  .group{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:center;gap:12px}
+  .group h2,.sgroup h3{margin:0;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
+  .group h2{display:flex;align-items:center;gap:9px;white-space:nowrap}
+  .group h2::before{content:"";flex:none;width:4px;height:20px;border-radius:3px;background:var(--g);box-shadow:0 0 12px color-mix(in srgb,var(--g) 60%,transparent)}
+  .cats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:0}
+  .cat{position:relative;min-width:0;min-height:68px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center;column-gap:11px;row-gap:3px;text-align:left;
+    padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);line-height:1.15}
+  .cat .ico{grid-row:1 / span 2;font-size:21px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--g) 15%,transparent);transition:transform .2s}
+  .ico i{font-style:normal} .ico i.lift{filter:brightness(1.75) saturate(.85)}
+  .cat .cname{align-self:end} .cat small{align-self:start;font-size:12.5px;font-weight:600}
+  .cat:hover{background:color-mix(in srgb,var(--g) 9%,transparent);border-color:color-mix(in srgb,var(--g) 55%,transparent);filter:none;transform:translateY(-2px)}
   .cat:hover .ico{transform:scale(1.08) rotate(-4deg)}
-  .cat.on{border-color:transparent;background:linear-gradient(160deg,rgba(255,79,123,.22),rgba(255,154,61,.12));
-    box-shadow:inset 0 0 0 1.5px rgba(255,79,123,.75),0 10px 26px rgba(255,79,123,.18)}
-  .cat.on .ico{background:var(--grad);box-shadow:0 6px 16px rgba(255,79,123,.4)}
-  .cat small{font-size:12.5px;font-weight:600}
+  /* the two big buttons on top: Daily Anime and Mix */
+  .heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+  .heroes:not(:has(.hero:not(.hidden))){display:none}
+  .hero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center;column-gap:16px;row-gap:3px;min-height:98px;padding:16px 20px;text-align:left;border:0;border-radius:22px;color:#fff;line-height:1.2;
+    background:var(--grad);box-shadow:0 12px 30px rgba(255,79,123,.28)}
+  .hero.mix{background:var(--grad2);box-shadow:0 12px 30px rgba(139,108,255,.28)}
+  .hero:hover{filter:brightness(1.07);transform:translateY(-2px)}
+  .hero .ico{grid-row:1 / span 2;width:62px;height:62px;display:grid;place-items:center;font-size:32px;border-radius:18px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .2s}
+  .hero:hover .ico{transform:scale(1.06) rotate(-4deg)}
+  .hero .cname{align-self:end;font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.01em;text-shadow:0 2px 0 rgba(20,10,40,.25)}
+  .hero small{align-self:start;font-size:14.5px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(20,10,40,.35)}
+  .hero.last::after{content:"Last played";position:absolute;top:10px;right:12px;padding:2px 9px;border-radius:99px;background:rgba(10,6,24,.45);color:#fff;font:800 10.5px/1.45 "Outfit",sans-serif;letter-spacing:.03em}
+  body.mp-on #btnDaily{display:none}   /* the daily one is for everybody on their own */
+  /* the game played last */
+  .cat.last{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 8px 24px color-mix(in srgb,var(--g) 18%,transparent)}
+  .cat.last::after{content:"Last played";position:absolute;top:-9px;right:12px;padding:2px 8px;border-radius:99px;background:var(--g);color:#120d1c;font:800 10.5px/1.35 "Outfit",sans-serif;letter-spacing:.03em}
+  /* a game's own page: the way back and which game it is */
+  .gamehead{display:flex;align-items:center;gap:12px;margin:0}
+  .gamehead .ico{font-size:21px;width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--g) 17%,transparent);margin-left:auto}
+  .gamehead b{font-family:var(--display);font-weight:400;font-size:17px;line-height:1.15} .gamehead b small{display:block;font:600 12.5px/1.3 "Outfit",sans-serif;color:var(--g)}
+  #btnBack{padding:10px 16px;font-size:15px;font-weight:700;white-space:nowrap}
+  #online .seclbl{margin:0 0 14px}
+  #setupErr{margin:14px 0 0} #setupErr:empty{display:none}
+  /* in a room, or with an invite link: the online panel comes first */
+  body.mp-on #online,body.mp-link #online{order:-1}
 
   /* levels */
   .tierlist{gap:10px;margin:0 0 4px}
@@ -528,7 +560,6 @@
   @keyframes lvlpop0{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
 
   /* ---------- online play ---------- */
-  .mpbox{border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025);padding:16px}
   .mpname{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 0 14px;font-weight:700;color:var(--muted);font-size:14px}
   .mpname input{width:min(260px,60%);padding:10px 14px;font-size:16px;font-family:inherit}
   .mpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -558,8 +589,8 @@
   .mplocal{color:#ffd58a}
   /* in a room: the single-player buttons step aside; players who aren't hosting can't change the category */
   body.mp-on .modes,body.mp-on .modelbl{display:none}
-  body.mp-guest .cats{pointer-events:none}
-  body.mp-guest .cats .cat:not(.on){opacity:.45}
+  body.mp-guest .groups{pointer-events:none;opacity:.5}
+  body.mp-guest #btnBack{display:none}
   body.mp-game #btnPlayers,body.mp-game #pbar{display:none!important}
   .mpwait{color:var(--muted);font-weight:700;font-size:14px;padding:0 6px}
   /* scoreboard under the game, and the final standings */
@@ -591,8 +622,8 @@
   /* headings elsewhere use the display font too */
   .stitle,.reveal .title,.final .rank,.final .pct{font-family:var(--display);font-weight:400;letter-spacing:.01em}
   .final .rank{font-style:normal}
-  .cat{font-family:var(--display);font-weight:400;font-size:16px;letter-spacing:.02em}
-  .cat small{font-family:"Outfit",sans-serif;color:var(--muted)}
+  .cat{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.01em}
+  .cat small{font-family:"Outfit",sans-serif;color:var(--muted);letter-spacing:0}
   .note{font-size:13.5px}
   #paneBuiltin .note{max-width:640px;margin:0 auto}
 
@@ -638,6 +669,12 @@
   .ranges button{border-radius:999px}
   .statsum div,.chartbox{background:rgba(0,0,0,.22);border-color:var(--line);border-radius:16px}
   .statsum b{font-size:30px}
+  .sgroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+  .sgroup{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:16px;padding:13px 16px 14px;display:grid;gap:8px;align-content:start}
+  .sgroup h3{display:flex;justify-content:space-between;margin-bottom:2px} .sgroup h3 span{letter-spacing:0;font-size:15px}
+  .srow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:14.5px;font-weight:600} .srow b{text-align:right}
+  .srow .track{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden} .srow .fill{height:100%;border-radius:99px}
+  .srow.none{color:var(--muted)} .srow.none b{font-weight:600}
   .stable th{font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
   .stable tr:hover td{background:rgba(255,255,255,.025)}
   .final .pct{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05;margin:6px 0}
@@ -652,6 +689,7 @@
   .app:has(#game:not(.hidden)) h1 #h1Text{max-width:none}
   .app:has(#game:not(.hidden)) .sub{display:none}
   .app:has(#boardPage:not(.hidden)) .sub,.app:has(#statsPage:not(.hidden)) .sub{display:none}
+  .app:has(#boardPage:not(.hidden)) h1,.app:has(#statsPage:not(.hidden)) h1{margin-bottom:22px}
 
   /* small screens: everything stacks, nothing overlaps */
   @media (max-width: 640px){
@@ -662,8 +700,6 @@
     .topright{margin-left:auto}
     #bgmCtl{order:3;flex:1 1 100%;max-width:100%}
     .card{padding:16px;border-radius:18px}
-    .cat{padding:14px 4px 12px;font-size:14px}
-    .cat .ico{width:44px;height:44px;font-size:24px;border-radius:13px}
     .sub{font-size:14px;margin-bottom:18px}
     .reveal{padding:12px 14px}
     .reveal .controls{width:100%}
@@ -675,20 +711,42 @@
     .hud{gap:8px}
     .reveal .controls .primary{margin-left:auto}
   }
-  @media (max-width: 560px){
-    /* category cards: two side by side, with the icon on the left, so they all fit on one screen */
-    .cats{gap:8px}
-    .cat{flex-basis:calc((100% - 8px)/2);display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;align-items:center;align-content:center;text-align:left;padding:9px 10px;line-height:1.15}
-    .cat .ico{grid-row:1 / span 2;width:38px;height:38px;font-size:21px;border-radius:11px;margin:0}
+  /* narrower than the four games of a group need: first the group's name moves above them, then the boxes get smaller */
+  @media (max-width: 1000px){
+    .group{grid-template-columns:minmax(0,1fr);gap:9px}
+    .group h2::before{height:14px}
+    .groups{gap:18px}
+  }
+  @media (max-width: 900px){
+    .groups{gap:14px} .group{gap:7px} .group h2{font-size:11.5px}
+    .start{gap:12px}
+    .cat{min-height:54px;padding:7px 8px;column-gap:8px;row-gap:1px;border-radius:14px;font-size:13px}
+    .cat .ico{width:34px;height:34px;font-size:18px;border-radius:10px}
     .cat small{font-size:11.5px}
+    .cat.last::after{right:8px;font-size:9.5px;padding:1px 7px}
+  }
+  @media (max-width: 760px){   /* phones: two games side by side, a third one gets the whole width */
+    .cats{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .cat:nth-child(3):last-child{grid-column:1 / -1}
+    .heroes{gap:8px;margin-bottom:12px}
+    .hero{min-height:84px;padding:11px 12px;column-gap:10px;border-radius:18px}
+    .hero .ico{width:38px;height:38px;font-size:20px;border-radius:12px;grid-row:auto} .hero .cname{font-size:16px;align-self:center} .hero small{font-size:12px;grid-column:1 / -1;margin-top:4px}
+  }
+  @media (max-width: 374px){ .cat{font-size:12px} }
+  @media (max-width: 350px){ .cat{grid-template-columns:minmax(0,1fr)} .cat .ico{display:none} }   /* very small phones: no room for the little pictures */
+  @media (max-width: 560px){
     .modes{grid-template-columns:1fr}
+    /* the five levels in one row, so the start button is on the first screen */
+    .tierlist{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+    .tierchip{align-items:center;text-align:center;padding:10px 3px 8px;gap:3px;border-radius:12px}
+    .tierchip .tnum{font-size:18px} .tierchip .tname{font-size:11px;white-space:normal;line-height:1.1;min-height:2.2em;display:grid;place-items:center} .tierchip .tmeter{display:none}
+    .tierchip .tcount{font-size:11px} .tierchip .tcount span{display:none}
+    .gamehead b{font-size:15px} #btnBack{padding:9px 13px;font-size:14px}
     h1 .kicker{font-size:11px;letter-spacing:.45em}
     h1 .kicker::before,h1 .kicker::after{width:24px}
     .seclbl{margin:18px 0 10px}
   }
   @media (max-width: 420px){
-    .tierlist{grid-template-columns:repeat(2,1fr)}
-    .tierlist .tierchip:last-child{grid-column:1 / -1}
     .row .primary{flex:1}
   }
 </style>
@@ -713,25 +771,22 @@
     <button id="btnStats" class="home statsbtn" title="Your success rate with each anime">📊 Stats</button>
   </div>
   </header>
-  <h1><span class="kicker" aria-hidden="true">アニメ・クイズ</span><span id="h1Text" data-text="Anime Opening Quiz">Anime Opening Quiz</span></h1>
-  <p class="sub"><span id="subKind">Hear the opening. Guess the anime before the timer runs out.</span></p>
+  <h1><span class="kicker" aria-hidden="true">アニメ・クイズ</span><span id="h1Text" data-text="Anime Quiz">Anime Quiz</span></h1>
+  <p class="sub"><span id="subKind">How well do you know your anime? Pick a game.</span></p>
 
-  <!-- ============ SETUP ============ -->
-  <section id="setup" class="card">
-    <div class="cats">
-      <button class="cat on" data-cat="openings"><span class="ico">🎵</span>Openings<small id="catOpCount"></small></button>
-      <button class="cat" data-cat="endings"><span class="ico">🌙</span>Endings<small id="catEdCount"></small></button>
-      <button class="cat" data-cat="characters"><span class="ico">👥</span>Characters<small id="catChCount"></small></button>
-      <button class="cat" data-cat="locations"><span class="ico">🏯</span>Locations<small id="catLoCount"></small></button>
-      <button class="cat" data-cat="frames"><span class="ico">🎞️</span>One Frame<small id="catFrCount"></small></button>
-      <button class="cat" data-cat="covers"><span class="ico">🖼️</span>Blurred Cover<small id="catCoCount"></small></button>
-      <button class="cat" data-cat="plots"><span class="ico">📖</span>The Plot<small id="catPlCount"></small></button>
-      <button class="cat" data-cat="names"><span class="ico">🏷️</span>Name the Character<small id="catNaCount"></small></button>
-      <button class="cat" data-cat="duels"><span class="ico">📈</span>Higher or Lower<small id="catHlCount"></small></button>
-      <button class="cat" data-cat="odd"><span class="ico">🕵️</span>Odd One Out<small id="catOoCount"></small></button>
-      <button class="cat" data-cat="voices"><span class="ico">🎙️</span>Same Voice<small id="catSvCount"></small></button>
+  <div class="start">
+  <!-- ============ HOME: all games, in four groups (filled from GROUPS and CATS) ============ -->
+  <section id="home">
+    <div class="heroes">
+      <button class="hero hidden" id="btnDaily"><span class="ico">📅</span><span class="cname">Daily Anime</span><small id="dailyLine">One mystery anime a day, six guesses</small></button>
+      <button class="hero mix hidden" data-cat="mix"><span class="ico">🎲</span><span class="cname">Mix</span><small>50 questions from all twelve games</small></button>
     </div>
+    <div class="card"><div class="groups" id="groups"></div></div>
+  </section>
 
+  <!-- ============ ONE GAME: what it is, its levels, start ============ -->
+  <section id="setup" class="card hidden">
+    <div class="gamehead" id="gameHead"><button id="btnBack" class="ghost" title="Back to all games">← All games</button><span class="ico" id="gameIco"></span><b><span id="gameName"></span><small id="gameCount"></small></b></div>
     <div id="paneBuiltin">
       <div class="seclbl"><span>Difficulty</span></div>
       <div class="tierlist" id="tierChips"></div>
@@ -753,10 +808,16 @@
         <p>Every <span id="endlessKind">opening</span>. <b>3 right</b> moves you up a level, <b>2 wrong</b> drops you down</p>
       </div>
     </div>
-    <div class="seclbl mplbl"><span>Play online with friends</span></div>
-    <div id="mpBox" class="mpbox"></div>    <p id="setupErr" class="note err" style="text-align:center"></p>
+    <p id="setupErr" class="note err" style="text-align:center"></p>
     <p class="note hidden" style="text-align:center;margin:0"><a href="#" id="lnkCustom" style="color:var(--muted)">Make your own quiz from YouTube links</a></p>
   </section>
+
+  <!-- ============ ONLINE: under the home page and under every game's page ============ -->
+  <section id="online" class="card">
+    <div class="seclbl"><span>Play online with friends</span></div>
+    <div id="mpBox"></div>
+  </section>
+  </div>
 
   <!-- ============ GAME ============ -->
   <section id="game" class="hidden">
@@ -873,6 +934,7 @@
       <div class="daily" id="dailyChart"></div>
     </div>
     <div class="bars" id="statsLevels"></div>
+    <div class="sgroups" id="statsGroups"></div>
     <div class="row" style="margin:6px 0 10px">
       <input type="text" id="statsSearch" placeholder="Search anime…" autocomplete="off" style="flex:1;min-width:180px">
       <select id="statsSort">
@@ -1156,7 +1218,23 @@ function waveStart() {
 }
 function waveStop() { clearInterval(waveTimer); waveTimer = null; for (const b of $("wave").children) b.style.height = "2%"; }
 function glitch() { const s = $("stage"); s.classList.remove("glitch"); void s.offsetWidth; s.classList.add("glitch"); setTimeout(() => s.classList.remove("glitch"), 450); }
-function show(id) { for (const s of ["setup", "game", "results", "statsPage", "boardPage"]) $(s).classList.toggle("hidden", s !== id); }
+// the pages: home = all games, setup = one game (its levels and the start buttons), and so on. The online panel shows under the first two.
+const PAGES = ["home", "setup", "game", "results", "statsPage", "boardPage"], HOME_SUB = "How well do you know your anime? Pick a game.";
+let page = "home", away = false;   // away: the browser's history has one extra step, so its back button (and a phone's back swipe) leads home instead of off the site
+function show(id) {
+  page = id;
+  for (const s of PAGES) $(s).classList.toggle("hidden", s !== id);
+  const start = id === "home" || id === "setup", c = ["setup", "game", "results"].includes(id) && mode === "builtin" ? CATS[cat] : null;
+  $("online").classList.toggle("hidden", !start);
+  $("h1Text").textContent = $("h1Text").dataset.text = document.title = c ? c.h1 : "Anime Quiz";
+  $("subKind").textContent = c ? c.sub : HOME_SUB;
+  if (id === "home") markLast();
+  else if (!away) { away = true; history.pushState({ away: 1 }, ""); }
+  if (start && MP?.inRoom) { mpRender(); if (MP.host) mpLobbyOut(); }   // online: the room sees which game the host is looking at
+}
+addEventListener("popstate", () => { if (away) { away = false; goHome(); } });
+// back to the home page through the browser's history if there's a step to undo, so a later "back" doesn't seem to do nothing
+const backHome = () => away ? history.back() : goHome();
 
 /* ===================== SETUP UI ===================== */
 // Song categories. Each list comes from its own generated file (openings.js, endings.js).
@@ -1277,48 +1355,50 @@ function buildTileList(entries, pics) {
     return { title: c.title, tier: rel.length ? Math.min(...rel.map(o => o.tier)) : 2, answers, chars: pics(c), cover: c.cover, id: vid?.id || "", audioOnly: !vid || !!vid.audioOnly };
   });
 }
+// name + ico: on the home page. GROUPS below says where each game stands there.
 const CATS = {
-  openings:   { list: window.OPENINGS || [], kind: "Opening", file: "openings.js", h1: "Anime Opening Quiz", sub: "Hear the opening. Guess the anime before the timer runs out.", noun: "songs", one: "opening" },
-  endings:    { list: window.ENDINGS || [],  kind: "Ending",  file: "endings.js", h1: "Anime Ending Quiz", sub: "Hear the ending. Guess the anime before the timer runs out.", noun: "songs", one: "ending" },
-  frames:     { list: buildFrameList(), kind: "Frame", file: "frames.js", h1: "Guess the Anime from One Frame", sub: "One still from the anime. Name it, then reveal to watch the scene.", noun: "anime", one: "anime" },
-  locations:  { list: buildLocationList(), kind: "Locations", file: "locations.js", h1: "Guess the Anime by 4 Locations", sub: "Click to show the places one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
-  covers:     { list: buildCoverList(), kind: "Cover", file: "covers.js", h1: "Guess the Anime by Its Blurred Cover", sub: "The cover starts out very blurry and gets clearer in four steps. Guess early for more points.", noun: "anime", one: "anime" },
-  plots:      { list: buildPlotList(), kind: "Plot", file: "plots.js", h1: "Guess the Anime from the Plot", sub: "Four hints about the story, the vague ones first. Guess with fewer for more points.", noun: "anime", one: "anime" },
-  names:      { list: buildNameList(), kind: "Name", file: "names.js", h1: "Name the Character", sub: "One picture. Who is it? The first name is enough.", noun: "characters", one: "character" },
-  duels:      { list: buildDuelList(), kind: "Duel", file: "duels.js", h1: "Which Anime Is More Popular?", sub: "Two anime, and you tap the more popular one. What counts is how many people have it on their list on AniList, the big anime site.", noun: "pairs", one: "pair" },
-  odd:        { list: buildOddList(), kind: "Odd", file: "odd.js", h1: "Find the Odd One Out", sub: "Four characters, three of them from the same anime. Tap the one who doesn't belong.", noun: "puzzles", one: "puzzle" },
-  voices:     { list: buildVoiceList(), kind: "Voice", file: "voices.js", h1: "Who Has the Same Voice?", sub: "Two characters share the same English dub voice. Tap the third character who has it too.", noun: "questions", one: "question" },
-  characters: { list: buildCharacterList(), kind: "Characters", file: "characters.js", h1: "Guess the Anime by 4 Characters", sub: "Click to show the characters one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
+  openings:   { name: "Openings", ico: "🎵", list: window.OPENINGS || [], kind: "Opening", file: "openings.js", h1: "Anime Opening Quiz", sub: "Hear the opening. Guess the anime before the timer runs out.", noun: "songs", one: "opening" },
+  endings:    { name: "Endings", ico: "🌙", list: window.ENDINGS || [],  kind: "Ending",  file: "endings.js", h1: "Anime Ending Quiz", sub: "Hear the ending. Guess the anime before the timer runs out.", noun: "songs", one: "ending" },
+  frames:     { name: "One Frame", ico: "🎞️", list: buildFrameList(), kind: "Frame", file: "frames.js", h1: "Guess the Anime from One Frame", sub: "One still from the anime. Name it, then reveal to watch the scene.", noun: "anime", one: "anime" },
+  locations:  { name: "Locations", ico: "🏯", list: buildLocationList(), kind: "Locations", file: "locations.js", h1: "Guess the Anime by 4 Locations", sub: "Click to show the places one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
+  covers:     { name: "Blurred Cover", ico: "🖼️", list: buildCoverList(), kind: "Cover", file: "covers.js", h1: "Guess the Anime by Its Blurred Cover", sub: "The cover starts out very blurry and gets clearer in four steps. Guess early for more points.", noun: "anime", one: "anime" },
+  plots:      { name: "The Plot", ico: "📖", list: buildPlotList(), kind: "Plot", file: "plots.js", h1: "Guess the Anime from the Plot", sub: "Four hints about the story, the vague ones first. Guess with fewer for more points.", noun: "anime", one: "anime" },
+  names:      { name: "Name the Character", ico: "🏷️", list: buildNameList(), kind: "Name", file: "names.js", h1: "Name the Character", sub: "One picture. Who is it? The first name is enough.", noun: "characters", one: "character" },
+  duels:      { name: "Higher or Lower", ico: "📈", list: buildDuelList(), kind: "Duel", file: "duels.js", h1: "Which Anime Is More Popular?", sub: "Two anime, and you tap the more popular one. What counts is how many people have it on their list on AniList, the big anime site.", noun: "pairs", one: "pair" },
+  odd:        { name: "Odd One Out", ico: "🕵️", list: buildOddList(), kind: "Odd", file: "odd.js", h1: "Find the Odd One Out", sub: "Four characters, three of them from the same anime. Tap the one who doesn't belong.", noun: "puzzles", one: "puzzle" },
+  voices:     { name: "Same Voice", ico: "🎙️", list: buildVoiceList(), kind: "Voice", file: "voices.js", h1: "Who Has the Same Voice?", sub: "Two characters share the same English dub voice. Tap the third character who has it too.", noun: "questions", one: "question" },
+  characters: { name: "Four Characters", ico: "👥", list: buildCharacterList(), kind: "Characters", file: "characters.js", h1: "Guess the Anime by 4 Characters", sub: "Click to show the characters one by one, hardest first. Guess with fewer for more points.", noun: "anime", one: "anime" },
 };
-let cat = localStorage.getItem("aoq-cat") in CATS ? localStorage.getItem("aoq-cat") : "openings";
+const GROUPS = [
+  { name: "Music", cats: ["openings", "endings"] },
+  { name: "Pictures", cats: ["locations", "frames", "covers"] },
+  { name: "Characters", cats: ["characters", "names", "odd", "voices"] },
+  { name: "Knowledge", cats: ["plots", "duels"] },
+];
+const groupOf = c => GROUPS.find(g => g.cats.includes(c)), groupClass = g => "g-" + g.name.toLowerCase();
+const icoOf = c => `<i${["openings", "characters"].includes(c) ? ' class="lift"' : ""}>${CATS[c].ico}</i>`;   // lift: these two are dark violet, so they're drawn lighter
+const countText = c => CATS[c].list.length ? `${CATS[c].list.length.toLocaleString("en-US")} ${CATS[c].noun}` : "Loading list…";
+$("groups").innerHTML = GROUPS.map(g => `<div class="group ${groupClass(g)}"><h2>${g.name}</h2><div class="cats">${g.cats.map(c =>
+  `<button class="cat" data-cat="${c}"><span class="ico">${icoOf(c)}</span><span class="cname">${CATS[c].name}</span><small>${countText(c)}</small></button>`).join("")}</div></div>`).join("");
+let cat = localStorage.getItem("aoq-cat") in CATS ? localStorage.getItem("aoq-cat") : "openings";   // the game whose page is open; saved when a game starts, so it's also the one played last
 let OPS = CATS[cat].list;
-$("catOpCount").textContent = `${CATS.openings.list.length} songs`;
-$("catEdCount").textContent = CATS.endings.list.length ? `${CATS.endings.list.length} songs` : "Loading list…";
-$("catFrCount").textContent = CATS.frames.list.length ? `${CATS.frames.list.length} anime` : "Loading list…";
-$("catLoCount").textContent = CATS.locations.list.length ? `${CATS.locations.list.length} anime` : "Loading list…";
-$("catChCount").textContent = CATS.characters.list.length ? `${CATS.characters.list.length} anime` : "Loading list…";
-$("catCoCount").textContent = CATS.covers.list.length ? `${CATS.covers.list.length} anime` : "Loading list…";
-$("catPlCount").textContent = CATS.plots.list.length ? `${CATS.plots.list.length} anime` : "Loading list…";
-$("catNaCount").textContent = CATS.names.list.length ? `${CATS.names.list.length} characters` : "Loading list…";
-$("catHlCount").textContent = CATS.duels.list.length ? `${CATS.duels.list.length} pairs` : "Loading list…";
-$("catOoCount").textContent = CATS.odd.list.length ? `${CATS.odd.list.length} puzzles` : "Loading list…";
-$("catSvCount").textContent = CATS.voices.list.length ? `${CATS.voices.list.length} questions` : "Loading list…";
+function markLast() { for (const b of document.querySelectorAll("[data-cat]")) b.classList.toggle("last", b.dataset.cat === localStorage.getItem("aoq-cat")); }
+// what a game's page says about it
 function setCat(c) {
-  cat = c; OPS = CATS[c].list; localStorage.setItem("aoq-cat", c);
-  for (const b of document.querySelectorAll(".cat[data-cat]")) b.classList.toggle("on", mode === "builtin" && b.dataset.cat === c);
+  cat = c; OPS = CATS[c].list;
+  for (const g of GROUPS) $("setup").classList.toggle(groupClass(g), g === groupOf(c));
+  $("gameIco").innerHTML = icoOf(c); $("gameName").textContent = CATS[c].name; $("gameCount").textContent = countText(c);
   $("tierChips").innerHTML = TIERS.map((t, i) => `<div class="tierchip${t.dark ? " dark" : ""}" style="--c:${t.color};--ci:${t.ink}">
       <span class="tnum">${String(i + 1).padStart(2, "0")}</span>
       <span class="tname">${t.name}</span>
       <span class="tmeter">${[0, 1, 2, 3, 4].map(n => `<i${n <= i ? ' class="f"' : ""}></i>`).join("")}</span>
-      <span class="tcount"><b>${OPS.filter(o => o.tier === i).length}</b> ${CATS[c].noun}</span>
+      <span class="tcount"><b>${OPS.filter(o => o.tier === i).length.toLocaleString("en-US")}</b> <span>${CATS[c].noun}</span></span>
     </div>`).join("");
-  $("h1Text").textContent = CATS[c].h1; $("h1Text").dataset.text = CATS[c].h1;
-  $("subKind").textContent = CATS[c].sub;
   $("endlessKind").textContent = CATS[c].one;
   $("startNoun").textContent = CATS[c].noun;
-  document.title = CATS[c].h1;
-  if (MP?.host && MP.inRoom) mpLobbyOut();   // online: show the room the new category
+  $("setupErr").textContent = "";
 }
+const openCat = c => { setMode("builtin"); setCat(c); show("setup"); window.scrollTo(0, 0); };
 // Fixed rules, like the reference video
 const GUESS_SECONDS = 12, SONGS_PER_LEVEL = 10;
 // online: time to answer after the song clip ends (modes without a song get the clip's 12 s on top), then how long the answer shows
@@ -1328,11 +1408,11 @@ let mode = "builtin";   // "builtin" (category buttons) or "custom" (own YouTube
 function setMode(m) {
   mode = m;
   $("paneBuiltin").classList.toggle("hidden", m !== "builtin"); $("paneCustom").classList.toggle("hidden", m !== "custom");
-  for (const b of document.querySelectorAll(".cat[data-cat]")) b.classList.toggle("on", m === "builtin" && b.dataset.cat === cat);
   $("lnkCustom").textContent = m === "custom" ? "Back to the built-in songs" : "Make your own quiz from YouTube links";
 }
-setCat(cat);
-for (const b of document.querySelectorAll(".cat[data-cat]")) b.onclick = () => { setCat(b.dataset.cat); setMode("builtin"); };
+setCat(cat); markLast();
+for (const b of document.querySelectorAll("[data-cat]")) b.onclick = () => openCat(b.dataset.cat);
+$("btnBack").onclick = () => backHome();
 $("lnkCustom").onclick = e => { e.preventDefault(); setMode(mode === "custom" ? "builtin" : "custom"); };
 $("customText").value = localStorage.getItem("aoq-custom") || "";
 $("customText").oninput = () => localStorage.setItem("aoq-custom", $("customText").value);
@@ -1392,6 +1472,7 @@ async function startGame(endless) {
   try { btns.forEach(b => b.disabled = true); $("setupErr").textContent = "Loading YouTube…"; await ensureYT(); $("setupErr").textContent = ""; }
   catch (e) { $("setupErr").textContent = e.message; return; }
   finally { btns.forEach(b => b.disabled = false); }
+  if (mode === "builtin") localStorage.setItem("aoq-cat", cat);   // the game played last: marked on the home page
   S = { qs, i: -1, results: [], time: GUESS_SECONDS, failStreak: 0, endless, pool, level: 0, lvlOk: 0, lvlBad: 0, queues: {}, lvlMove: "" };
   if (online && MP?.inRoom) mpHostStarted();   // sends the questions (and the random picks inside them) to everyone
   $("ytWrap").classList.remove("hidden");
@@ -1859,20 +1940,20 @@ $("btnQuit").onclick = () => {
   if (S.mp) { if (MP?.host) mpSendAll({ t: "end" }); else mpLeave(); }   // online: the host ends it for everyone; others leave the room
   finish();
 };
-$("btnAgain").onclick = () => goHome();
-// Home: stop whatever is playing and go back to the start screen
-function goHome() {
+$("btnAgain").onclick = () => goHome("setup");   // the same game's page, ready to start again
+// Home: stop whatever is playing and go back to the home page (or to a game's page)
+function goHome(to = "home") {
   if (S?.mp && S.phase !== "done") { if (MP?.host) mpSendAll({ t: "end" }); else mpLeave(); }   // online, mid-game: same as Quit
   if (S) { clearTimers(); stopMedia(); waveStop(); S.phase = "done"; }
   S = null; bgmUpdate();
   if (document.fullscreenElement) document.exitFullscreen();
   $("stage").classList.remove("revealed", "chars", "locs", "frame", "plot", "one", "cover", "beside", "pick", "duel", "odd", "voice");
   document.querySelector(".player").classList.remove("hidden");
-  show("setup");
+  show(to); mpFollow();
   boardCountLabel();
   window.scrollTo(0, 0);
 }
-$("btnHome").onclick = goHome;
+$("btnHome").onclick = () => backHome();
 // Full screen: the game section only (Esc or the button again to leave)
 function toggleFull() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -2142,6 +2223,14 @@ function renderStats() {
     if (!s) return "";
     return `<div class="bar"><span style="color:${t.ink}">${t.name}</span><div class="track"><div class="fill" style="width:${100 * c / s}%;background:${t.color};box-shadow:inset 0 0 0 1.5px ${t.ink}"></div></div><span>${Math.round(100 * c / s)}%</span></div>`;
   }).join("");
+  $("statsGroups").innerHTML = GROUPS.map(g => {
+    const of = g.cats.map(c => { const l = ops.filter(e => e.k === (STAT_KIND[CATS[c].kind] || "OP")); return { c, s: l.reduce((a, e) => a + e.seen, 0), ok: l.reduce((a, e) => a + e.correct, 0) }; });
+    const s = of.reduce((a, x) => a + x.s, 0), ok = of.reduce((a, x) => a + x.ok, 0);
+    return `<div class="sgroup ${groupClass(g)}"><h3>${g.name}<span>${s ? Math.round(100 * ok / s) + "%" : ""}</span></h3>` + of.map(x => {
+      const p = x.s ? Math.round(100 * x.ok / x.s) : 0;
+      return `<div class="srow${x.s ? "" : " none"}" title="${x.s ? `${x.ok} of ${x.s} right` : "not played"}"><span>${CATS[x.c].name}</span><div class="track"><div class="fill" style="width:${p}%;background:${pctColor(p)}"></div></div><b>${x.s ? p + "%" : "–"}</b></div>`;
+    }).join("") + `</div>`;
+  }).join("");
   const q = $("statsSearch").value.trim().toLowerCase();
   if (q) rows = rows.filter(r => r.title.toLowerCase().includes(q) || r.ops.some(o => o.song.toLowerCase().includes(q)));
   const rate = r => r.correct / r.seen;
@@ -2343,7 +2432,6 @@ const MP_PEER_OPTS = { config: { iceServers: [
   { urls: "stun:stun.l.google.com:19302" },
   { urls: ["turn:global.relay.metered.ca:80", "turn:global.relay.metered.ca:80?transport=tcp", "turn:global.relay.metered.ca:443", "turns:global.relay.metered.ca:443?transport=tcp"], ...MP_TURN },
 ] } };
-const MP_CATNAME = { openings: "Openings", endings: "Endings", characters: "Characters", locations: "Locations", frames: "One Frame", covers: "Blurred Cover", plots: "The Plot", names: "Name the Character", duels: "Higher or Lower", odd: "Odd One Out", voices: "Same Voice" };
 const mpRoomInUrl = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
 function loadPeerJS() {
   if (window.Peer) return Promise.resolve();
@@ -2355,7 +2443,7 @@ function loadPeerJS() {
     document.head.appendChild(s);
   });
 }
-const mpErr = t => { const e = $("mpErr"); if (e) e.textContent = t || ""; };
+const mpErr = t => { const e = $("mpErr"); if (e) e.textContent = t || ""; if (e && t) e.scrollIntoView({ block: "nearest" }); };
 function mpErrText(err) {
   const t = err?.type || "";
   if (t === "peer-unavailable") return "There's no room with that code. Check it, and that the host still has the page open.";
@@ -2376,7 +2464,10 @@ function mpReset() {
   if (!S || S.phase === "done") document.body.classList.remove("mp-game");
   mpRender();
 }
-function mpLeave() { mpReset(); }   // closing the peer closes every connection, so the others notice at once
+// closing the peer closes every connection, so the others notice at once
+function mpLeave() { const guest = MP?.inRoom && !MP.host; mpReset(); if (guest && page === "setup") show("home"); }
+// a guest's screen follows the host's: the home page while the host is choosing, then the chosen game's page
+function mpFollow() { if (MP?.inRoom && !MP.host && (page === "home" || page === "setup") && page !== (MP.open ? "setup" : "home")) show(MP.open ? "setup" : "home"); }
 
 /* --- the panel on the start page --- */
 function mpRender() {
@@ -2413,8 +2504,9 @@ function mpRender() {
       <div class="mpplayers" id="mpPlayers"></div>
       ${MP.host ? `
         <div class="mpcount"><span>Questions</span>${[10, 20, 30, 50].map(n => `<button class="ghost${MP.count === n ? " on" : ""}" data-n="${n}">${n}</button>`).join("")}</div>
-        <button class="primary mpstart" id="mpStartBtn">▶ Start online game</button>
-        <p class="mphint">Pick a category above, then start. Everyone gets the same questions. After each song ends there are 30 seconds to answer (42 in the modes without a song, 30 where you only tap), then the answer shows for 10 seconds and the game moves on.</p>`
+        ${page === "setup" ? `<button class="primary mpstart" id="mpStartBtn">▶ Start ${esc(CATS[cat].name)}</button>
+        <p class="mphint">Everyone gets the same questions. After each song ends there are 30 seconds to answer (42 in the games without a song, 30 where you only tap), then the answer shows for 10 seconds and the game moves on.</p>`
+        : `<p class="mphint"><b>Pick a game below.</b> Your friends see which one you're looking at.</p>`}`
       : `<p class="mphint" id="mpWaitMsg"></p>`}
       ${/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? `<p class="mphint mplocal">This page is only on your computer for now, so the invite link works in your own browser tabs. Friends can join once the site is online.</p>` : ""}
       <p class="note err mperr" id="mpErr"></p>
@@ -2429,7 +2521,7 @@ function mpRender() {
   };
   if (MP.host) {
     for (const b of document.querySelectorAll(".mpcount button")) b.onclick = () => { MP.count = +b.dataset.n; mpRender(); mpLobbyOut(); };
-    $("mpStartBtn").onclick = () => { mpErr(""); if (MP.players.size < 2) return mpErr("Wait for at least one friend to join."); startGame(false); };
+    if ($("mpStartBtn")) $("mpStartBtn").onclick = () => { mpErr(""); if (MP.players.size < 2) return mpErr("Wait for at least one friend to join."); startGame(false); };
   }
   mpRenderPlayers();
 }
@@ -2439,7 +2531,7 @@ function mpRenderPlayers() {
   el.innerHTML = `<span class="mpk">${ps.length} player${ps.length === 1 ? "" : "s"}</span>` +
     ps.map(p => `<span class="mpchip${p.id === MP.myId ? " me" : ""}">${p.host ? "👑 " : ""}${esc(p.name)}${p.id === MP.myId ? " (you)" : ""}</span>`).join("");
   const w = $("mpWaitMsg");
-  if (w) w.innerHTML = `Waiting for <b>${esc(MP.hostName || "the host")}</b> to start · <b>${MP_CATNAME[cat] || cat}</b> · ${MP.count} questions`;
+  if (w) w.innerHTML = MP.open ? `Waiting for <b>${esc(MP.hostName || "the host")}</b> to start · <b>${esc(CATS[cat].name)}</b> · ${MP.count} questions` : `<b>${esc(MP.hostName || "The host")}</b> is picking a game…`;
 }
 
 /* --- hosting --- */
@@ -2501,7 +2593,7 @@ function mpSendAll(msg) { if (MP?.host) for (const p of MP.players.values()) if 
 function mpLobbyOut() {
   if (!MP?.host || !MP.inRoom) return;
   MP.roster = [...MP.players.values()].map(p => ({ id: p.id, name: p.name, host: !!p.host }));
-  mpSendAll({ t: "lobby", roster: MP.roster, cat, count: MP.count, hostName: MP.name });
+  mpSendAll({ t: "lobby", roster: MP.roster, cat, open: page !== "home", count: MP.count, hostName: MP.name });
   mpRenderPlayers();
 }
 // called by startGame once the host's questions are picked
@@ -2587,7 +2679,8 @@ function mpGuestData(d) {
     case "lobby":
       MP.roster = Array.isArray(d.roster) ? d.roster.map(p => ({ id: String(p.id), name: String(p.name).slice(0, 20), host: !!p.host })) : [];
       MP.count = +d.count || 20; MP.hostName = String(d.hostName || "").slice(0, 20);
-      if (d.cat in CATS && d.cat !== cat && !(S?.mp && S.phase !== "done")) setCat(d.cat);
+      MP.open = !!d.open;
+      if (d.cat in CATS && !(S?.mp && S.phase !== "done")) { if (d.cat !== cat) { setCat(d.cat); if (page === "setup") show("setup"); } mpFollow(); }
       mpRenderPlayers(); break;
     case "start": mpGuestStart(d); break;
     case "q":
@@ -2714,7 +2807,7 @@ function mpRenderFinal() {
   }).join("");
 }
 mpRender();
-if (mpRoomInUrl) setTimeout(() => $("mpBox")?.scrollIntoView({ block: "center" }), 300);
+if (mpRoomInUrl) document.body.classList.add("mp-link");   // came through an invite link: the panel to join is on top
 
 guessHint(); matchMedia("(max-width: 640px)").addEventListener("change", guessHint);
 </script>
