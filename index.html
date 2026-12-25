@@ -767,6 +767,8 @@
   .ntime{display:flex;align-items:center;gap:12px;margin-top:12px} .ntime div{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden} #nBar{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0fb39d,#3fc8f2);transform-origin:0 50%;transition:transform .12s linear} #nSecs{min-width:1.5em;text-align:right;font-family:var(--display);font-size:19px;line-height:1} .ntime.low #nBar{background:#ff5d7d} .ntime.low #nSecs{color:#ff8fa8}
   .nq{padding:18px 2px 0} .nq h2{margin:7px 0 0;font-family:var(--display);font-weight:400;font-size:clamp(20px,3.3vw,31px);line-height:1.22;text-wrap:balance} .nlev{margin:0;font-size:14px;font-weight:600;color:var(--muted)} .nlev .l0{color:#3ddc84} .nlev .l1{color:#ffb35c} .nlev .l2{color:#ff6b6b} .nhint{margin:9px 0 0;color:var(--muted);font-size:14.5px;line-height:1.4}
   #nAsk .dask{margin-top:16px} #nGuess{flex:1;min-width:0;font-size:18px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.3)} .nline{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:40px;margin:8px 0 0} #nMsg{font-size:15px;font-weight:600;line-height:1.3;color:#ffc36b;overflow-wrap:anywhere} #btnNSkip{flex:none;padding:8px 15px;font-size:14px}
+  .nfall{display:block;width:100%;height:clamp(200px,30vw,270px);margin-top:16px;border-radius:18px;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.35)} .nafter{transition:opacity .2s}
+  .falling .nafter{opacity:0;pointer-events:none;visibility:hidden;transition:none} .falling .nafter *{animation:none!important} .falling #nBoard{visibility:hidden} .falling .ndots .now{background:rgba(255,255,255,.13)!important}   /* the rank stays a secret until the landing */
   .nres{margin-top:16px;padding:16px 18px;border-radius:18px;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);background:linear-gradient(165deg,color-mix(in srgb,var(--rc) 25%,transparent),rgba(255,255,255,.02) 80%);animation:npop .45s cubic-bezier(.2,.9,.3,1) both} @keyframes npop{from{transform:scale(.95);opacity:0}}
   .nword{display:flex;align-items:baseline;justify-content:space-between;gap:14px;font-family:var(--display);font-size:clamp(20px,3.3vw,30px);line-height:1.12} .nword b{font-weight:400;color:var(--rc)} .nr5 .nword b{background:var(--rg);-webkit-background-clip:text;background-clip:text;color:transparent} .nword span{font-size:.82em;white-space:nowrap}
   .nans{margin:9px 0 0;font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere} .nlock{--rc:#3fc8f2} .nlock>b{font-family:var(--display);font-weight:400;font-size:21px} .nfit{margin:12px 2px 0;font-size:14px;color:var(--muted)} .nlock .nfit{margin:8px 0 0}
@@ -3018,7 +3020,7 @@ function nicheDone() { const g = NG; if (!g) return; clearTimeout(nTimer); g.pha
 const nicheRules = () => `<ul class="nranks">${NRANKS.map(([w, p], i) => `<li class="nr${i}"><i></i><b>${w}</b><span>${nNum(p)}</span></li>`).join("")}</ul>`;
 const NICHE_HOW = `Every question has lots of right answers, and you give one. <b>The fewer people know it, the more points you get.</b> Wrong tries only cost time. Small typos, Japanese titles and short names are fine.`;
 function nicheDraw(fresh) {   // fresh: something just happened, so it may move
-  const g = NG, p = g?.phase, q = g?.qs[g.i], run = p === "guess" || p === "reveal", n = g?.qs.length || NICHE_N;
+  nfStop(); const g = NG, p = g?.phase, q = g?.qs[g.i], run = p === "guess" || p === "reveal", n = g?.qs.length || NICHE_N;
   $("nNo").textContent = g?.mp ? "Online" : g && !g.day ? "Practice" : "No. " + (g?.day || dayNo(NICHE_START)); $("nDay").textContent = g?.mp ? "Room " + (MP?.code || g.code || "") : g && !g.day ? "Seven other questions" : dayDate(NICHE_START, g?.day || dayNo(NICHE_START));
   $("niche").classList.toggle("on", run); $("nTop").classList.toggle("hidden", !run); $("nTime").classList.toggle("hidden", p !== "guess" || !g.secs); $("nAsk").classList.toggle("hidden", p !== "guess" || !!g.mine);
   $("nMore").classList.toggle("hidden", !g || run || !!g.mp); $("btnNToday").classList.toggle("hidden", !!g?.day); $("btnNQuit").classList.toggle("hidden", !run || !g.mp); if (g?.mp) $("btnNQuit").textContent = MP?.host ? "End game for all" : "Leave game";
@@ -3034,14 +3036,15 @@ function nicheDraw(fresh) {   // fresh: something just happened, so it may move
   if (p === "reveal" && !g.mp) $("btnNNext").onclick = nicheNext;
   if ($("btnNFlag")) $("btnNFlag").onclick = async e => { const b = e.target; b.disabled = true; b.textContent = await postFlag({ anime: g.no.join(", "), song: "[GN] " + q.text, id: "", reason: "Should have counted", note: "" }) ? "🚩 Noted, thanks" : "🚩 Saved in this browser"; };
   if (p === "done") nicheEndButtons(g);
+  if ($("nFall")) nicheFall(g, fresh);
 }
 function nicheResult(g, q) {
   const [r, name] = g.a[g.i], more = nicheMore(q, r), fit = nicheCount(q), last = g.i + 1 >= g.qs.length;
-  return `<div class="nres nr${r < 0 ? "x" : r}"><div class="nword"><b>${r < 0 ? "No answer this time." : NRANKS[r][0]}</b><span>+${nNum(nPts(r))}</span></div>${name ? `<p class="nans">${esc(name)}</p>` : ""}</div>
+  return `<canvas id="nFall" class="nfall nr${r < 0 ? "x" : r}" aria-hidden="true"></canvas><div class="nafter"><div class="nres nr${r < 0 ? "x" : r}"><div class="nword"><b>${r < 0 ? "No answer this time." : NRANKS[r][0]}</b><span>+${nNum(nPts(r))}</span></div>${name ? `<p class="nans">${esc(name)}</p>` : ""}</div>
     ${more.length ? `<div class="nmore"><p>${r < 0 ? "These would have counted" : "Rarer ones that count too"}</p><ul>${more.map(([x, n]) => `<li class="nr${x}"><i></i><b>${esc(n)}</b><span>${NRANKS[x][0]}</span></li>`).join("")}</ul></div>` : `<div class="nmore"><p>There's nothing rarer than that.</p></div>`}
     <p class="nfit">${nNum(fit)} ${q.k === 3 ? "characters" : "anime"} on the list fit this question.</p>
     ${g.no.length ? `<p class="nno">Not accepted: ${g.no.map(x => `<b>${esc(x)}</b>`).join(", ")} <button class="ghost" id="btnNFlag" title="Tell the maker of this list">🚩 Should have counted</button></p>` : ""}
-    ${g.mp ? `<p class="nwait" id="nWait"></p>` : `<div class="row nnext"><button class="primary" id="btnNNext">${last ? "⚡ Show my power level" : "Next question"}</button></div>`}`;
+    ${g.mp ? `<p class="nwait" id="nWait"></p>` : `<div class="row nnext"><button class="primary" id="btnNNext">${last ? "⚡ Show my power level" : "Next question"}</button></div>`}</div>`;
 }
 const nicheTitle = p => p > 9000 ? "It's over 9,000!" : p >= 7500 ? "The scouter just broke." : p >= 6000 ? "The scouter is shaking." : p >= 4500 ? "Deep in the anime catalog." : p >= 3000 ? "You've been around." : p >= 1500 ? "A solid start." : p ? "Only the big names today." : "The scouter shows nothing at all.";
 const nicheSquares = a => a.map(x => x[0] < 0 ? "❌" : NRANKS[x[0]][2]).join("");
@@ -3049,7 +3052,7 @@ const nicheShare = g => [`Go Niche #${g.day}`, `⚡ Power level ${nNum(nSum(g.a)
 function nicheEnd(g, fresh) {
   const p = nSum(g.a), d = nicheGet(), max = Math.max(1, ...d.r), s = dayStreak(d, dayNo(NICHE_START));
   const got = g.qs.map((q, i) => [q, g.a[i] || [-1, ""]]).slice(0, g.mp ? g.a.length : undefined);
-  return `<div class="mpfinal hidden" id="nFinal"></div><div class="dend nend${g.day ? "" : " solo"}"><div><p class="nlbl">⚡ Power level</p><p class="nbig${p > 9000 ? " over" : ""}" id="nBig" data-p="${p}">${nNum(fresh && !calm() ? 0 : p)}</p><h2>${nicheTitle(p)}</h2>
+  return `<div class="mpfinal hidden" id="nFinal"></div><canvas id="nFall" class="nfall" aria-hidden="true"></canvas><div class="dend nend${g.day ? "" : " solo"}"><div><p class="nlbl">⚡ Power level</p><p class="nbig${p > 9000 ? " over" : ""}" id="nBig" data-p="${p}">${nNum(fresh && !calm() ? 0 : p)}</p><h2>${nicheTitle(p)}</h2>
       <p class="dsq">${nicheSquares(got.map(x => x[1]))}</p>
       <div class="row">${g.day ? `<button class="primary" id="btnNShare">Copy result</button><span id="nNext"></span>` : g.mp ? (MP?.host ? `<button class="primary" id="btnNAgain">Play again</button>` : "") : `<button class="primary" id="btnNAgain">Another round</button>`}</div></div>
     ${g.day ? `<div class="dstat"><div class="dnums"><div><b>${d.n}</b><span>played</span></div><div><b>${nNum(d.n ? Math.round(d.sum / d.n) : 0)}</b><span>on average</span></div><div><b>${nNum(d.top)}</b><span>your best</span></div><div><b>${s}</b><span>${s === 1 ? "day" : "days"} in a row</span></div></div>
@@ -3057,9 +3060,112 @@ function nicheEnd(g, fresh) {
     <ol class="nlist">${got.map(([q, [r, name]]) => `<li class="nr${r < 0 ? "x" : r}"><i></i><p><small>${esc(q.text)}</small><b>${name ? esc(name) : "No answer"}</b></p><span>${r < 0 ? "0" : "+" + nNum(nPts(r))}</span></li>`).join("")}</ol>`;
 }
 function nicheEndButtons(g) {
-  const b = $("nBig"), p = +b.dataset.p, t0 = performance.now();
-  if (b.textContent !== nNum(p)) { const up = t => { if (!b.isConnected) return; const x = Math.min(1, (t - t0) / 1100); b.textContent = nNum(Math.round(p * (1 - (1 - x) ** 3) / 10) * 10); if (x < 1) requestAnimationFrame(up); else b.textContent = nNum(p); }; requestAnimationFrame(up); setTimeout(() => { if (b.isConnected) b.textContent = nNum(p); }, 1500); }   // the number runs up
   if (g.day) { $("btnNShare").onclick = e => copyResult(e.target, nicheShare(g)); dayClock(NICHE_CLOCK); } else if ($("btnNAgain")) $("btnNAgain").onclick = () => g.mp ? goHome("setup") : nichePractice();
+}
+/* --- the fall: after every answer the hero falls as far as it was worth, through seven worlds, and only then the game says what it thinks of the answer --- */
+// Everything is drawn here, no pictures. Depth = the power level of a game with seven questions (0 to 9,100); longer games online are scaled down to that.
+const NF_ZONES = [["Sunset sky", "#ffb27a", "#e8638f"], ["Neon city", "#3b1d6e", "#141043"], ["Shrine forest", "#10434f", "#0b2a33"], ["Crystal dungeon", "#152a5c", "#0a1230"], ["Another world", "#2b6f9e", "#5b3fa0"], ["Demon realm", "#6d0f22", "#23050f"], ["The void", "#150a2e", "#030208"]];
+const NF_MAX = 9100, NF_Z = NF_MAX / 7, NF_PX = 1.05, NF_SIGNS = ["アニメ", "ラーメン", "ゲーム", "カラオケ", "マンガ", "ネコ"];
+const NF_SFX = { "-1": "…", 0: "シーン", 1: "トン", 2: "ドン", 3: "ドドン", 4: "ドドドド", 5: "ズドォォン" };   // the sound written next to the landing, as in a manga
+let NF = null;
+const nfRnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const nfMix = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), x = h(a), y = h(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join()})`; };
+const nfZone = d => Math.max(0, Math.min(6, Math.floor(d / NF_Z)));
+function nfSky(d) {   // the colour of the air at a depth
+  const c = Math.max(0, Math.min(NF_MAX - 1, d)) / NF_Z, z = Math.floor(c), f = c - z;
+  return f > .8 && z < 6 ? nfMix(NF_ZONES[z][2], NF_ZONES[z + 1][1], (f - .8) / .2) : nfMix(NF_ZONES[z][1], NF_ZONES[z][2], f / .8);
+}
+function nfProp(c, z, near, x, y, s, r, t) {   // one thing that flies past. s = size, r = its random number, near = in front
+  c.save(); c.translate(x, y); c.scale(s, s); const poly = (...p) => { c.beginPath(); p.forEach((q, i) => c[i ? "lineTo" : "moveTo"](q[0], q[1])); c.closePath(); c.fill(); }, dot = (a, b, q) => { c.beginPath(); c.arc(a, b, q, 0, 7); c.fill(); };
+  if (z === 0) { for (const [col, dy] of [["rgba(196,74,132,.45)", 5], [near ? "#fff6ee" : "#ffd9c4", 0]]) { c.fillStyle = col; for (const [a, b, q] of [[-38, 6, 15], [-18, -5, 21], [8, -12, 25], [32, -1, 18], [50, 8, 11]]) dot(a, b + dy, q); c.beginPath(); c.roundRect(-53, 4 + dy, 114, 17, 9); c.fill(); } }
+  if (z === 1) { c.fillStyle = near ? "#0b0826" : "#251a58"; c.fillRect(-34, -90, 68, 210); for (let i = 0; i < 24; i++) { c.fillStyle = nfRnd(r * 99 + i) > .45 ? ["#ffd76b", "#7be3ff", "#ff8fd0"][i % 3] : "rgba(255,255,255,.07)"; c.fillRect(-26 + (i % 4) * 14, -78 + (i >> 2) * 30, 8, 12); }
+    if (near) { const w = NF_SIGNS[Math.floor(r * 6)], col = r > .5 ? "#ff4fa3" : "#33e0ff"; c.shadowColor = col; c.shadowBlur = 14; c.fillStyle = "#0a0718"; c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); c.roundRect(-13, -62, 26, w.length * 20 + 14, 6); c.fill(); c.stroke(); c.fillStyle = col; c.font = "800 17px sans-serif"; c.textAlign = "center"; [...w].forEach((l, i) => c.fillText(l, 0, -40 + i * 20)); } }
+  if (z === 2) { if (r > .45) { c.fillStyle = near ? "#e2412f" : "#8c3237"; c.fillRect(-30, -28, 8, 78); c.fillRect(22, -28, 8, 78); c.fillRect(-38, -20, 76, 7); poly([-50, -46], [-34, -40], [34, -40], [50, -46], [46, -33], [-46, -33]); c.fillStyle = "#2a1420"; poly([-52, -50], [-34, -44], [34, -44], [52, -50], [50, -45], [34, -39], [-34, -39], [-50, -45]); }
+    else { c.fillStyle = "#3a2230"; c.fillRect(-3, 0, 7, 80); for (const [a, b, q] of [[-22, 0, 20], [0, -16, 26], [24, -2, 21], [4, 8, 18]]) { c.fillStyle = near ? "#ffb3d4" : "#9d6a8d"; dot(a, b, q); } c.fillStyle = "#ffe08a"; c.shadowColor = "#ffb347"; c.shadowBlur = 16; c.beginPath(); c.roundRect(-34, 34, 16, 22, 6); c.fill(); } }
+  if (z === 3) { const col = ["#5ff0ff", "#b58bff", "#6dffb8"][Math.floor(r * 3)]; c.fillStyle = "#0a0f26"; poly([-60, 60], [-40, 14], [-10, 30], [14, 8], [44, 26], [62, 60]); c.shadowColor = col; c.shadowBlur = near ? 20 : 8; c.globalAlpha = near ? .95 : .5; for (const [a, h, w] of [[-20, 58, 10], [2, 84, 14], [24, 50, 9]]) { c.fillStyle = col; poly([a - w, 34], [a - w, 34 - h * .7], [a, 34 - h], [a + w, 34 - h * .7], [a + w, 34]); c.shadowBlur = 0; c.fillStyle = "rgba(255,255,255,.4)"; poly([a - w, 34], [a - w, 34 - h * .7], [a, 34 - h], [a - w * .2, 34]); } }
+  if (z === 4) { if (!near && r > .6) { c.fillStyle = "#fff3cf"; c.shadowColor = "#ffe9a8"; c.shadowBlur = 24; dot(0, 0, 24); c.shadowBlur = 0; c.fillStyle = "rgba(210,170,120,.35)"; dot(-7, -4, 6); dot(8, 7, 4); } else { c.fillStyle = near ? "#4a3560" : "#5e5596"; poly([-50, 0], [50, 0], [26, 24], [8, 52], [-10, 34], [-32, 20]); c.fillStyle = near ? "#5fd38a" : "#63b1a7"; c.beginPath(); c.roundRect(-54, -9, 108, 15, 7); c.fill(); if (r > .3) { c.fillStyle = "#f3eefc"; c.fillRect(-14, -40, 12, 32); c.fillRect(6, -30, 11, 22); c.fillStyle = "#ff6f91"; poly([-18, -40], [-8, -60], [2, -40]); poly([3, -30], [11, -45], [20, -30]); } } }
+  if (z === 5) { c.fillStyle = near ? "#14020a" : "#43091b"; poly([-56, 80], [-46, -8], [-30, 26], [-12, -64], [6, 20], [26, -30], [40, 24], [54, -4], [60, 80]); if (near) { const open = Math.sin(t / 700 + r * 20) > -.85 ? 1 : .1; c.fillStyle = "#ff3b2f"; c.shadowColor = "#ff2a1a"; c.shadowBlur = 16; for (const a of [-14, 12]) { c.beginPath(); c.ellipse(a, 44, 8, 4.5 * open, a < 0 ? .4 : -.4, 0, 7); c.fill(); } } }
+  if (z === 6) { if (near && r > .5) { c.strokeStyle = "#a07bff"; c.lineWidth = 3; c.shadowColor = "#a07bff"; c.shadowBlur = 20; c.fillStyle = "#0c0520"; c.beginPath(); c.moveTo(-56, 0); c.quadraticCurveTo(0, -46, 56, 0); c.quadraticCurveTo(0, 46, -56, 0); c.fill(); c.stroke(); c.fillStyle = "#e9deff"; dot(0, 0, 17); c.shadowBlur = 0; c.fillStyle = "#14062e"; c.beginPath(); c.ellipse(0, 0, 4, 14, 0, 0, 7); c.fill(); } else { c.rotate(r * 3); for (let i = 0; i < 26; i++) { const a = i * .42, q = 4 + i * 1.7; c.fillStyle = `rgba(${i % 2 ? "160,200,255" : "255,170,230"},${.9 - i * .028})`; dot(Math.cos(a) * q, Math.sin(a) * q * .5, 2.2); } } }
+  c.restore();
+}
+function nfHero(c, x, y, s, t, v, rank, over) {   // v = how fast (0 to 1): hair and scarf stand up in the wind. rank = the face once it has landed
+  c.save(); c.translate(x, y); c.rotate(Math.sin(t / 260) * .1 * (.4 + v)); c.scale(s, s); c.lineJoin = c.lineCap = "round";
+  const wave = (k, i) => Math.sin(t / (150 - v * 60) - i * .8 + k) * (3 + i * 1.5), up = 16 + v * 26, kick = Math.sin(t / 130) * (2 + v * 3);
+  if (over) { c.save(); c.globalCompositeOperation = "lighter"; for (let i = 0; i < 9; i++) { const a = (i - 4) * 9, h = 52 + 26 * Math.abs(Math.sin(t / 90 + i * 1.9)); c.fillStyle = i % 2 ? "rgba(255,190,40,.28)" : "rgba(255,240,140,.3)"; c.beginPath(); c.moveTo(a - 13, 34); c.quadraticCurveTo(a - 15, -10, a * 1.2, -h); c.quadraticCurveTo(a + 15, -10, a + 13, 34); c.fill(); } c.restore(); }
+  const shape = () => {
+    for (const k of [0, 2]) { c.beginPath(); c.moveTo(k ? 5 : -5, 4); for (let i = 1; i <= 5; i++) c.lineTo((k ? 7 : -8) + wave(k, i), 4 - i * up / 2.6); c.strokeStyle = LINE || "#ff3b52"; c.lineWidth = 6.5 + PAD; c.stroke(); }   // scarf
+    c.lineWidth = 7 + PAD; c.strokeStyle = LINE || "#27325e"; for (const a of [-1, 1]) { c.beginPath(); c.moveTo(a * 4, 24); c.lineTo(a * 7, 33); c.lineTo(a * (6 + v * 4), 41 + a * kick); c.stroke(); }   // legs
+    c.strokeStyle = LINE || "#f7f4ff"; c.lineWidth = 6 + PAD; for (const a of [-1, 1]) { c.beginPath(); c.moveTo(a * (6 + v * 4), 43 + a * kick); c.lineTo(a * (9 + v * 4), 44 + a * kick); c.stroke(); }   // shoes
+    c.strokeStyle = LINE || "#3a4a8c"; c.lineWidth = 7 + PAD; for (const a of [-1, 1]) { c.beginPath(); c.moveTo(a * 8, 10); c.lineTo(a * 17, 9 - v * 8 + a * kick * .5); c.lineTo(a * 23, 3 - v * 16 - a * kick); c.stroke(); }   // arms
+    c.fillStyle = LINE || "#3a4a8c"; c.strokeStyle = LINE; c.lineWidth = PAD; c.beginPath(); c.roundRect(-10, 4, 20, 23, 6); c.fill(); if (PAD) c.stroke();   // jacket
+    c.fillStyle = LINE || "#ffe0c9"; for (const a of [-1, 1]) { c.beginPath(); c.arc(a * 24, 1 - v * 17 - a * kick, 3.6 + PAD / 2, 0, 7); c.fill(); }
+    c.beginPath(); c.ellipse(0, -11, 16, 15, 0, 0, 7); c.fill(); if (PAD) c.stroke();   // face
+    c.fillStyle = LINE || (over ? "#ffd93b" : "#2b2350"); c.beginPath(); c.moveTo(-17, -5); const top = [[-22, -19], [-18, -20], [-19 , -34], [-11, -27], [-7, -42], [0, -29], [9, -41], [11, -27], [20, -33], [17, -20], [23, -17]]; for (const [i, [a, b]] of top.entries()) c.lineTo(a + (i % 2 ? 0 : wave(1, 1) * .35), b - (i % 2 ? 0 : v * 9)); c.lineTo(17, -5); c.lineTo(13, -15); c.lineTo(8, -8); c.lineTo(4, -17); c.lineTo(-3, -8); c.lineTo(-7, -17); c.lineTo(-12, -9); c.closePath(); c.fill(); if (PAD) c.stroke();   // hair
+  };
+  let LINE = "#fff", PAD = 6; c.shadowColor = "rgba(10,4,30,.5)"; c.shadowBlur = 10; shape(); c.shadowBlur = 0; LINE = ""; PAD = 0; shape();
+  c.fillStyle = "#ffe08a"; c.fillRect(-1.2, 11, 2.4, 2.4); c.fillRect(-1.2, 17, 2.4, 2.4); c.strokeStyle = "#ff3b52"; c.lineWidth = 6; c.beginPath(); c.moveTo(-8, 5); c.quadraticCurveTo(0, 9, 8, 5); c.stroke();
+  const e = rank === null ? "fall" : rank < 0 ? "dots" : rank < 1 ? "flat" : rank < 4 ? "happy" : "wow"; c.strokeStyle = c.fillStyle = "#241a3e"; c.lineWidth = 1.8;
+  for (const a of [-6.5, 6.5]) {
+    if (e === "happy") { c.beginPath(); c.arc(a, -5, 3.4, Math.PI, 0); c.stroke(); } else if (e === "flat") { c.beginPath(); c.moveTo(a - 3.5, -7); c.lineTo(a + 3.5, -7); c.stroke(); c.beginPath(); c.arc(a, -6, 2, 0, Math.PI); c.fill(); } else if (e === "dots") { c.beginPath(); c.arc(a, -6, 1.6, 0, 7); c.fill(); }
+    else { c.beginPath(); c.ellipse(a, -6, 3.6, 5, 0, 0, 7); c.fill(); c.fillStyle = e === "wow" ? "#ffd23f" : "#4fb4ff"; c.beginPath(); c.ellipse(a, -4.4, 2.6, 2.8, 0, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(a - 1, -8, 1.6, 0, 7); c.fill(); c.fillStyle = "#241a3e"; }
+  }
+  c.beginPath(); if (e === "fall" || e === "wow") { c.fillStyle = "#c2314d"; c.ellipse(0, 1, 2.8, e === "wow" ? 3.4 : 2.6, 0, 0, 7); c.fill(); } else if (e === "happy") { c.arc(0, -1, 3, .2, Math.PI - .2); c.stroke(); } else { c.moveTo(-2.5, 1); c.lineTo(2.5, 1); c.stroke(); }
+  if (e === "flat" || e === "dots") { c.fillStyle = "#8fdcff"; c.strokeStyle = "#fff"; c.beginPath(); c.moveTo(19, -26); c.quadraticCurveTo(25, -16, 19, -14); c.quadraticCurveTo(13, -16, 19, -26); c.fill(); c.stroke(); }   // the drop of sweat
+  c.restore();
+}
+// cv = the canvas, from / to = the power level before and after, k = how many times seven questions the game has, rank = what the answer was, end = the whole way once more after the last question
+function nfStart(cv, { from, to, k, rank, end, still, step, done }) {
+  nfStop(); if (!cv) return done?.(); const c = cv.getContext("2d"), A = from / k, B = to / k, t0 = performance.now(), over = B > 9000, dur = still ? 0 : end ? 900 + 2300 * B / NF_MAX : rank < 0 ? 700 : 900 + 1700 * (B - A) / 1300, f = NF = { on: true, landed: 0 };
+  let last = t0, prev = A, drift = 0; const col = rank === undefined || rank < 0 ? "#fff" : getComputedStyle(cv).getPropertyValue("--rc").trim() || "#fff";
+  const land = () => { if (f.landed) return; clearTimeout(f.wait); f.landed = still ? 1 : performance.now(); step?.(to); done?.(); };
+  f.land = land; f.t0 = t0; if (still) land(); else f.wait = setTimeout(land, dur + 80);   // the timer also counts in a tab that nobody looks at
+  const draw = now => {
+    if (NF !== f || !cv.isConnected) return; if (!cv.offsetParent) return nfStop();
+    const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const x = f.landed ? 1 : Math.min(1, (now - t0) / dur), e = x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2, d = A + (B - A) * e, dt = Math.max(1, now - last), v = f.landed ? 0 : Math.min(1, (d - prev) / dt / .9), since = f.landed ? now - f.landed : -1; last = now; prev = d; drift += v * dt;
+    if (!f.landed) step?.(Math.round(d * k / 10) * 10);
+    const shake = since >= 0 && since < 420 && rank >= 3 && !still ? (1 - since / 420) * (rank - 1) * 2.2 : 0, cam = d * NF_PX;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, nfSky(d - H * .45 / NF_PX)); bg.addColorStop(1, nfSky(d + H * .55 / NF_PX)); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    c.save(); c.translate(Math.sin(now / 17) * shake, Math.cos(now / 13) * shake);
+    if (d < 700) { c.globalAlpha = 1 - d / 700; const sy = H * .5 - cam * .12, g = c.createRadialGradient(W * .74, sy, 8, W * .74, sy, 120); g.addColorStop(0, "#fff8d8"); g.addColorStop(.28, "#fff1b8"); g.addColorStop(.32, "rgba(255,225,150,.5)"); g.addColorStop(1, "rgba(255,200,130,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
+    for (const [p, gap, size, seed] of [[.3, 74, .62, 3], [.62, 118, 1, 40]]) {   // two layers, the far one slower
+      const off = cam * p, a = Math.floor((off - H * .45 - 150) / gap), b = Math.ceil((off + H * .55 + 150) / gap);
+      for (let i = a; i <= b; i++) { const r = nfRnd(i + seed), z = nfZone(i * gap / p / NF_PX), y = i * gap - off + H * .45, side = i & 1, edge = p > .5 ? .2 : .36; c.globalAlpha = p > .5 ? 1 : .7; nfProp(c, z, p > .5, W * (side ? 1 - r * edge : r * edge), y, size * (.8 + nfRnd(i * 3 + seed) * .45) * Math.min(1.15, .55 + W / 900), nfRnd(i * 7 + seed), now); }
+    }
+    c.globalAlpha = 1; const z = nfZone(d), bits = ["#fff", "#7be3ff", "#ffb7d8", "#7df5ff", "#e6fff2", "#ff8a3d", "#d9c8ff"][z];
+    for (let i = 0; i < 46; i++) { const sp = .5 + nfRnd(i) * 1.4, y = H + 20 - ((now * .018 * sp + drift * .95 * sp + nfRnd(i + 90) * 900) % (H + 40)), px = nfRnd(i + 200) * W + Math.sin(now / 900 + i) * 8, l = v * 46 * sp; c.globalAlpha = .35 + .5 * nfRnd(i + 5); c.strokeStyle = c.fillStyle = bits; if (l > 5) { c.lineWidth = 1 + sp * .7; c.beginPath(); c.moveTo(px, y); c.lineTo(px, y + l); c.stroke(); } else { c.beginPath(); if (z === 2) c.ellipse(px, y, 4.5, 2.6, now / 600 + i, 0, 7); else c.arc(px, y, 1 + sp, 0, 7); c.fill(); } }   // petals, sparks and stars; at speed they turn into speed lines
+    c.globalAlpha = 1; const hx = W * .5, hy = H * .5 + v * H * .1 + (since >= 0 ? Math.sin(now / 520) * 4 : 0), hs = Math.min(1.35, H / 190);
+    if (since >= 0 && !still && rank >= 0) {   // the landing: a flash, rays, a magic circle
+      const q = since / 1000; if (q < .16 && rank > 1) { c.fillStyle = `rgba(255,255,255,${(.16 - q) * (rank > 3 ? 6 : 3)})`; c.fillRect(-20, -20, W + 40, H + 40); }
+      if (q < .75 && rank > 1) { c.save(); c.translate(hx, hy); c.globalAlpha = 1 - q / .75; c.fillStyle = rank > 3 ? "#fff" : col; const n = 12 + rank * 6; for (let i = 0; i < n; i++) { c.rotate(Math.PI * 2 / n); const r0 = 62 + nfRnd(i) * 40 + q * 90; c.beginPath(); c.moveTo(r0, 0); c.lineTo(W, -3 - nfRnd(i + 9) * 7); c.lineTo(W, 3); c.fill(); } c.restore(); }
+    }
+    if (since >= 0 && (rank > 0 || end)) {
+      const grow = still ? 1 : Math.min(1, since / 380), g = 1 - (1 - grow) ** 3; c.save(); c.translate(hx, hy + 48 * hs); c.scale(g, g * .3); c.strokeStyle = end ? "#ffd86b" : col; c.shadowColor = c.strokeStyle; c.shadowBlur = 12; c.lineWidth = 2.5; for (const q of [76, 66, 40]) { c.beginPath(); c.arc(0, 0, q, 0, 7); c.stroke(); } c.rotate(now / 2200); for (const a of [0, Math.PI]) { c.beginPath(); for (let i = 0; i < 3; i++) c[i ? "lineTo" : "moveTo"](Math.cos(a + i * 2.094) * 66, Math.sin(a + i * 2.094) * 66); c.closePath(); c.stroke(); } c.restore();
+    }
+    nfHero(c, hx, hy, hs, now, v, since >= 0 ? end ? 3 : rank : null, over && since >= 0);
+    if (since >= 0 && !end && !still && since < 1700) {   // the sound: beside the hero, on narrow screens from top to bottom like in a manga
+      const w = NF_SFX[rank], q = Math.min(1, since / 170), slim = W < 520, n = w.length, big = slim ? Math.min(34, (H - 56) / n) : Math.min(W * .115, 20 + Math.max(0, rank) * 7); c.save(); c.globalAlpha = Math.min(1, (1700 - since) / 350);
+      if (slim) { c.translate((hx + 34 * hs + W - 32) / 2, H / 2); c.rotate(.07); c.textAlign = "center"; c.textBaseline = "middle"; } else { c.translate(hx + (rank < 3 ? 74 : 86) * hs, hy - 34 * hs); c.rotate(-.13); }
+      c.scale(2 - q, 2 - q); c.font = `900 ${big}px "Yu Gothic UI","Hiragino Sans","Noto Sans JP",sans-serif`; if (!slim) { const fits = Math.max(.45, Math.min(1, (W - 62 - (hx + 86 * hs)) / c.measureText(w).width)); c.scale(fits, fits); }
+      c.lineJoin = "round"; c.lineWidth = 7; c.strokeStyle = "#160a26"; c.fillStyle = rank < 1 ? "#fff" : col; const each = f => slim ? [...w].forEach((l, i) => f(l === "ー" ? "｜" : l, 0, (i - (n - 1) / 2) * big)) : f(w, 0, 0); each((...a) => c.strokeText(...a)); each((...a) => c.fillText(...a)); c.restore();
+    }
+    c.restore();
+    // where we are: the name of the world, and the whole way down on the right
+    c.font = '800 13px "Outfit",sans-serif'; c.textAlign = "left"; const name = d > 9000 ? "Beyond 9,000" : NF_ZONES[z][0], tw = c.measureText(name).width; c.fillStyle = "rgba(10,5,26,.55)"; c.beginPath(); c.roundRect(12, 12, tw + 22, 26, 13); c.fill(); c.fillStyle = "#fff"; c.fillText(name, 23, 29.5);
+    const gx = W - 20, gh = H - 32; c.fillStyle = "rgba(10,5,26,.5)"; c.beginPath(); c.roundRect(gx - 9, 8, 20, H - 16, 10); c.fill(); for (let i = 0; i < 7; i++) { c.fillStyle = ["#ff9d7e", "#8a5cff", "#38b59c", "#4f7dff", "#6fc3ff", "#ff4158", "#b99bff"][i]; c.globalAlpha = i <= z ? 1 : .35; c.fillRect(gx - 2, 16 + gh * i / 7 + 1, 6, gh / 7 - 2); }
+    c.globalAlpha = 1; const my = 16 + gh * Math.min(1, d / NF_MAX); c.fillStyle = "#fff"; c.strokeStyle = "#160a26"; c.lineWidth = 2; c.beginPath(); c.arc(gx + 1, my, 6.5, 0, 7); c.fill(); c.stroke();
+    if (!still || !calm()) f.raf = requestAnimationFrame(draw);
+  };
+  draw(t0);
+}
+function nfStop() { if (!NF) return; cancelAnimationFrame(NF.raf); clearTimeout(NF.wait); NF = null; $("niche").classList.remove("falling"); }
+const nfSkip = () => { if (NF && !NF.landed && performance.now() - NF.t0 > 300) { NF.land(); return true; } };   // a tap or Enter: land right away
+addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat && page === "niche" && nfSkip()) { e.preventDefault(); e.stopPropagation(); } }, true);
+$("nRes").addEventListener("click", e => { if (e.target.id === "nFall") nfSkip(); });
+function nicheFall(g, fresh) {   // after nicheDraw() has put the canvas there
+  const p = g.phase, k = Math.max(1, g.qs.length / 7), to = nSum(g.a), still = !fresh || calm(), box = $("niche");
+  if (p === "reveal") { const r = g.a[g.i][0]; if (!still) box.classList.add("falling"); nfStart($("nFall"), { from: nSum(g.a.slice(0, g.i)), to, k, rank: r, still, step: n => { $("nPow").textContent = nNum(n); }, done: () => { box.classList.remove("falling"); if (!still) nicheFocus(); } }); }
+  if (p === "done") { const b = $("nBig"); nfStart($("nFall"), { from: 0, to, k, end: true, still, step: n => { if (b.isConnected) b.textContent = nNum(n); } }); }
 }
 const NICHE_CLOCK = { box: "nNext", on: () => page === "niche" && NG?.day && NG.phase === "done", start: () => NICHE_START, day: () => NG.day, next: "Next questions", again: "Play today's questions", open: openNiche };
 $("btnNGo").onclick = () => nicheTry(); $("btnNSkip").onclick = () => nicheGive(-1, ""); $("nGuess").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); nicheTry(); } });
