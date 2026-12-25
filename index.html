@@ -461,9 +461,9 @@
   .groups{display:grid;gap:14px}
   .g-music{--g:#ff7a9c} .g-pictures{--g:#4fcdf3} .g-characters{--g:#a994ff} .g-knowledge{--g:#ffae61} .g-mix{--g:#8fb0ff}
   .group{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:center;gap:12px}
-  .group h2,.sgroup h3{margin:0;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
-  .group h2{display:flex;align-items:center;gap:9px;white-space:nowrap}
-  .group h2::before{content:"";flex:none;width:4px;height:20px;border-radius:3px;background:var(--g);box-shadow:0 0 12px color-mix(in srgb,var(--g) 60%,transparent)}
+  .group h2,.sgroup h3,.every h2{margin:0;font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
+  .group h2,.every h2{display:flex;align-items:center;gap:9px;white-space:nowrap}
+  .group h2::before,.every h2::before{content:"";flex:none;width:4px;height:20px;border-radius:3px;background:var(--g);box-shadow:0 0 12px color-mix(in srgb,var(--g) 60%,transparent)}
   .cats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:0}
   .cat{position:relative;min-width:0;min-height:68px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center;column-gap:11px;row-gap:3px;text-align:left;
     padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);line-height:1.15}
@@ -472,19 +472,24 @@
   .cat .cname{align-self:end} .cat small{align-self:start;font-size:12.5px;font-weight:600}
   .cat:hover{background:color-mix(in srgb,var(--g) 9%,transparent);border-color:color-mix(in srgb,var(--g) 55%,transparent);filter:none;transform:translateY(-2px)}
   .cat:hover .ico{transform:scale(1.08) rotate(-4deg)}
-  /* the two big buttons on top: Daily Anime and Mix */
-  .heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+  /* on top: the three daily games in one row, Mix under them. hbs = the badges: days in a row, and a check mark once today's is played */
+  .every{--g:#ff9a6b;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 4px 10px} .every small{font-size:13px;font-weight:600;color:var(--muted)}
+  .heroes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin-bottom:12px}
   .heroes:not(:has(.hero:not(.hidden))){display:none}
-  .hero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center;column-gap:16px;row-gap:3px;min-height:98px;padding:16px 20px;text-align:left;border:0;border-radius:22px;color:#fff;line-height:1.2;
-    background:var(--grad);box-shadow:0 12px 30px rgba(255,79,123,.28)}
-  .hero.mix{background:var(--grad2);box-shadow:0 12px 30px rgba(139,108,255,.28)}
+  .hero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;align-content:center;column-gap:14px;row-gap:4px;min-height:106px;padding:14px 16px;text-align:left;border:0;border-radius:20px;color:#fff;line-height:1.2;
+    background:var(--grad);box-shadow:0 10px 26px rgba(255,79,123,.24)}
+  .hero.sense{background:linear-gradient(100deg,#8a4dff,#e2559f);box-shadow:0 10px 26px rgba(170,80,220,.26)}
+  .hero.mix{width:100%;min-height:78px;margin-bottom:16px;padding:12px 20px;background:var(--grad2);box-shadow:0 10px 26px rgba(139,108,255,.24)}
   .hero:hover{filter:brightness(1.07);transform:translateY(-2px)}
-  .hero .ico{grid-row:1 / span 2;width:62px;height:62px;display:grid;place-items:center;font-size:32px;border-radius:18px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .2s}
+  .hero .ico{grid-row:1 / span 2;width:52px;height:52px;display:grid;place-items:center;font-size:27px;border-radius:16px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:transform .2s}
   .hero:hover .ico{transform:scale(1.06) rotate(-4deg)}
-  .hero .cname{align-self:end;font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.01em;text-shadow:0 2px 0 rgba(20,10,40,.25)}
-  .hero small{align-self:start;font-size:14.5px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(20,10,40,.35)}
+  .hero .cname{grid-column:2;align-self:end;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.14;letter-spacing:.01em;text-wrap:balance;text-shadow:0 2px 0 rgba(20,10,40,.25)}
+  .hero.mix .cname{font-size:22px}
+  .hero small{grid-column:2;align-self:start;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(20,10,40,.35)}
+  .hbs{grid-column:3;grid-row:1 / span 2;display:grid;justify-items:end;gap:6px;font:800 13px/1 "Outfit",sans-serif} .hbs:empty{display:none}
+  .hbs span{padding:5px 9px;border-radius:99px;background:rgba(16,8,32,.42);white-space:nowrap} .hbs .ok{width:26px;height:26px;padding:0;display:grid;place-items:center;font-size:15px;background:#fff;color:#1c9a57}
   .hero.last::after{content:"Last played";position:absolute;top:10px;right:12px;padding:2px 9px;border-radius:99px;background:rgba(10,6,24,.45);color:#fff;font:800 10.5px/1.45 "Outfit",sans-serif;letter-spacing:.03em}
-  body.mp-on #btnDaily{display:none}   /* the daily one is for everybody on their own */
+  body.mp-on .every,body.mp-on #btnDaily,body.mp-on #btnSense{display:none}   /* the daily ones are for everybody on their own */
   /* the game played last */
   .cat.last{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 8px 24px color-mix(in srgb,var(--g) 18%,transparent)}
   .cat.last::after{content:"Last played";position:absolute;top:-9px;right:12px;padding:2px 8px;border-radius:99px;background:var(--g);color:#120d1c;font:800 10.5px/1.35 "Outfit",sans-serif;letter-spacing:.03em}
@@ -590,8 +595,8 @@
   .mplocal{color:#ffd58a}
   /* in a room: the single-player buttons step aside; players who aren't hosting can't change the category */
   body.mp-on .modes,body.mp-on .modelbl{display:none}
-  body.mp-guest .groups,body.mp-guest .heroes{pointer-events:none;opacity:.5}
-  body.mp-on .heroes{grid-template-columns:minmax(0,1fr)}
+  body.mp-guest .groups,body.mp-guest .hero{pointer-events:none;opacity:.5}
+  body.mp-on .heroes{display:none}
   body.mp-guest #mixPane{display:none}   /* the host decides which games are in */
   /* mix: which games are in it */
   .mixcats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -703,7 +708,7 @@
   .dsq{font-size:15px;line-height:1.22;letter-spacing:1px;margin:10px 0 0!important}
   .dnums{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:4px} .dnums b{display:block;font-family:var(--display);font-weight:400;font-size:21px;color:var(--text)} .dnums span{font-size:11.5px;line-height:1.2;display:block;color:var(--muted)}
   .dbars{display:grid;gap:4px;margin:12px 0 8px} .dbars div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--muted)} .dbars i{font-style:normal;justify-self:start;min-width:22px;text-align:right;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.12);color:var(--text);font-size:12px} .dbars .now i{background:#3ddc84;color:#04210f} .dbars .now.x i{background:#ffc36b;color:#2a1d00}
-  .app:has(#daily:not(.hidden)) h1 .kicker{display:none} .app:has(#daily:not(.hidden)) h1{font-size:clamp(26px,4.4vw,44px);margin-bottom:8px} .app:has(#daily:not(.hidden)) .sub{margin-bottom:18px}
+  .app:has(.daypage:not(.hidden)) h1 .kicker{display:none} .app:has(.daypage:not(.hidden)) h1{font-size:clamp(24px,4.4vw,44px);margin-bottom:8px} .app:has(.daypage:not(.hidden)) h1 #h1Text{max-width:none} .app:has(.daypage:not(.hidden)) .sub{margin-bottom:18px}
   @media (max-width: 860px){ .dend{grid-template-columns:120px minmax(0,1fr)} .dstat{grid-column:1 / -1} }
   @media (max-width: 900px){   /* tablets: the name on top of its tiles */
     .drow{grid-template-columns:minmax(0,.8fr) minmax(0,1.9fr) minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1.1fr)} .dname{grid-column:1 / -1;font-size:15px} .dname img{width:28px;height:40px;border-radius:7px}
@@ -716,6 +721,41 @@
   @media (max-width: 460px){ .dend{grid-template-columns:92px minmax(0,1fr);gap:14px;padding:13px} .dend>img{border-radius:9px} .dend .row{gap:10px} .dask{gap:8px} .dpic{width:92px} .dt b.txt{font-size:13px} .dt li{font-size:12px} }
   @media (max-width: 374px){ .dt b.txt,.dt li{font-size:11px} }
   @media (prefers-reduced-motion: reduce){ .drow.new .dt,.dend,.dask.no{animation:none} }
+
+  /* make it make sense: four groups of four, from the easiest colour to the trickiest */
+  #sense{--g:#c08bff;max-width:900px;margin-inline:auto} .g0{--sc:#3fc8f2} .g1{--sc:#9d84ff} .g2{--sc:#ff9f45} .g3{--sc:#ff6189}
+  .sbars{display:grid;gap:8px;margin-top:16px} .sbars:empty{margin-top:8px}
+  .sbar{display:flex;align-items:center;gap:14px;min-height:84px;padding:8px 16px 8px 8px;border-radius:15px;background:var(--sc);color:#140e20;overflow:hidden} .sbar p{margin:0;min-width:0}
+  .sbar b{display:block;font-family:var(--display);font-weight:400;font-size:18px;line-height:1.15;margin-bottom:4px} .sbar p span{font-size:14px;font-weight:600;line-height:1.3} .sbar i{font-style:normal;font-weight:500;opacity:.78}
+  .sth{display:flex;gap:4px;flex:none} .sth img{width:47px;height:68px;object-fit:cover;object-position:50% 25%;border-radius:9px;display:block}
+  .sbar.new{animation:sbar .45s cubic-bezier(.2,.9,.3,1) both} @keyframes sbar{from{transform:scale(.94);opacity:0}}
+  .sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+  .st{position:relative;display:flex;align-items:center;gap:10px;height:88px;padding:7px 8px 7px 7px;text-align:left;border:0;border-radius:15px;background:rgba(255,255,255,.075);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .st img{width:51px;height:100%;object-fit:cover;object-position:50% 25%;border-radius:9px;flex:none;background:rgba(255,255,255,.06)}
+  .st .sn{flex:1;min-width:0;container-type:inline-size} .st b{display:block;font-size:14.5px;font-size:min(14.5px,calc(98cqw / var(--w)));font-weight:700;line-height:1.16;overflow-wrap:break-word}
+  .st:hover{background:rgba(255,255,255,.12);filter:none} .st.on{background:#f1eefc;color:#171126;box-shadow:0 6px 18px rgba(0,0,0,.35);transform:translateY(-2px)}
+  .st.hop{animation:shop .38s calc(var(--i)*.07s) cubic-bezier(.3,.7,.4,1) both} @keyframes shop{45%{transform:translateY(-12px)}}
+  .st.no{animation:dno .35s} .st.dim{opacity:.55}
+  .sctl{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-top:14px} .sctl .row{gap:10px;margin-left:auto} .sctl button{padding:11px 18px;font-size:15.5px;font-weight:700;white-space:nowrap} .sctl .primary{padding:11px 28px} .sctl button:disabled{opacity:.45}
+  .slives{display:flex;align-items:center;gap:7px;margin:0;font-size:14.5px;color:var(--muted);white-space:nowrap} .slives i{width:12px;height:12px;border-radius:99px;background:rgba(255,255,255,.16);transition:background .3s,transform .3s} .slives i.on{background:var(--g)}
+  #sMsg{padding:6px 14px;border-radius:99px;background:#fff;color:#171126;font-weight:800;font-size:14.5px;animation:spop .3s cubic-bezier(.2,1.3,.4,1)} #sMsg:empty{display:none} @keyframes spop{from{transform:scale(.7);opacity:0}}
+  .send{grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:start} .send .dsq{font-size:19px;line-height:1.3;letter-spacing:3px} .send h2{margin-top:0} .dend.solo{grid-template-columns:minmax(0,1fr)}
+  .dhelp .sleg{display:flex;align-items:center;gap:7px;margin:10px 0;color:var(--text);font-weight:600} .sleg i{background:var(--sc)} .sleg i:first-of-type{margin-left:5px} .sleg i:last-of-type{margin-right:5px}
+  .smore .seclbl{margin-top:26px} .smore .tierchip{cursor:pointer;font-family:inherit} .smore .tierchip:hover{filter:brightness(1.18);transform:translateY(-2px)} .smore>p{margin:12px 0 0;text-align:center}
+  #btnSToday{display:block;margin:14px auto 0}
+  @media (max-width: 760px){   /* phones: the picture fills the tile, the name stands on it */
+    #sense{padding:12px 10px} .sbars{gap:6px} .sgrid{gap:5px;margin-top:6px}
+    .st{display:block;height:auto;aspect-ratio:3/4;padding:0;border-radius:12px} .st img{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+    .st .sn{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 5px;background:linear-gradient(transparent,rgba(9,8,20,.78) 32%,rgba(9,8,20,.94));text-align:center} .st b{font-size:clamp(9.5px,2.75vw,15px);font-size:min(clamp(9.5px,2.75vw,15px),calc(96cqw / var(--w)));line-height:1.12;text-wrap:balance}
+    .st.long b{font-size:clamp(8.5px,2.4vw,13.5px);font-size:min(clamp(8.5px,2.4vw,13.5px),calc(96cqw / var(--w)))}
+    .st.on{box-shadow:inset 0 0 0 3px #f1eefc,0 6px 16px rgba(0,0,0,.4)} .st.on::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 3px #f1eefc} .st.on .sn{background:#f1eefc;padding-top:5px}
+    .sbar{min-height:0;padding:9px 12px;border-radius:13px} .sth{display:none} .sbar b{font-size:15px;margin-bottom:3px} .sbar p{width:100%;text-align:center} .sbar p span{font-size:12.5px}
+    .send{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (min-width: 480px) and (max-width: 760px){ .st{aspect-ratio:1} }
+  @media (max-width: 760px) and (max-height: 480px){ .st{aspect-ratio:8/5} }
+  @media (max-width: 560px){ .sctl{justify-content:center;margin-top:12px} .sctl .row{margin:0;width:100%;gap:7px;flex-wrap:nowrap} .sctl button{padding:12px 13px;font-size:14.5px} .sctl .primary{flex:1;padding:12px 10px} }
+  @media (prefers-reduced-motion: reduce){ .sbar.new,.st.hop,.st.no,#sMsg{animation:none} }
 
   /* stats / leaderboard / results */
   .ranges button.on,#btnEditBoard.on{background:rgba(255,79,123,.16);border-color:rgba(255,79,123,.7)}
@@ -781,9 +821,16 @@
   @media (max-width: 760px){   /* phones: two games side by side, a third one gets the whole width */
     .cats{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .cat:nth-child(3):last-child{grid-column:1 / -1}
-    .heroes{gap:8px;margin-bottom:12px}
-    .hero{min-height:84px;padding:11px 12px;column-gap:10px;border-radius:18px}
-    .hero .ico{width:38px;height:38px;font-size:20px;border-radius:12px;grid-row:auto} .hero .cname{font-size:16px;align-self:center} .hero small{font-size:12px;grid-column:1 / -1;margin-top:4px} .hero.last::after{top:-8px;right:8px;padding:1px 7px;font-size:9.5px;background:#c9d8ff;color:#120d1c}
+    .every{margin:0 2px 8px} .every small{font-size:12px} .every h2{font-size:11.5px}
+    .heroes{gap:8px;margin-bottom:8px}
+    /* the daily games stand side by side here too: picture on top, then the name, then the line */
+    .hero{grid-template-columns:minmax(0,1fr);align-content:start;row-gap:0;min-height:0;padding:10px 10px 11px;border-radius:16px}
+    .hero .ico,.hero .cname,.hero small{grid-column:1;grid-row:auto} .hero .ico{width:34px;height:34px;font-size:18px;border-radius:11px}
+    .hero .cname{align-self:start;margin:9px 0 4px;font-size:clamp(12.5px,3.5vw,17px)} .hero small{font-size:11.5px;line-height:1.25}
+    .hbs{position:absolute;top:10px;right:9px;display:flex;flex-direction:row-reverse;align-items:center;gap:4px;font-size:11px} .hbs span{padding:4px 6px} .hbs .ok{width:20px;height:20px;font-size:12px}
+    .hero.mix{grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:11px;min-height:58px;margin-bottom:12px;padding:9px 11px}
+    .hero.mix .ico{grid-row:1 / span 2;width:38px;height:38px;font-size:20px} .hero.mix .cname{grid-column:2;margin:0;font-size:16px;align-self:end} .hero.mix small{grid-column:2;font-size:12px}
+    .hero.last::after{top:-8px;right:8px;padding:1px 7px;font-size:9.5px;background:#c9d8ff;color:#120d1c}
   }
   @media (max-width: 374px){ .cat{font-size:12px} }
   @media (max-width: 350px){ .cat{grid-template-columns:minmax(0,1fr)} .cat .ico{display:none} }   /* very small phones: no room for the little pictures */
@@ -830,10 +877,12 @@
   <div class="start">
   <!-- ============ HOME: all games, in four groups (filled from GROUPS and CATS) ============ -->
   <section id="home">
+    <div class="every"><h2>Every day</h2><small>New at midnight</small></div>
     <div class="heroes">
-      <button class="hero hidden" id="btnDaily"><span class="ico">📅</span><span class="cname">Daily Anime</span><small id="dailyLine">One mystery anime a day, six guesses</small></button>
-      <button class="hero mix" data-cat="mix"><span class="ico">🎲</span><span class="cname">Mix</span><small id="mixLine">Questions from all the games</small></button>
+      <button class="hero hidden" id="btnDaily"><span class="ico">📅</span><span class="cname">Daily Anime</span><small id="dailyLine"></small><span class="hbs"></span></button>
+      <button class="hero sense hidden" id="btnSense"><span class="ico">🧩</span><span class="cname">Make It Make Sense</span><small id="senseLine"></small><span class="hbs"></span></button>
     </div>
+    <button class="hero mix" data-cat="mix"><span class="ico">🎲</span><span class="cname">Mix</span><small id="mixLine">Questions from all the games</small></button>
     <div class="card"><div class="groups" id="groups"></div></div>
   </section>
 
@@ -878,7 +927,7 @@
   </div>
 
   <!-- ============ DAILY ANIME ============ -->
-  <section id="daily" class="card hidden">
+  <section id="daily" class="card daypage hidden">
     <div class="gamehead"><button id="btnDailyBack" class="ghost" title="Back to all games">← All games</button><span class="ico">📅</span><b><span id="dNo"></span><small id="dDay"></small></b></div>
     <div id="dAsk">
       <div class="dask">
@@ -897,6 +946,29 @@
       <p>Type any anime and press <b>Guess</b>. The tiles then show how close it is to today's anime:</p>
       <ul><li><i class="c2"></i><span><b>Green</b>: the same</span></li><li><i class="c1"></i><span><b>Yellow</b>: close, or partly the same</span></li><li><i class="c0"></i><span><b>Gray</b>: different</span></li><li><em>▲▼</em><span>Which way to go: ▲ later, more or better known, ▼ earlier, fewer or less known</span></li></ul>
       <p>Year, studio and episodes are those of the first season. Popularity is how many people have it on their AniList. After four guesses you get to see the blurred cover, and a new anime comes every midnight.</p>
+    </div>
+  </section>
+
+  <!-- ============ MAKE IT MAKE SENSE ============ -->
+  <section id="sense" class="card daypage hidden">
+    <div class="gamehead"><button id="btnSenseBack" class="ghost" title="Back to all games">← All games</button><span class="ico">🧩</span><b><span id="sNo"></span><small id="sDay"></small></b></div>
+    <div id="sBars" class="sbars"></div>
+    <div id="sGrid" class="sgrid" role="group" aria-label="Tiles"></div>
+    <div id="sCtl" class="sctl">
+      <p class="slives" id="sLives"></p><span id="sMsg" role="status"></span>
+      <div class="row"><button class="ghost" id="btnSShuffle">Shuffle</button><button class="ghost" id="btnSClear">Deselect all</button><button class="primary" id="btnSSubmit">Submit</button></div>
+    </div>
+    <div id="sEnd" class="hidden"></div>
+    <div id="sHelp" class="dhelp">
+      <p>Tap four tiles that have something in common and press <b>Submit</b>. Every tile belongs to one group only, even if it looks like it would fit in two. After four mistakes it's over.</p>
+      <p class="sleg">Easiest group <i class="g0"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i> trickiest group</p>
+      <p>Voices are those of the English dub. A new board comes every midnight, the same one for everybody.</p>
+    </div>
+    <div class="smore">
+      <div class="seclbl"><span>More boards</span></div>
+      <div class="tierlist" id="sMore"></div>
+      <p class="note">As many as you like. They don't count for your streak.</p>
+      <button class="ghost" id="btnSToday">Back to today's board</button>
     </div>
   </section>
 
@@ -1057,6 +1129,7 @@
 <script src="duels.js"></script>
 <script src="firsts.js"></script>
 <script src="daily.js"></script>
+<script src="sense.js"></script>
 <script src="odd.js"></script>
 <script src="voices.js"></script>
 <script>
@@ -1302,16 +1375,17 @@ function waveStart() {
 function waveStop() { clearInterval(waveTimer); waveTimer = null; for (const b of $("wave").children) b.style.height = "2%"; }
 function glitch() { const s = $("stage"); s.classList.remove("glitch"); void s.offsetWidth; s.classList.add("glitch"); setTimeout(() => s.classList.remove("glitch"), 450); }
 // the pages: home = all games, setup = one game (its levels and the start buttons), and so on. The online panel shows under the first two.
-const PAGES = ["home", "setup", "game", "results", "statsPage", "boardPage", "daily"], HOME_SUB = "How well do you know your anime? Pick a game.";
+const PAGES = ["home", "setup", "game", "results", "statsPage", "boardPage", "daily", "sense"], HOME_SUB = "How well do you know your anime? Pick a game.";
+const DAY_PAGES = { daily: ["Daily Anime", "One mystery anime a day, the same one for everybody."], sense: ["Make It Make Sense", "Sixteen tiles, four hidden groups of four."] };   // the daily games: title and the line under it
 let page = "home", away = false;   // away: the browser's history has one extra step, so its back button (and a phone's back swipe) leads home instead of off the site
 function show(id) {
   page = id;
   for (const s of PAGES) $(s).classList.toggle("hidden", s !== id);
-  const start = id === "home" || id === "setup", c = ["setup", "game", "results"].includes(id) && mode === "builtin" ? CATS[cat] : null;
+  const start = id === "home" || id === "setup", c = ["setup", "game", "results"].includes(id) && mode === "builtin" ? CATS[cat] : null, day = DAY_PAGES[id];
   $("online").classList.toggle("hidden", !start);
-  $("h1Text").textContent = $("h1Text").dataset.text = document.title = c ? c.h1 : id === "daily" ? "Daily Anime" : "Anime Quiz";
-  $("subKind").textContent = c ? c.sub : id === "daily" ? "One mystery anime a day, the same one for everybody." : HOME_SUB;
-  if (id === "home") { markLast(); dailyLine(); }
+  $("h1Text").textContent = $("h1Text").dataset.text = document.title = c ? c.h1 : day ? day[0] : "Anime Quiz";
+  $("subKind").textContent = c ? c.sub : day ? day[1] : HOME_SUB;
+  if (id === "home") { markLast(); dayLines(); }
   else if (!away) { away = true; history.pushState({ away: 1 }, ""); }
   if (start && MP?.inRoom) { mpRender(); if (MP.host) mpLobbyOut(); }   // online: the room sees which game the host is looking at
 }
@@ -1524,18 +1598,20 @@ function mixPicker(gap) {
 }
 const MIX_GAP = 20;   // Endless: an anime can come back after this many questions. In a normal mix it never does
 function buildMix(per) { const pick = mixPicker(Infinity); return [0, 1, 2, 3, 4].flatMap(t => Array.from({ length: per }, () => pick(t))).filter(Boolean); }
+// one level: its number, name and how much there is of it
+const tierChip = (i, n, noun, tag = "div") => { const t = TIERS[i]; return `<${tag} class="tierchip${t.dark ? " dark" : ""}" data-l="${i}" style="--c:${t.color};--ci:${t.ink}">
+      <span class="tnum">${String(i + 1).padStart(2, "0")}</span>
+      <span class="tname">${t.name}</span>
+      <span class="tmeter">${[0, 1, 2, 3, 4].map(k => `<i${k <= i ? ' class="f"' : ""}></i>`).join("")}</span>
+      <span class="tcount"><b>${n.toLocaleString("en-US")}</b> <span>${noun}</span></span>
+    </${tag}>`; };
 // what a game's page says about it
 function setCat(c) {
   cat = c; OPS = CATS[c].list;
   const mix = c === "mix"; $("setup").classList.toggle("g-mix", mix); $("mixPane").classList.toggle("hidden", !mix); mixDraw();
   for (const g of GROUPS) $("setup").classList.toggle(groupClass(g), g === groupOf(c));
   $("gameIco").innerHTML = icoOf(c); $("gameName").textContent = CATS[c].name; $("gameCount").textContent = countText(c);
-  $("tierChips").innerHTML = TIERS.map((t, i) => `<div class="tierchip${t.dark ? " dark" : ""}" style="--c:${t.color};--ci:${t.ink}">
-      <span class="tnum">${String(i + 1).padStart(2, "0")}</span>
-      <span class="tname">${t.name}</span>
-      <span class="tmeter">${[0, 1, 2, 3, 4].map(n => `<i${n <= i ? ' class="f"' : ""}></i>`).join("")}</span>
-      <span class="tcount"><b>${OPS.filter(o => o.tier === i).length.toLocaleString("en-US")}</b> <span>${CATS[c].noun}</span></span>
-    </div>`).join("");
+  $("tierChips").innerHTML = TIERS.map((_, i) => tierChip(i, OPS.filter(o => o.tier === i).length, CATS[c].noun)).join("");
   $("endlessKind").textContent = CATS[c].one;
   $("startNoun").textContent = CATS[c].noun;
   $("setupErr").textContent = "";
@@ -2429,11 +2505,43 @@ $("btnResetStats").onclick = () => {
   if (!confirm("Delete all your saved stats (every day)? This can't be undone.")) return;
   localStorage.removeItem(LOG_KEY); renderStats();
 };
+/* ===================== EVERY DAY: what the daily games share ===================== */
+// The player's own calendar day counts, so the next one comes at midnight on their clock. No server; the results are saved in this browser.
+// saved for each game: day and how far it got, hist (how often it ended in which way, x = not solved), streak, best, last (day of the last one solved)
+const SITE = "https://fidgetxspinnerx.github.io/anime-quiz/", siteLink = () => location.protocol === "https:" ? location.origin + location.pathname : SITE;
+const dayNo = start => { const [y, m, d] = start, n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(y, m - 1, d)) / 864e5) + 1; };   // 1 = the first day
+const dayDate = (start, day) => { const [y, m, d] = start; return new Date(y, m - 1, d + day - 1).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); };
+const dayPick = (list, no) => list[((no - 1) % list.length + list.length) % list.length];   // after the last one the list starts again
+const dayStreak = (d, no) => d.last >= no - 1 ? d.streak : 0;   // a day without solving it ends the streak
+function daySolved(d) { d.streak = d.last === d.day - 1 ? d.streak + 1 : 1; d.best = Math.max(d.best, d.streak); d.last = d.day; }
+// the button on the home page: the line under the name and the badges
+function dayMark(btn, line, streak, done) {
+  btn.querySelector("small").textContent = line;
+  btn.querySelector(".hbs").innerHTML = (streak > 1 ? `<span title="${streak} days in a row">🔥 ${streak}</span>` : "") + (done ? `<span class="ok" title="Played today">✓</span>` : "");
+}
+function dayLines() { dailyLine(); senseLine(); }
+// the numbers after a game: played, solved, streaks, and a bar for every way it can end. keys = the ways it can be solved, now = how it went today, tip = what a bar stands for
+function dayStats(d, no, keys, now, tip) {
+  const h = d.hist, solved = keys.reduce((s, k) => s + (h[k] || 0), 0), played = solved + (h.x || 0), max = Math.max(1, ...Object.values(h)), streak = dayStreak(d, no);
+  return `<div class="dnums"><div><b>${played}</b><span>played</span></div><div><b>${played ? Math.round(100 * solved / played) : 0}%</b><span>solved</span></div><div><b>${streak}</b><span>${streak === 1 ? "day" : "days"} in a row</span></div><div><b>${d.best}</b><span>longest streak</span></div></div>
+      <div class="dbars">${[...keys, "x"].map(k => `<div class="${now === k ? "now" : ""}${k === "x" ? " x" : ""}" title="${k === "x" ? "not solved" : tip(k)}"><span>${k === "x" ? "✗" : k}</span><i style="width:${h[k] ? Math.max(9, 100 * h[k] / max) : 0}%">${h[k] || 0}</i></div>`).join("")}</div>`;
+}
+async function copyResult(btn, text) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch { ok = false; } t.remove(); }
+  btn.textContent = ok ? "✓ Copied" : "Couldn't copy"; setTimeout(() => btn.textContent = "Copy result", 2500);
+}
+// the time until midnight, then a button to the new one. g: box = where it stands, on() = still on the screen, day() = the one played, start, next + again = the words, open = what the button does
+let dayTimer = 0;
+function dayClock(g) {
+  clearTimeout(dayTimer); const box = $(g.box); if (!box || !g.on()) return;
+  if (dayNo(g.start()) !== g.day()) { box.innerHTML = `<button class="primary">${g.again}</button>`; box.firstChild.onclick = g.open; return; }
+  const n = new Date(), s = Math.max(0, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 1000)), two = x => String(x).padStart(2, "0");
+  box.textContent = `${g.next} in ${two(s / 3600 | 0)}:${two((s / 60 | 0) % 60)}:${two(s % 60)}`; dayTimer = setTimeout(dayClock, 1000, g);
+}
 /* ===================== DAILY ANIME ===================== */
 // One mystery anime a day, the same for everybody: daily.js has the answers in a fixed order (new ones only at its end) and the facts for the tiles.
-// The player's own calendar day counts, so the next one comes at midnight on their clock. No server; the results are saved in this browser.
-const DAILY_KEY = "aoq-daily", DAILY_TRIES = 6, SITE = "https://fidgetxspinnerx.github.io/anime-quiz/";
-const dailyNo = () => { const [y, m, d] = DAILY.start, n = new Date(); return Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(y, m - 1, d)) / 864e5) + 1; };   // 1 = the first day
+const DAILY_KEY = "aoq-daily", DAILY_TRIES = 6, dailyNo = () => dayNo(DAILY.start);
 // title -> its facts: y = year, e = episodes (0 = a movie; run = still coming out), g = genres, s = studios, p = how many people have it on their AniList
 let DAILY_F = null;
 const dailyFacts = () => DAILY_F ||= new Map((window.CHARACTERS || []).filter(c => DAILY.f[c.title] && window.POPULARITY?.[c.title]).map(c => {
@@ -2463,25 +2571,22 @@ function dailyLoad() {
   d = { day: 0, g: [], end: 0, hist: {}, streak: 0, best: 0, last: 0, ...d };
   d.g = d.g.filter(t => dailyFacts().has(t)); return d;
 }
-let DY = null, dyAns = null, dyTimer = 0;   // the one on the screen, its answer, and the clock (or the wait for the last tiles to turn)
-const dailyStreak = d => d.last >= dailyNo() - 1 ? d.streak : 0;
-// the big button on the home page
-function dailyLine() {
+let DY = null, dyAns = null, dyTimer = 0;   // the one on the screen, its answer, and the wait for the last tiles to turn
+function dailyLine() {   // the button on the home page
   if (!window.DAILY) return;
-  const d = dailyLoad(), now = d.day === dailyNo(), left = DAILY_TRIES - d.g.length, s = dailyStreak(d), streak = s > 1 ? ` · ${s} days in a row` : "";
-  $("dailyLine").textContent = now && d.end === 1 ? `Solved in ${d.g.length}${streak || " · next one tomorrow"}` : now && d.end ? "Not solved today · next one tomorrow" : now && d.g.length ? `${left} ${left === 1 ? "guess" : "guesses"} left today` : `One mystery anime a day, six guesses${streak}`;
+  const d = dailyLoad(), now = d.day === dailyNo(), left = DAILY_TRIES - d.g.length;
+  dayMark($("btnDaily"), now && d.end === 1 ? `Solved in ${d.g.length}` : now && d.end ? "Not solved today" : now && d.g.length ? `${left} ${left === 1 ? "guess" : "guesses"} left` : "Guess the mystery anime", dayStreak(d, dailyNo()), now && d.end);
 }
 function openDaily() {
   const d = dailyLoad(), no = dailyNo(); if (d.day !== no) Object.assign(d, { day: no, g: [], end: 0 });
   DY = d; dyAns = dailyAnswer(no); $("dGuess").value = ""; $("dMsg").textContent = "";
   show("daily"); dailyDraw(); window.scrollTo(0, 0); if (!DY.end && !matchMedia("(pointer: coarse)").matches) $("dGuess").focus();   // no keyboard popping up on phones
 }
-const dailyDate = day => { const [y, m, d] = DAILY.start; return new Date(y, m - 1, d + day - 1).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); };
 const dailyRow = (f, n, fresh) => `<div class="drow${fresh ? " new" : ""}"><div class="dname"><i>${n}</i><img src="${esc(f.cover)}" alt="" referrerpolicy="no-referrer"><span>${esc(f.t)}</span></div>` + dailyTiles(f, dyAns).map((t, i) =>
   `<div class="dt c${t.c}" style="--i:${i}"><small>${t.k}</small>${t.l ? t.k === "Studio" ? `<b class="txt">${esc(t.l[0][0])}</b>` : `<ul>${t.l.map(([x, on]) => `<li${on ? ' class="on"' : ""}>${esc(x)}</li>`).join("")}</ul>` : `<b>${t.v}</b>`}${t.h ? `<em>${t.h}</em>` : ""}</div>`).join("") + `</div>`;
 function dailyDraw(fresh) {   // fresh: a guess was just made, its tiles turn over one by one
   clearTimeout(dyTimer); const n = DY.g.length, left = DAILY_TRIES - n, F = dailyFacts();
-  $("dNo").textContent = "No. " + DY.day; $("dDay").textContent = dailyDate(DY.day);
+  $("dNo").textContent = "No. " + DY.day; $("dDay").textContent = dayDate(DAILY.start, DY.day);
   $("dRows").innerHTML = DY.g.map((t, i) => dailyRow(F.get(t), i + 1, fresh && i === n - 1)).reverse().join("");   // the newest one on top
   $("dLeft").innerHTML = Array.from({ length: DAILY_TRIES }, (_, i) => `<i${i < left ? ' class="on"' : ""}></i>`).join("") + `<b>${left} ${left === 1 ? "guess" : "guesses"} left</b>`;
   $("dHelp").classList.toggle("hidden", n > 0); $("dGuess").disabled = $("btnDGuess").disabled = !!DY.end;
@@ -2500,44 +2605,143 @@ function dailyGuess() {
   if (!hit) return no("Pick an anime from the list.");
   if (DY.g.includes(hit)) return no(`You already tried ${hit}.`);
   DY.g.push(hit); $("dGuess").value = ""; dailySugg.hide(); $("dMsg").textContent = "";
-  if (hit === dyAns.t) { DY.end = 1; DY.streak = DY.last === DY.day - 1 ? DY.streak + 1 : 1; DY.best = Math.max(DY.best, DY.streak); DY.last = DY.day; }
+  if (hit === dyAns.t) { DY.end = 1; daySolved(DY); }
   else if (DY.g.length >= DAILY_TRIES) { DY.end = 2; DY.streak = 0; }
   if (DY.end) { const k = DY.end === 1 ? DY.g.length : "x"; DY.hist[k] = (DY.hist[k] || 0) + 1; }
   localStorage.setItem(DAILY_KEY, JSON.stringify(DY)); dailyDraw(true);
 }
 const dailySquares = () => DY.g.map(t => dailyTiles(dailyFacts().get(t), dyAns).map(x => ["⬛", "🟨", "🟩"][x.c]).join(""));
-const dailyShare = () => [`Anime Quiz Daily #${DY.day} ${DY.end === 1 ? DY.g.length : "X"}/${DAILY_TRIES}`, ...dailySquares(), location.protocol === "https:" ? location.origin + location.pathname : SITE].join("\n");
+const dailyShare = () => [`Anime Quiz Daily #${DY.day} ${DY.end === 1 ? DY.g.length : "X"}/${DAILY_TRIES}`, ...dailySquares(), siteLink()].join("\n");
 function dailyEnd() {
-  const a = dyAns, n = DY.g.length, won = DY.end === 1, h = DY.hist, solved = [1, 2, 3, 4, 5, 6].reduce((s, k) => s + (h[k] || 0), 0), played = solved + (h.x || 0), max = Math.max(1, ...Object.values(h)), mean = solved ? [1, 2, 3, 4, 5, 6].reduce((s, k) => s + k * (h[k] || 0), 0) / solved : 0;
+  const a = dyAns, n = DY.g.length, won = DY.end === 1, h = DY.hist, tries = [1, 2, 3, 4, 5, 6], solved = tries.reduce((s, k) => s + (h[k] || 0), 0), mean = solved ? tries.reduce((s, k) => s + k * (h[k] || 0), 0) / solved : 0;
   $("dEnd").innerHTML = `<div class="dend"><img src="${esc(a.cover)}" alt="" referrerpolicy="no-referrer"><div>
       <p class="${won ? "won" : "lost"}">${won ? `✓ ${["", "On the very first try!", "Amazing, only two guesses!", "Great, solved in three!", "Solved in four!", "Solved in five!", "Just in time, solved in six!"][n]}` : "✗ Not this time. Today's anime was"}</p>
       <h2>${esc(a.t)}</h2><p>${a.y} · ${a.e ? `${a.e.toLocaleString("en-US")}${a.run ? "+" : ""} episodes` : "Movie"} · ${esc(a.s.join(", "))}<br>${esc(a.g.join(", "))}</p>
       <p class="dsq">${dailySquares().join("<br>")}</p>
       <div class="row"><button class="primary" id="btnDShare">Copy result</button><span id="dNext"></span></div></div>
-    <div class="dstat"><div class="dnums"><div><b>${played}</b><span>played</span></div><div><b>${Math.round(100 * solved / played)}%</b><span>solved</span></div><div><b>${dailyStreak(DY)}</b><span>${dailyStreak(DY) === 1 ? "day" : "days"} in a row</span></div><div><b>${DY.best}</b><span>longest streak</span></div></div>
-      <div class="dbars">${[1, 2, 3, 4, 5, 6, "x"].map(k => `<div class="${(won ? n : "x") === k ? "now" : ""}${k === "x" ? " x" : ""}" title="${k === "x" ? "not solved" : `solved in ${k}`}"><span>${k === "x" ? "✗" : k}</span><i style="width:${h[k] ? Math.max(9, 100 * h[k] / max) : 0}%">${h[k] || 0}</i></div>`).join("")}</div>
+    <div class="dstat">${dayStats(DY, dailyNo(), tries, won ? n : "x", k => `solved in ${k}`)}
       <p>${solved ? `You usually need <b style="color:var(--text)">${mean.toFixed(1).replace(".0", "")}</b> ${mean === 1 ? "guess" : "guesses"}.` : "Tomorrow is a new chance."}</p></div></div>`;
-  $("dAsk").classList.add("hidden"); $("dEnd").classList.remove("hidden"); dailyClock();
-  $("btnDShare").onclick = async () => {
-    const text = dailyShare(); let ok = true;
-    try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { ok = document.execCommand("copy"); } catch { ok = false; } t.remove(); }
-    if ($("btnDShare")) { $("btnDShare").textContent = ok ? "✓ Copied" : "Couldn't copy"; setTimeout(() => { if ($("btnDShare")) $("btnDShare").textContent = "Copy result"; }, 2500); }
-  };
+  $("dAsk").classList.add("hidden"); $("dEnd").classList.remove("hidden"); dayClock(DAILY_CLOCK);
+  $("btnDShare").onclick = e => copyResult(e.target, dailyShare());
 }
-// the time until midnight; after that a button to the new one
-function dailyClock() {
-  clearTimeout(dyTimer); if (page !== "daily" || !DY?.end || !$("dNext")) return;
-  if (dailyNo() !== DY.day) { $("dNext").innerHTML = `<button class="primary" id="btnDNew">Play today's anime</button>`; $("btnDNew").onclick = openDaily; return; }
-  const n = new Date(), s = Math.max(0, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 1000)), two = x => String(x).padStart(2, "0");
-  $("dNext").textContent = `Next anime in ${two(s / 3600 | 0)}:${two((s / 60 | 0) % 60)}:${two(s % 60)}`; dyTimer = setTimeout(dailyClock, 1000);
-}
+const DAILY_CLOCK = { box: "dNext", on: () => page === "daily" && DY?.end, start: () => DAILY.start, day: () => DY.day, next: "Next anime", again: "Play today's anime", open: openDaily };
 // the box searches every anime of the quiz by its title, its Japanese title and its sequels' titles; what was already guessed isn't offered again
 const dailySugg = suggBox($("dGuess"), $("dSugg"), () => { const JP = window.JAPANESE || {}; return new Map((window.CHARACTERS || []).filter(c => window.DAILY && dailyFacts().has(c.title) && !DY?.g.includes(c.title)).map(c => [c.title, { title: c.title, keys: new Set([c.title, JP[c.title], ...(c.also || [])].filter(Boolean)) }])); },
   () => "anime", raw => { const t = DY?.g.find(t => sFlat(t) === sFlat(raw)); return t ? `You already tried ${t}.` : `No anime matches “${raw}”`; });
 $("dGuess").addEventListener("keydown", e => { if (!dailySugg.key(e) && e.key === "Enter") { e.preventDefault(); dailyGuess(); } });
 $("btnDGuess").onclick = dailyGuess; $("btnDaily").onclick = openDaily; $("btnDailyBack").onclick = () => backHome();
-$("btnDaily").classList.toggle("hidden", !window.DAILY); dailyLine();
-addEventListener("visibilitychange", () => { if (document.hidden) return; if (page === "home") dailyLine(); else if (page === "daily") dailyClock(); });   // back after midnight
+$("btnDaily").classList.toggle("hidden", !window.DAILY);
+/* ===================== MAKE IT MAKE SENSE ===================== */
+// Sixteen tiles, four hidden groups of four. sense.js has the boards: one a day (a fixed order, new ones only at its end) and extra ones by level.
+// A board: 0 = anime / 1 = characters, then four times a group and its four tiles, the easiest group first. A tile's place is 0 to 15: four in a row belong together.
+const SENSE_KEY = "aoq-sense", SENSE_LIVES = 4, SENSE_DOTS = ["🔵", "🟣", "🟠", "🔴"];
+let SB = null, sbTimer = 0;   // the board on the screen: b = its numbers, day (or lvl and id of an extra one), order = the places as they lie, sel = the ones tapped, p = what was tried, end (0 = playing, 1 = solved, 2 = not), shown = groups given away after losing
+// saved: day, p and end of the last daily board, x = the extra boards already played (level * 1000 + its number); the rest as in every daily game
+function senseLoad() { let d = null; try { d = JSON.parse(localStorage.getItem(SENSE_KEY)); } catch {} return { day: 0, p: [], end: 0, hist: {}, streak: 0, best: 0, last: 0, x: [], ...d }; }
+const senseSave = d => localStorage.setItem(SENSE_KEY, JSON.stringify(d));
+const sWhole = p => p.every(i => i >> 2 === p[0] >> 2), sBad = p => p.filter(x => !sWhole(x)).length;   // four that belong together; how many mistakes
+const sTile = i => { const k = SB.b[0], n = SB.b[2 + (i >> 2) * 5 + (i & 3)], t = k ? SENSE.c[n] : SENSE.a[n];
+  return { id: n, n: t[0], full: k ? t[0] : t[2] || t[0], from: k ? t[1] : "", img: "https://s4.anilist.co/file/anilistcdn/" + (k ? "character/large/" + t[2] : "media/anime/cover/" + t[1]) }; };
+// the same order for everybody: shuffled with the day's number
+function dayShuffle(n, no) {
+  let s = no * 2654435761 >>> 0; const rnd = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a;
+}
+function senseLine() {   // the button on the home page
+  if (!window.SENSE) return;
+  const d = senseLoad(), no = dayNo(SENSE.start), now = d.day === no, bad = sBad(d.p), got = d.p.length - bad;
+  dayMark($("btnSense"), now && d.end === 1 ? bad ? `Solved, ${bad} ${bad === 1 ? "mistake" : "mistakes"}` : "Solved, no mistakes" : now && d.end ? "Not solved today" : now && d.p.length ? `${got} of 4 groups found` : "Find the four groups", dayStreak(d, no), now && d.end);
+}
+function openSense(lvl) {   // no level: today's board
+  const d = senseLoad(); clearTimeout(sbTimer);
+  if (!(lvl >= 0)) {
+    const no = dayNo(SENSE.start), now = d.day === no; SB = { day: no, b: dayPick(SENSE.day, no), order: dayShuffle(16, no), p: now ? d.p : [], end: now ? d.end : 0 };
+  } else {
+    const all = SENSE.more[lvl].map((_, i) => lvl * 1000 + i), left = all.filter(i => !d.x.includes(i)), id = shuffle(left.length ? left : all)[0];
+    if (!left.length) { d.x = d.x.filter(i => !all.includes(i)); senseSave(d); }   // all of them played: they start over
+    SB = { lvl, id, b: SENSE.more[lvl][id % 1000], order: shuffle([...Array(16).keys()]), p: [], end: 0 };
+  }
+  SB.sel = new Set(); SB.shown = 4;
+  $("sNo").textContent = SB.day ? "No. " + SB.day : TIERS[lvl].name; $("sDay").textContent = SB.day ? dayDate(SENSE.start, SB.day) : "Extra board";
+  show("sense"); senseDraw(); window.scrollTo(0, 0);
+}
+let sPen = null;   // measures how wide a tile's longest word is, so its letters can be made to fit
+function sWide(text) { sPen ||= document.createElement("canvas").getContext("2d"); sPen.font = '700 100px "Outfit","Segoe UI",sans-serif'; return Math.max(1, ...text.replace(/-/g, "- ").split(/\s+/).map(w => sPen.measureText(w).width / 100)).toFixed(2); }
+function senseBar(g, fresh) {   // a group that's out in the open: its name, its four, and who they are (the role of an English voice, or a character's anime)
+  const four = [0, 1, 2, 3].map(k => sTile(g * 4 + k)), n = SB.b[1 + g * 5], roles = SENSE.roles[n] || {}, more = SB.b[0] && new Set(four.map(t => t.from)).size > 1;
+  return `<div class="sbar g${g}${fresh ? " new" : ""}"><div class="sth">${four.map(t => `<img src="${esc(t.img)}" alt="" referrerpolicy="no-referrer">`).join("")}</div><p><b>${esc(SENSE.names[n])}</b><span>${four.map(t => {
+    const x = more ? t.from : !SB.b[0] && roles[t.id]; return esc(t.n) + (x ? ` <i>(${esc(x)})</i>` : ""); }).join(", ")}</span></p></div>`;
+}
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function senseDraw(fresh) {   // fresh: a group has just come out, or the tiles were shuffled: they slide to their new places
+  const found = SB.p.filter(sWhole).map(p => p[0] >> 2), bars = SB.end === 2 ? [...found, ...[0, 1, 2, 3].filter(g => !found.includes(g)).slice(0, SB.shown)] : found;
+  const was = new Map(fresh && !calm() ? [...$("sGrid").children].map(e => [e.dataset.i, e.getBoundingClientRect()]) : []);
+  if ($("sBars").children.length !== bars.length || !fresh) $("sBars").innerHTML = bars.map((g, i) => senseBar(g, fresh && i === bars.length - 1)).join("");
+  $("sGrid").innerHTML = SB.order.filter(i => !bars.includes(i >> 2)).map(i => { const t = sTile(i), on = SB.sel.has(i);
+    return `<button type="button" class="st${on ? " on" : ""}${t.n.length > 24 ? " long" : ""}" data-i="${i}" aria-pressed="${on}" title="${esc(t.full)}"><img src="${esc(t.img)}" alt="" draggable="false" referrerpolicy="no-referrer"><span class="sn"><b style="--w:${sWide(t.n)}">${esc(t.n)}</b></span></button>`; }).join("");
+  $("sGrid").classList.toggle("hidden", !$("sGrid").children.length);
+  for (const e of $("sGrid").children) { const a = was.get(e.dataset.i), b = a && e.getBoundingClientRect(); if (a && (a.left !== b.left || a.top !== b.top)) e.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" }); }
+  $("sCtl").classList.toggle("hidden", !!SB.end); $("sHelp").classList.toggle("hidden", !!SB.p.length); senseBtns();
+  const d = senseLoad(); $("sMore").innerHTML = SENSE.more.map((l, i) => { const n = l.filter((_, k) => !d.x.includes(i * 1000 + k)).length || l.length; return tierChip(i, n, n === 1 ? "board" : "boards", "button"); }).join("");
+  $("btnSToday").classList.toggle("hidden", !!SB.day);
+  $("sEnd").classList.add("hidden"); if (SB.end && !fresh) senseEnd();
+}
+function senseBtns(text = "") {   // what can be pressed, how many mistakes are left, and a word about the last try
+  const n = SB.sel.size, left = SENSE_LIVES - sBad(SB.p);
+  $("btnSSubmit").disabled = n !== 4 || !!SB.busy; $("btnSClear").disabled = !n || !!SB.busy; $("btnSShuffle").disabled = !!SB.busy;
+  $("sLives").innerHTML = `<span>Mistakes left</span>${Array.from({ length: SENSE_LIVES }, (_, i) => `<i${i < left ? ' class="on"' : ""}></i>`).join("")}`; $("sLives").setAttribute("aria-label", `${left} mistakes left`);
+  const m = $("sMsg"); if (m.textContent !== text || text) { m.textContent = ""; void m.offsetWidth; m.textContent = text; }
+}
+function senseTap(b) {
+  const i = +b.dataset.i; if (!SB || SB.end || SB.busy) return;
+  if (SB.sel.has(i)) SB.sel.delete(i); else if (SB.sel.size < 4) SB.sel.add(i); else return;
+  b.classList.toggle("on", SB.sel.has(i)); b.setAttribute("aria-pressed", SB.sel.has(i)); senseBtns();
+}
+function senseTry() {
+  const b = SB, four = [...b.sel].sort((x, y) => x - y); if (four.length !== 4 || b.end || b.busy) return;
+  if (b.p.some(p => p.join() === four.join())) return senseBtns("You already tried these four.");
+  b.p.push(four); const ok = sWhole(four), bad = sBad(b.p), tiles = [...$("sGrid").children].filter(e => b.sel.has(+e.dataset.i));
+  if (ok && b.p.length - bad === 4) b.end = 1; else if (bad >= SENSE_LIVES) { b.end = 2; b.shown = 0; }
+  const d = senseLoad();
+  if (b.day) { if (d.day !== b.day) d.day = b.day; d.p = b.p; d.end = b.end; if (b.end === 1) daySolved(d); else if (b.end) d.streak = 0; if (b.end) { const k = b.end === 1 ? bad : "x"; d.hist[k] = (d.hist[k] || 0) + 1; } }
+  else if (b.end && !d.x.includes(b.id)) d.x.push(b.id);
+  senseSave(d); b.busy = true;
+  const wait = ms => new Promise(r => sbTimer = setTimeout(r, calm() ? 0 : ms)), on = () => SB === b && page === "sense";   // left the page meanwhile: nothing more to show
+  (async () => {
+    if (ok) {
+      senseBtns(); tiles.forEach((e, i) => { e.style.setProperty("--i", i); e.classList.add("hop"); }); await wait(640); if (!on()) return;
+      b.sel.clear(); b.busy = false; senseDraw(true); if (b.end) await wait(700);
+    } else {
+      const near = [0, 1, 2, 3].some(g => four.filter(i => i >> 2 === g).length === 3);
+      tiles.forEach(e => { e.classList.remove("no"); void e.offsetWidth; e.classList.add("no"); }); senseBtns(b.end ? "" : near ? "One away!" : "Not a group"); await wait(b.end ? 700 : 350); if (!on()) return;
+      b.busy = false; if (!b.end) return senseBtns(near ? "One away!" : "Not a group");
+      b.sel.clear(); const rest = 4 - (b.p.length - bad); while (b.shown < rest) { b.shown++; senseDraw(true); await wait(750); if (!on()) return; }
+    }
+    if (b.end && on()) senseEnd();
+  })();
+}
+const senseRows = () => SB.p.map(p => p.map(i => SENSE_DOTS[i >> 2]).join(""));
+const senseShare = () => [`Make It Make Sense #${SB.day}`, ...senseRows(), siteLink()].join("\n");
+function senseEnd() {
+  const bad = sBad(SB.p), won = SB.end === 1, d = senseLoad(), k = won ? bad : "x";
+  $("sEnd").innerHTML = `<div class="dend send${SB.day ? "" : " solo"}"><div><h2>${won ? "It all makes sense!" : "That made no sense."}</h2>
+      <p class="${won ? "won" : "lost"}">${won ? ["Not a single mistake.", "Only one mistake.", "Two mistakes.", "Three mistakes, that was close."][bad] : "That was the fourth mistake. The groups are above."}</p>
+      <p class="dsq">${senseRows().join("<br>")}</p>
+      <div class="row">${SB.day ? `<button class="primary" id="btnSShare">Copy result</button><span id="sNext"></span>` : `<button class="primary" id="btnSNext">Another ${TIERS[SB.lvl].name} board</button>`}</div></div>
+    ${SB.day ? `<div class="dstat">${dayStats(d, dayNo(SENSE.start), [0, 1, 2, 3], k, n => `solved with ${n} ${n === 1 ? "mistake" : "mistakes"}`)}<p>The bars show how many mistakes you made.</p></div>` : ""}</div>`;
+  $("sEnd").classList.remove("hidden");
+  if (SB.day) { $("btnSShare").onclick = e => copyResult(e.target, senseShare()); dayClock(SENSE_CLOCK); } else $("btnSNext").onclick = () => openSense(SB.lvl);
+}
+const SENSE_CLOCK = { box: "sNext", on: () => page === "sense" && SB?.end && SB.day, start: () => SENSE.start, day: () => SB.day, next: "Next board", again: "Play today's board", open: () => openSense() };
+$("sGrid").onclick = e => { const b = e.target.closest(".st"); if (b) senseTap(b); };
+for (const id of ["sGrid", "sBars"]) $(id).addEventListener("error", e => e.target.tagName === "IMG" && e.target.remove(), true);   // a picture that doesn't load leaves just the name
+$("btnSShuffle").onclick = () => { if (!SB.busy) { SB.order = shuffle(SB.order); senseDraw(true); } };
+$("btnSClear").onclick = () => { if (SB.busy) return; SB.sel.clear(); for (const e of $("sGrid").children) { e.classList.remove("on"); e.setAttribute("aria-pressed", "false"); } senseBtns(); };
+$("btnSSubmit").onclick = senseTry; $("btnSense").onclick = () => openSense(); $("btnSToday").onclick = () => openSense(); $("btnSenseBack").onclick = () => backHome();
+$("sMore").onclick = e => { const c = e.target.closest("[data-l]"); if (c) openSense(+c.dataset.l); };
+$("btnSense").classList.toggle("hidden", !window.SENSE);
+dayLines();
+addEventListener("visibilitychange", () => { if (document.hidden) return; if (page === "home") dayLines(); else if (page === "daily") dayClock(DAILY_CLOCK); else if (page === "sense") dayClock(SENSE_CLOCK); });   // back after midnight
 /* ===================== FLAGS (saved to flags.txt by the local server) ===================== */
 // what was on screen, so the flag can be looked up later
 function flagWhat(q) {
