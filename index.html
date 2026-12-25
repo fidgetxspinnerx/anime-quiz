@@ -767,7 +767,7 @@
   .ntime{display:flex;align-items:center;gap:12px;margin-top:12px} .ntime div{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden} #nBar{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0fb39d,#3fc8f2);transform-origin:0 50%;transition:transform .12s linear} #nSecs{min-width:1.5em;text-align:right;font-family:var(--display);font-size:19px;line-height:1} .ntime.low #nBar{background:#ff5d7d} .ntime.low #nSecs{color:#ff8fa8}
   .nq{padding:18px 2px 0} .nq h2{margin:7px 0 0;font-family:var(--display);font-weight:400;font-size:clamp(20px,3.3vw,31px);line-height:1.22;text-wrap:balance} .nlev{margin:0;font-size:14px;font-weight:600;color:var(--muted)} .nlev .l0{color:#3ddc84} .nlev .l1{color:#ffb35c} .nlev .l2{color:#ff6b6b} .nhint{margin:9px 0 0;color:var(--muted);font-size:14.5px;line-height:1.4}
   #nAsk .dask{margin-top:16px} #nGuess{flex:1;min-width:0;font-size:18px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.3)} .nline{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:40px;margin:8px 0 0} #nMsg{font-size:15px;font-weight:600;line-height:1.3;color:#ffc36b;overflow-wrap:anywhere} #btnNSkip{flex:none;padding:8px 15px;font-size:14px}
-  .nfall{display:block;width:100%;height:clamp(200px,30vw,270px);margin-top:16px;border-radius:18px;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.35)} .nafter{transition:opacity .2s}
+  .nfall{display:block;width:100%;height:clamp(150px,20vw,200px);margin-top:16px;border-radius:18px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.35)} .nfall.big{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;box-shadow:none;z-index:9000;cursor:pointer;touch-action:none} .nafter{transition:opacity .2s}
   .falling .nafter{opacity:0;pointer-events:none;visibility:hidden;transition:none} .falling .nafter *{animation:none!important} .falling #nBoard{visibility:hidden} .falling .ndots .now{background:rgba(255,255,255,.13)!important}   /* the rank stays a secret until the landing */
   .nres{margin-top:16px;padding:16px 18px;border-radius:18px;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);background:linear-gradient(165deg,color-mix(in srgb,var(--rc) 25%,transparent),rgba(255,255,255,.02) 80%);animation:npop .45s cubic-bezier(.2,.9,.3,1) both} @keyframes npop{from{transform:scale(.95);opacity:0}}
   .nword{display:flex;align-items:baseline;justify-content:space-between;gap:14px;font-family:var(--display);font-size:clamp(20px,3.3vw,30px);line-height:1.12} .nword b{font-weight:400;color:var(--rc)} .nr5 .nword b{background:var(--rg);-webkit-background-clip:text;background-clip:text;color:transparent} .nword span{font-size:.82em;white-space:nowrap}
@@ -1433,7 +1433,7 @@ function glitch() { const s = $("stage"); s.classList.remove("glitch"); void s.o
 const PAGES = ["home", "setup", "game", "results", "statsPage", "boardPage", "daily", "sense", "niche"], HOME_SUB = "How well do you know your anime? Pick a game.";
 const DAY_PAGES = { daily: ["Daily Anime", "One mystery anime a day, the same one for everybody."], sense: ["Make It Make Sense", "Sixteen tiles, four hidden groups of four."], niche: ["Go Niche", "Give an answer that's right, but that hardly anybody knows."] };   // the daily games: title and the line under it
 let page = "home", away = false;   // away: the browser's history has one extra step, so its back button (and a phone's back swipe) leads home instead of off the site
-function show(id) {
+function show(id) { if (id !== "niche") nfStop();
   page = id;
   for (const s of PAGES) $(s).classList.toggle("hidden", s !== id);
   const start = id === "home" || id === "setup", c = ["setup", "game", "results"].includes(id) && mode === "builtin" ? CATS[cat] : null, day = DAY_PAGES[id];
@@ -3114,57 +3114,65 @@ function nfHero(c, x, y, s, t, v, rank, over) {   // v = how fast (0 to 1): hair
   c.restore();
 }
 // cv = the canvas, from / to = the power level before and after, k = how many times seven questions the game has, rank = what the answer was, end = the whole way once more after the last question
-function nfStart(cv, { from, to, k, rank, end, still, step, done }) {
-  nfStop(); if (!cv) return done?.(); const c = cv.getContext("2d"), A = from / k, B = to / k, t0 = performance.now(), over = B > 9000, dur = still ? 0 : end ? 900 + 2300 * B / NF_MAX : rank < 0 ? 700 : 900 + 1700 * (B - A) / 1300, f = NF = { on: true, landed: 0 };
+function nfStart(cv, { from, to, k, rank, end, still, say, step, done }) {
+  nfStop(); if (!cv) return done?.(); const c = cv.getContext("2d"), A = from / k, B = to / k, t0 = performance.now(), over = B > 9000, dur = still ? 0 : end ? 900 + 2300 * B / NF_MAX : rank < 0 ? 700 : 900 + 1700 * (B - A) / 1300, f = NF = { cv, landed: 0, home: null }, P = still ? NF_PX : NF_PX * 1.7;
   let last = t0, prev = A, drift = 0; const col = rank === undefined || rank < 0 ? "#fff" : getComputedStyle(cv).getPropertyValue("--rc").trim() || "#fff";
-  const land = () => { if (f.landed) return; clearTimeout(f.wait); f.landed = still ? 1 : performance.now(); step?.(to); done?.(); };
-  f.land = land; f.t0 = t0; if (still) land(); else f.wait = setTimeout(land, dur + 80);   // the timer also counts in a tab that nobody looks at
+  // it falls on the whole screen; a moment after the landing it goes back to its place above the result
+  const dock = () => { if (f.docked) return; f.docked = true; clearTimeout(f.wait); nfHome(f); done?.(); };
+  const land = () => { if (f.landed) return; clearTimeout(f.wait); f.landed = still ? 1 : performance.now(); step?.(to); if (still) dock(); else f.wait = setTimeout(dock, end ? 1300 : 1600); };
+  f.land = land; f.dock = dock; f.t0 = t0; if (still) land(); else { f.home = document.createElement("div"); f.home.className = "nfall"; cv.replaceWith(f.home); cv.classList.add("big"); document.body.appendChild(cv); cv.onclick = nfSkip; f.wait = setTimeout(land, dur + 80); }   // the timers also count in a tab that nobody looks at
   const draw = now => {
-    if (NF !== f || !cv.isConnected) return; if (!cv.offsetParent) return nfStop();
-    const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    if (NF !== f || !cv.isConnected) return; if (page !== "niche" && cv.id === "nFall") return nfStop();
+    const W = cv.clientWidth, H = cv.clientHeight, big = !!f.home, dpr = Math.min(big && W > 700 ? 1.5 : 2, devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const x = f.landed ? 1 : Math.min(1, (now - t0) / dur), e = x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2, d = A + (B - A) * e, dt = Math.max(1, now - last), v = f.landed ? 0 : Math.min(1, (d - prev) / dt / .9), since = f.landed ? now - f.landed : -1; last = now; prev = d; drift += v * dt;
     if (!f.landed) step?.(Math.round(d * k / 10) * 10);
-    const shake = since >= 0 && since < 420 && rank >= 3 && !still ? (1 - since / 420) * (rank - 1) * 2.2 : 0, cam = d * NF_PX;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, nfSky(d - H * .45 / NF_PX)); bg.addColorStop(1, nfSky(d + H * .55 / NF_PX)); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    const shake = since >= 0 && since < 420 && rank >= 3 && !still ? (1 - since / 420) * (rank - 1) * 2.2 : 0, cam = d * P;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, nfSky(d - H * .45 / P)); bg.addColorStop(1, nfSky(d + H * .55 / P)); c.fillStyle = bg; c.fillRect(0, 0, W, H);
     c.save(); c.translate(Math.sin(now / 17) * shake, Math.cos(now / 13) * shake);
     if (d < 700) { c.globalAlpha = 1 - d / 700; const sy = H * .5 - cam * .12, g = c.createRadialGradient(W * .74, sy, 8, W * .74, sy, 120); g.addColorStop(0, "#fff8d8"); g.addColorStop(.28, "#fff1b8"); g.addColorStop(.32, "rgba(255,225,150,.5)"); g.addColorStop(1, "rgba(255,200,130,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
-    for (const [p, gap, size, seed] of [[.3, 74, .62, 3], [.62, 118, 1, 40]]) {   // two layers, the far one slower
-      const off = cam * p, a = Math.floor((off - H * .45 - 150) / gap), b = Math.ceil((off + H * .55 + 150) / gap);
-      for (let i = a; i <= b; i++) { const r = nfRnd(i + seed), z = nfZone(i * gap / p / NF_PX), y = i * gap - off + H * .45, side = i & 1, edge = p > .5 ? .2 : .36; c.globalAlpha = p > .5 ? 1 : .7; nfProp(c, z, p > .5, W * (side ? 1 - r * edge : r * edge), y, size * (.8 + nfRnd(i * 3 + seed) * .45) * Math.min(1.15, .55 + W / 900), nfRnd(i * 7 + seed), now); }
+    for (const [p, gap, size, seed] of big ? [[.3, 105, .95, 3], [.62, 165, 1.5, 40]] : [[.3, 74, .62, 3], [.62, 118, 1, 40]]) {   // two layers, the far one slower
+      const off = cam * p, a = Math.floor((off - H * .45 - 210) / gap), b = Math.ceil((off + H * .55 + 210) / gap);
+      for (let i = a; i <= b; i++) { const r = nfRnd(i + seed), z = nfZone(i * gap / p / P), y = i * gap - off + H * .45, side = i & 1, edge = p > .5 ? .2 : .36; c.globalAlpha = p > .5 ? 1 : .7; nfProp(c, z, p > .5, W * (side ? 1 - r * edge : r * edge), y, size * (.8 + nfRnd(i * 3 + seed) * .45) * Math.min(1.15, .55 + W / 900), nfRnd(i * 7 + seed), now); }
     }
     c.globalAlpha = 1; const z = nfZone(d), bits = ["#fff", "#7be3ff", "#ffb7d8", "#7df5ff", "#e6fff2", "#ff8a3d", "#d9c8ff"][z];
-    for (let i = 0; i < 46; i++) { const sp = .5 + nfRnd(i) * 1.4, y = H + 20 - ((now * .018 * sp + drift * .95 * sp + nfRnd(i + 90) * 900) % (H + 40)), px = nfRnd(i + 200) * W + Math.sin(now / 900 + i) * 8, l = v * 46 * sp; c.globalAlpha = .35 + .5 * nfRnd(i + 5); c.strokeStyle = c.fillStyle = bits; if (l > 5) { c.lineWidth = 1 + sp * .7; c.beginPath(); c.moveTo(px, y); c.lineTo(px, y + l); c.stroke(); } else { c.beginPath(); if (z === 2) c.ellipse(px, y, 4.5, 2.6, now / 600 + i, 0, 7); else c.arc(px, y, 1 + sp, 0, 7); c.fill(); } }   // petals, sparks and stars; at speed they turn into speed lines
-    c.globalAlpha = 1; const hx = W * .5, hy = H * .5 + v * H * .1 + (since >= 0 ? Math.sin(now / 520) * 4 : 0), hs = Math.min(1.35, H / 190);
+    for (let i = 0; i < (big ? 90 : 46); i++) { const sp = .5 + nfRnd(i) * 1.4, y = H + 20 - ((now * .018 * sp + drift * .95 * sp + nfRnd(i + 90) * 900) % (H + 40)), px = nfRnd(i + 200) * W + Math.sin(now / 900 + i) * 8, l = v * 46 * sp; c.globalAlpha = .35 + .5 * nfRnd(i + 5); c.strokeStyle = c.fillStyle = bits; if (l > 5) { c.lineWidth = 1 + sp * .7; c.beginPath(); c.moveTo(px, y); c.lineTo(px, y + l); c.stroke(); } else { c.beginPath(); if (z === 2) c.ellipse(px, y, 4.5, 2.6, now / 600 + i, 0, 7); else c.arc(px, y, 1 + sp, 0, 7); c.fill(); } }   // petals, sparks and stars; at speed they turn into speed lines
+    c.globalAlpha = 1; const hx = W * .5, hy = H * .5 + v * H * .1 + (since >= 0 ? Math.sin(now / 520) * 4 : 0), hs = big ? Math.min(2.3, H / 330, W / 210) : Math.min(1.35, H / 190);
     if (since >= 0 && !still && rank >= 0) {   // the landing: a flash, rays, a magic circle
       const q = since / 1000; if (q < .16 && rank > 1) { c.fillStyle = `rgba(255,255,255,${(.16 - q) * (rank > 3 ? 6 : 3)})`; c.fillRect(-20, -20, W + 40, H + 40); }
-      if (q < .75 && rank > 1) { c.save(); c.translate(hx, hy); c.globalAlpha = 1 - q / .75; c.fillStyle = rank > 3 ? "#fff" : col; const n = 12 + rank * 6; for (let i = 0; i < n; i++) { c.rotate(Math.PI * 2 / n); const r0 = 62 + nfRnd(i) * 40 + q * 90; c.beginPath(); c.moveTo(r0, 0); c.lineTo(W, -3 - nfRnd(i + 9) * 7); c.lineTo(W, 3); c.fill(); } c.restore(); }
+      if (q < .75 && rank > 1) { c.save(); c.translate(hx, hy); c.globalAlpha = 1 - q / .75; c.fillStyle = rank > 3 ? "#fff" : col; const n = 12 + rank * 6; for (let i = 0; i < n; i++) { c.rotate(Math.PI * 2 / n); const r0 = 62 * hs + nfRnd(i) * 40 + q * 90; c.beginPath(); c.moveTo(r0, 0); c.lineTo(W, -3 - nfRnd(i + 9) * 7); c.lineTo(W, 3); c.fill(); } c.restore(); }
     }
     if (since >= 0 && (rank > 0 || end)) {
-      const grow = still ? 1 : Math.min(1, since / 380), g = 1 - (1 - grow) ** 3; c.save(); c.translate(hx, hy + 48 * hs); c.scale(g, g * .3); c.strokeStyle = end ? "#ffd86b" : col; c.shadowColor = c.strokeStyle; c.shadowBlur = 12; c.lineWidth = 2.5; for (const q of [76, 66, 40]) { c.beginPath(); c.arc(0, 0, q, 0, 7); c.stroke(); } c.rotate(now / 2200); for (const a of [0, Math.PI]) { c.beginPath(); for (let i = 0; i < 3; i++) c[i ? "lineTo" : "moveTo"](Math.cos(a + i * 2.094) * 66, Math.sin(a + i * 2.094) * 66); c.closePath(); c.stroke(); } c.restore();
+      const grow = still ? 1 : Math.min(1, since / 380), g = 1 - (1 - grow) ** 3; c.save(); c.translate(hx, hy + 48 * hs); c.scale(g * Math.max(1, hs * .8), g * .3 * Math.max(1, hs * .8)); c.strokeStyle = end ? "#ffd86b" : col; c.shadowColor = c.strokeStyle; c.shadowBlur = 12; c.lineWidth = 2.5; for (const q of [76, 66, 40]) { c.beginPath(); c.arc(0, 0, q, 0, 7); c.stroke(); } c.rotate(now / 2200); for (const a of [0, Math.PI]) { c.beginPath(); for (let i = 0; i < 3; i++) c[i ? "lineTo" : "moveTo"](Math.cos(a + i * 2.094) * 66, Math.sin(a + i * 2.094) * 66); c.closePath(); c.stroke(); } c.restore();
     }
     nfHero(c, hx, hy, hs, now, v, since >= 0 ? end ? 3 : rank : null, over && since >= 0);
     if (since >= 0 && !end && !still && since < 1700) {   // the sound: beside the hero, on narrow screens from top to bottom like in a manga
-      const w = NF_SFX[rank], q = Math.min(1, since / 170), slim = W < 520, n = w.length, big = slim ? Math.min(34, (H - 56) / n) : Math.min(W * .115, 20 + Math.max(0, rank) * 7); c.save(); c.globalAlpha = Math.min(1, (1700 - since) / 350);
+      const w = NF_SFX[rank], q = Math.min(1, since / 170), slim = W < 520, n = w.length, px = slim ? Math.min(big ? 46 : 34, (H - 56) / n) : Math.min(W * .115, (20 + Math.max(0, rank) * 7) * (big ? 1.6 : 1)); c.save(); c.globalAlpha = Math.min(1, (1700 - since) / 350);
       if (slim) { c.translate((hx + 34 * hs + W - 32) / 2, H / 2); c.rotate(.07); c.textAlign = "center"; c.textBaseline = "middle"; } else { c.translate(hx + (rank < 3 ? 74 : 86) * hs, hy - 34 * hs); c.rotate(-.13); }
-      c.scale(2 - q, 2 - q); c.font = `900 ${big}px "Yu Gothic UI","Hiragino Sans","Noto Sans JP",sans-serif`; if (!slim) { const fits = Math.max(.45, Math.min(1, (W - 62 - (hx + 86 * hs)) / c.measureText(w).width)); c.scale(fits, fits); }
-      c.lineJoin = "round"; c.lineWidth = 7; c.strokeStyle = "#160a26"; c.fillStyle = rank < 1 ? "#fff" : col; const each = f => slim ? [...w].forEach((l, i) => f(l === "ー" ? "｜" : l, 0, (i - (n - 1) / 2) * big)) : f(w, 0, 0); each((...a) => c.strokeText(...a)); each((...a) => c.fillText(...a)); c.restore();
+      c.scale(2 - q, 2 - q); c.font = `900 ${px}px "Yu Gothic UI","Hiragino Sans","Noto Sans JP",sans-serif`; if (!slim) { const fits = Math.max(.45, Math.min(1, (W - 62 - (hx + 86 * hs)) / c.measureText(w).width)); c.scale(fits, fits); }
+      c.lineJoin = "round"; c.lineWidth = 7; c.strokeStyle = "#160a26"; c.fillStyle = rank < 1 ? "#fff" : col; const each = f => slim ? [...w].forEach((l, i) => f(l === "ー" ? "｜" : l, 0, (i - (n - 1) / 2) * px)) : f(w, 0, 0); each((...a) => c.strokeText(...a)); each((...a) => c.fillText(...a)); c.restore();
     }
     c.restore();
     // where we are: the name of the world, and the whole way down on the right
-    c.font = '800 13px "Outfit",sans-serif'; c.textAlign = "left"; const name = d > 9000 ? "Beyond 9,000" : NF_ZONES[z][0], tw = c.measureText(name).width; c.fillStyle = "rgba(10,5,26,.55)"; c.beginPath(); c.roundRect(12, 12, tw + 22, 26, 13); c.fill(); c.fillStyle = "#fff"; c.fillText(name, 23, 29.5);
+    c.font = '800 13px "Outfit",sans-serif'; c.textAlign = "left"; const name = d > 9000 ? "Beyond 9,000" : NF_ZONES[z][0], tw = c.measureText(name).width; if (!big || W < 700 || d > 9000) { c.fillStyle = "rgba(10,5,26,.55)"; c.beginPath(); c.roundRect(12, 12, tw + 22, 26, 13); c.fill(); c.fillStyle = "#fff"; c.fillText(name, 23, 29.5); }
     const gx = W - 20, gh = H - 32; c.fillStyle = "rgba(10,5,26,.5)"; c.beginPath(); c.roundRect(gx - 9, 8, 20, H - 16, 10); c.fill(); for (let i = 0; i < 7; i++) { c.fillStyle = ["#ff9d7e", "#8a5cff", "#38b59c", "#4f7dff", "#6fc3ff", "#ff4158", "#b99bff"][i]; c.globalAlpha = i <= z ? 1 : .35; c.fillRect(gx - 2, 16 + gh * i / 7 + 1, 6, gh / 7 - 2); }
-    c.globalAlpha = 1; const my = 16 + gh * Math.min(1, d / NF_MAX); c.fillStyle = "#fff"; c.strokeStyle = "#160a26"; c.lineWidth = 2; c.beginPath(); c.arc(gx + 1, my, 6.5, 0, 7); c.fill(); c.stroke();
+    c.globalAlpha = 1; if (big) {   // on the whole screen: the names of all the worlds, the power level, and at the landing what the answer was worth
+      const text = (t, x, y, px, col, room) => { c.font = `900 ${px}px "Outfit",sans-serif`; const w = c.measureText(t).width; if (w > room) c.font = `900 ${Math.max(13, px * room / w)}px "Outfit",sans-serif`; while (t.length > 9 && c.measureText(t).width > room) t = t.slice(0, -2).trimEnd() + "…"; c.lineJoin = "round"; c.lineWidth = Math.max(4, px * .2); c.strokeStyle = "rgba(16,8,32,.85)"; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); };
+      if (W >= 700) { c.textAlign = "right"; NF_ZONES.forEach(([t], i) => { c.globalAlpha = i === z ? 1 : .55; text(t, gx - 20, 16 + gh * (i + .5) / 7 + 5, i === z ? 17 : 14, "#fff", 200); }); c.globalAlpha = 1; }
+      c.textAlign = "center"; text("⚡ " + nNum(f.landed ? to : Math.round(d * k / 10) * 10), W / 2, Math.max(78, H * .13), Math.min(54, W * .11), "#fff", W - 90);
+      if (since >= 0 && say) { const y = H * .8; text(say[0], W / 2, y, Math.min(50, W * .085), col, W - 80); text(say[1], W / 2, y + Math.min(46, W * .1), Math.min(32, W * .07), "#fff", W - 80); if (say[2]) text(say[2], W / 2, y + Math.min(84, W * .18), 18, "#fff", W - 80); }
+    }
+    const my = 16 + gh * Math.min(1, d / NF_MAX); c.fillStyle = "#fff"; c.strokeStyle = "#160a26"; c.lineWidth = 2; c.beginPath(); c.arc(gx + 1, my, 6.5, 0, 7); c.fill(); c.stroke();
     if (!still || !calm()) f.raf = requestAnimationFrame(draw);
   };
   draw(t0);
 }
-function nfStop() { if (!NF) return; cancelAnimationFrame(NF.raf); clearTimeout(NF.wait); NF = null; $("niche").classList.remove("falling"); }
-const nfSkip = () => { if (NF && !NF.landed && performance.now() - NF.t0 > 300) { NF.land(); return true; } };   // a tap or Enter: land right away
+function nfHome(f) { if (!f.home) return; f.cv.classList.remove("big"); f.cv.onclick = null; if (f.home.isConnected) f.home.replaceWith(f.cv); else f.cv.remove(); f.home = null; }
+function nfStop() { const f = NF; if (!f) return; cancelAnimationFrame(f.raf); clearTimeout(f.wait); NF = null; nfHome(f); $("niche").classList.remove("falling"); }
+const nfSkip = () => { if (!NF || NF.docked) return; if (performance.now() - NF.t0 > 300) { NF.land(); NF.dock(); } return true; };   // a tap or Enter: straight to the result
 addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat && page === "niche" && nfSkip()) { e.preventDefault(); e.stopPropagation(); } }, true);
-$("nRes").addEventListener("click", e => { if (e.target.id === "nFall") nfSkip(); });
 function nicheFall(g, fresh) {   // after nicheDraw() has put the canvas there
   const p = g.phase, k = Math.max(1, g.qs.length / 7), to = nSum(g.a), still = !fresh || calm(), box = $("niche");
-  if (p === "reveal") { const r = g.a[g.i][0]; if (!still) box.classList.add("falling"); nfStart($("nFall"), { from: nSum(g.a.slice(0, g.i)), to, k, rank: r, still, step: n => { $("nPow").textContent = nNum(n); }, done: () => { box.classList.remove("falling"); if (!still) nicheFocus(); } }); }
+  if (p === "reveal") { const r = g.a[g.i][0]; if (!still) box.classList.add("falling"); nfStart($("nFall"), { from: nSum(g.a.slice(0, g.i)), to, k, rank: r, still, say: [r < 0 ? "No answer this time." : NRANKS[r][0], "+" + nNum(nPts(r)), g.a[g.i][1]], step: n => { $("nPow").textContent = nNum(n); }, done: () => { box.classList.remove("falling"); if (!still) nicheFocus(); } }); }
   if (p === "done") { const b = $("nBig"); nfStart($("nFall"), { from: 0, to, k, end: true, still, step: n => { if (b.isConnected) b.textContent = nNum(n); } }); }
 }
 const NICHE_CLOCK = { box: "nNext", on: () => page === "niche" && NG?.day && NG.phase === "done", start: () => NICHE_START, day: () => NG.day, next: "Next questions", again: "Play today's questions", open: openNiche };
