@@ -104,7 +104,7 @@
   .cats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
   .cat{position:relative;min-width:0;min-height:74px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:center;column-gap:11px;row-gap:3px;padding:8px 11px;text-align:left;font:400 15px/1.15 var(--display);border-radius:16px;background:var(--panel2)}
   .cat .ico{grid-row:1 / span 2;width:50px;height:50px;transition:transform .25s var(--out)} .cat .cname{align-self:end} .cat small{align-self:start;font:700 13px/1.2 var(--body);color:var(--muted)}
-  @media (min-width: 761px){ .cats:has(.cat:nth-child(4)) .cat{padding:8px 7px;column-gap:8px;font-size:14px} .cats:has(.cat:nth-child(4)) .ico{width:42px;height:42px} .cats:has(.cat:nth-child(4)) small{font-size:12.5px;white-space:nowrap} }
+  @media (min-width: 761px){ .cats:has(.cat:nth-child(4)) .last::after{top:-17px;right:8px;padding:2px 8px 3px;font-size:11px} .cats:has(.cat:nth-child(4)) .cat{padding:8px 7px;column-gap:8px;font-size:14px} .cats:has(.cat:nth-child(4)) .ico{width:42px;height:42px} .cats:has(.cat:nth-child(4)) small{font-size:12.5px;white-space:nowrap} }
   @media (min-width: 761px) and (max-width: 860px){ .cats:has(.cat:nth-child(4)) .cat{padding:6px 5px;column-gap:6px;font-size:12.5px} .cats:has(.cat:nth-child(4)) .ico{width:34px;height:34px} .cats:has(.cat:nth-child(4)) small{font-size:12px} }
   .cat:hover{background:var(--g);color:var(--ink);transform:translateY(-3px);box-shadow:0 7px 0 var(--ink)} .cat:hover small{color:var(--ink)} .cat.last{box-shadow:0 4px 0 var(--ink),inset 0 0 0 3px var(--g)}
 
