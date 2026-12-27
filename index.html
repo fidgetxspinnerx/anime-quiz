@@ -1117,7 +1117,7 @@ const PICK = {
 };
 const isDuel = q => q?.kind === "Duel" || q?.kind === "First";                      // two covers side by side
 const showsOf = q => q.shows || [q.title];   // the anime in a question: not used again in the same game as long as there are others
-function buildCharacterList() { return balanceTiers(buildTileList(window.CHARACTERS || [], c => c.chars), "characters", [0.13, 0.17, 0.265, 0.255, 0.18]); }
+function buildCharacterList() { return balanceTiers(buildTileList((window.CHARACTERS || []).filter(c => c.chars.length > 3), c => c.chars), "characters", [0.13, 0.17, 0.265, 0.255, 0.18]); }
 function buildLocationList() {
   const covers = {};
   for (const c of window.CHARACTERS || []) for (const n of [c.title, ...(c.also || [])]) covers[n] = c.cover;
@@ -1182,7 +1182,7 @@ function buildDuelList() {
   const more = r => r < 1.95 ? `${Math.round(r * 100 - 100)}% more than` : `about ${r < 3 ? +r.toFixed(1) : Math.round(r)} times as many as`;
   return D.p.map(([a, b, tier]) => [D.t[a], D.t[b], tier]).filter(([a, b]) => by.get(a)?.cover && by.get(b)?.cover && P[a] > P[b]).map(([a, b, tier]) => ({
     title: a, tier, key: b, shows: [a, b], opts: [a, b].map(t => ({ img: by.get(t).cover, n: t, a: num(P[t]) + " people" })),
-    rev: [a, `${num(P[a])} people have it on their AniList, ${more(P[a] / P[b])} ${b}.`], fin: `${a} (more popular than ${b})` }));
+    rev: [a, `${num(P[a])} people have it on their AniList, ${more(P[a] / P[b])} ${b}${/[.!?]$/.test(b) ? "" : "."}`], fin: `${a} (more popular than ${b})` }));
 }
 // Which Came First?: firsts.js has the pairs, their levels and the years (of the first season), the older anime first.
 function buildFirstList() {
@@ -2269,7 +2269,7 @@ function dailyAnswer(day) {
   const by = new Map([...dailyFacts().values()].map(f => [f.id, f])), a = DAILY.a, n = a.length;
   for (let k = 0; k < n; k++) { const f = by.get(a[((day - 1 + k) % n + n) % n]); if (f) return f; }   // after the last one the list starts again
 }
-const dailyLevel = () => TIERS[CATS.characters.list.find(c => c.title === dyAns.t)?.tier ?? 2];   // how hard the day's anime is: the level it has in the rest of the quiz
+const dailyLevel = () => TIERS[window.LEVELS?.characters?.[dyAns.t] ?? 2];   // how hard the day's anime is: the level it has in the rest of the quiz
 // how close a guess is, one entry per tile. c: 2 = the same, 1 = close or partly the same, 0 = different. h: which way today's anime is
 function dailyTiles(g, a) {
   const way = (x, y, up, down) => x === y ? "" : x < y ? "▲ " + up : "▼ " + down, both = (x, y) => { const n = x.filter(v => y.includes(v)).length; return n && n === x.length && n === y.length ? 2 : n ? 1 : 0; };
