@@ -326,11 +326,26 @@
   .nmore{margin-top:15px} .nmore p{margin:0 2px 8px;font-size:15px;font-weight:700;color:var(--muted)} .nmore ul,.nlist,.nranks{list-style:none;margin:0;padding:0;display:grid;gap:7px}
   .nmore li,.nlist li,.nranks li{display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:14px;background:var(--panel2);line-height:1.25;min-width:0} .nmore li i,.nlist li i,.nranks li i{flex:none;width:16px;height:16px;border-radius:6px;background:var(--rc);border:2px solid var(--ink)} .nmore li b{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere} .nmore li span{flex:none;font-size:14px;font-weight:700;color:var(--rc)}
   .nmore li{animation:npop .4s var(--out) both} .nmore li:nth-child(1){animation-delay:.25s} .nmore li:nth-child(2){animation-delay:.4s} .nmore li:nth-child(3){animation-delay:.55s} .still *,.still{animation:none!important}
-  .nno{margin:11px 2px 0;font-size:14.5px;line-height:1.7;color:var(--muted)} .nno b{color:var(--text);font-weight:700} .nno button{padding:5px 11px;margin-left:6px;font-size:13.5px;white-space:nowrap;vertical-align:middle} .nnext{justify-content:flex-end;margin-top:18px} .nwait{margin:16px 0 0;text-align:center;font-weight:700;color:var(--muted)}
+  .ngot{display:flex;flex-wrap:wrap;align-items:center;gap:7px 8px;margin-top:12px} .ngot:empty{display:none} .ngot span{display:flex;align-items:center;gap:6px;padding:5px 12px 6px 9px;border-radius:12px;background:var(--mint);color:var(--ink);border:2px solid var(--ink);font-weight:800;font-size:15px;line-height:1.2;overflow-wrap:anywhere} .ngot span:last-of-type{animation:spop .3s var(--out)} .ngot small{font-size:14px;font-weight:700;color:var(--muted)}
+  #btnNSkip.go{background:var(--sun);color:var(--ink)} #btnNSkip.go:hover{background:#ffd868}
+  /* how niche an answer is: its place on a scale from "everybody" to "hardly anybody" */
+  .nscale{margin-top:13px;padding:12px 15px 13px;border-radius:16px;background:var(--panel2)} .nscale h3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 14px;margin:0;font:400 15px/1.2 var(--display);overflow-wrap:anywhere} .nscale h3 span{color:var(--rc)} .nsbar{position:relative;display:flex;gap:3px;margin-top:25px} .nsbar i{flex:1;height:15px;background:var(--rc);border:2px solid var(--ink);opacity:.38} .nsbar i.on{opacity:1} .nsbar i:first-child{border-radius:99px 0 0 99px} .nsbar i:last-of-type{border-radius:0 99px 99px 0}
+  .nsbar b{position:absolute;top:-17px;width:22px;height:19px;margin-left:-11px;background:#fff;clip-path:polygon(0 0,100% 0,50% 100%)} .nsend{display:flex;justify-content:space-between;gap:10px;margin:5px 2px 0;font-size:13px;font-weight:700;color:var(--muted)} .nsay{margin:9px 0 0;font-size:15px;line-height:1.45;color:var(--muted)} .nsay b{color:var(--text);font-weight:800}
+  .nalso{margin:11px 2px 0;font-size:14.5px;line-height:1.5;color:var(--muted)} .nalso b{color:var(--text);font-weight:700}
+  .nallb{flex:none;padding:8px 13px;font-size:14px;white-space:nowrap}
+  /* every answer that counts for a question */
+  .nall{width:min(900px,calc(100vw - 28px));height:min(860px,calc(100vh - 28px));height:min(860px,calc(100dvh - 28px));max-width:none;max-height:none;padding:0;overflow:auto;overscroll-behavior:contain;color:var(--text);background:var(--panel);border:3px solid var(--ink);border-radius:24px} .nall::backdrop{background:rgba(10,5,26,.76)} html:has(.nall[open]){overflow:hidden}
+  .nallhead{padding:20px 22px 0} .nallhead h2{margin:0;font:400 clamp(19px,3vw,27px)/1.22 var(--display);outline:none;text-wrap:balance} .nallhead>p{margin:9px 0 0;color:var(--muted);font-size:15px;line-height:1.45} .nallhead>p b{color:var(--text);font-weight:800}
+  .nallbar{position:sticky;top:0;z-index:2;margin-top:6px;padding:10px 22px 11px;background:var(--panel);border-bottom:3px solid var(--line)} .nallbar>div:first-child{display:flex;gap:10px} #nAllFind{flex:1;min-width:0} #btnNAllX{flex:none;padding:0 15px}
+  .nalljump{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px} .nalljump button{padding:6px 11px 7px;gap:7px;font-size:13.5px;border-width:2px;border-radius:11px;box-shadow:0 3px 0 var(--ink);background:var(--panel2)} .nalljump button:hover{background:var(--panel3)} .nalljump i,.nalllist h3 i{flex:none;width:14px;height:14px;border-radius:5px;background:var(--rc);border:2px solid var(--ink)} .nalljump b{font-weight:800;color:var(--rc)}
+  .nalllist{padding:4px 22px 26px} .nalllist section{padding-top:18px} .nalllist h3{display:flex;align-items:center;gap:9px;margin:0 0 5px;font:400 17px/1.2 var(--display);color:var(--rc)} .nalllist h3 span{margin-left:auto;font:700 13.5px/1.2 var(--body);color:var(--muted);text-align:right}
+  .nalllist ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:0 20px} .nalllist li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 4px;border-top:2px solid var(--line);font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere} .nalllist li small{display:block;font-size:13px;font-weight:500;color:var(--muted)} .nalllist li em{flex:none;font-style:normal;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .nalllist li.mine{margin:3px 0;padding:5px 10px 6px;border:2px solid var(--ink);border-radius:11px;background:var(--rc);color:var(--ink)} .nalllist li.mine em,.nalllist li.mine small{color:inherit} .nallno{margin:18px 0 0;color:var(--sun);font-weight:800}
+  .nno{margin:11px 2px 0;font-size:14.5px;line-height:1.7;color:var(--muted)} .nno b{color:var(--text);font-weight:700} .nno button{padding:5px 11px;margin-left:6px;font-size:13.5px;white-space:nowrap;vertical-align:middle} .nnext{justify-content:space-between;margin-top:18px} .nwait{margin:16px 0 0;text-align:center;font-weight:700;color:var(--muted)}
   .nintro{padding-top:18px;text-align:center} .nintro h2{margin:0;font:400 clamp(19px,3vw,27px)/1.2 var(--display)} .nintro p,.nichep{max-width:600px;margin:12px auto 0;color:var(--muted);line-height:1.5} .nintro p b,.nichep b{color:var(--text);font-weight:800} .nintro .primary{margin-top:22px;padding:15px 44px;font-size:20px} .nload{text-align:center;padding:34px 0}
-  .nranks{grid-template-columns:repeat(2,minmax(0,1fr));max-width:600px;margin:18px auto 0;text-align:left} .nranks b{flex:1;min-width:0;font-weight:700;font-size:15px} .nranks span{font-weight:800;color:var(--rc);font-variant-numeric:tabular-nums}
-  .nend{grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:start} .nlbl{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px!important} .nlbl .ic{color:var(--sun)} .nbig{margin:4px 0 10px!important;font:400 clamp(52px,10vw,84px)/1 var(--display)!important;color:var(--mint)!important;font-variant-numeric:tabular-nums} .nbig.over{color:var(--sun)!important} .nend .dsq{font-size:20px}
-  .nbars div{grid-template-columns:18px minmax(0,1fr)} .nbars span{width:18px;height:18px;border-radius:6px;background:var(--rc);border:2px solid var(--ink)} .nbars i{background:var(--rc);color:var(--ink)} .nbars i[style="width:0%"]{background:var(--panel3);color:var(--text)} .nlist{margin-top:16px} .nlist p{flex:1;min-width:0;margin:0} .nlist small{display:block;font-size:13.5px;color:var(--muted)} .nlist b{font-weight:800;overflow-wrap:anywhere} .nlist span{font-weight:800;color:var(--rc);font-variant-numeric:tabular-nums}
+  .nranks{grid-template-columns:repeat(2,minmax(0,1fr));max-width:600px;margin:18px auto 0;text-align:left} .nranks b{flex:1;min-width:0;font-weight:700;font-size:15px} .nranks small{display:block;margin-top:1px;font-size:12.5px;font-weight:500;color:var(--muted)} .nranks span{font-weight:800;color:var(--rc);font-variant-numeric:tabular-nums}
+  .nend{grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:start} .nlbl{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px!important} .nlbl .ic{color:var(--sun)} .nbig{margin:4px 0 10px!important;font:400 clamp(52px,9.4vw,84px)/1 var(--display)!important;color:var(--mint)!important;font-variant-numeric:tabular-nums} .nbig.over{color:var(--sun)!important} .nend .dsq{font-size:20px} .nend .dnums{grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px} .nend .dnums b{font-size:clamp(14.5px,4.6vw,18px)}
+  .nbars div{grid-template-columns:18px minmax(0,1fr)} .nbars span{width:18px;height:18px;border-radius:6px;background:var(--rc);border:2px solid var(--ink)} .nbars i{background:var(--rc);color:var(--ink)} .nbars i[style="width:0%"]{background:var(--panel3);color:var(--text)} .nlist{margin-top:0} .nlist p{flex:1;min-width:0;margin:0} .nlist small{display:block;font-size:13.5px;color:var(--muted)} .nlist b{font-weight:800;overflow-wrap:anywhere} .nlist .nallb{min-width:182px;justify-content:center} .nlist li>span{min-width:3.8em;text-align:right;font-weight:800;color:var(--rc);font-variant-numeric:tabular-nums}
   .nprac .row{justify-content:center} .nprac .row button{padding:12px 20px;font-size:15.5px} .nprac .row .gi{width:26px;height:26px} #btnNTimer.off{color:var(--muted)} .nprac>p{margin:14px 0 0;text-align:center} #btnNQuit{display:flex;margin:16px auto 0;padding:9px 16px;font-size:14.5px}
   .mprow .nm small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--rc);overflow-wrap:anywhere} #niche .mprows{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 
@@ -353,7 +368,8 @@
     #sense{padding:13px 10px} .sbars{gap:7px} .sgrid{gap:6px;margin-top:8px} .stile{display:block;height:auto;aspect-ratio:3/4;padding:0;border-width:2.5px;border-radius:13px;box-shadow:0 3px 0 var(--ink)} .stile img{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
     .stile .sn{position:absolute;left:0;right:0;bottom:0;padding:4px 3px 5px;background:var(--panel);text-align:center} .stile b{font-size:clamp(9.5px,2.75vw,15px);font-size:min(clamp(9.5px,2.75vw,15px),calc(96cqw / var(--w)));line-height:1.12;text-wrap:balance} .stile.long b{font-size:clamp(8.5px,2.4vw,13.5px);font-size:min(clamp(8.5px,2.4vw,13.5px),calc(96cqw / var(--w)))}
     .stile.on{box-shadow:0 0 0 3px var(--paper),0 6px 0 3px var(--ink)} .stile.on .sn{background:var(--paper)} .sbar{min-height:0;padding:9px 12px;border-radius:14px} .sth{display:none} .sbar b{font-size:15px;margin-bottom:3px} .sbar p{width:100%;text-align:center} .sbar p span{font-size:13px} .send{grid-template-columns:minmax(0,1fr)}
-    .app:has(#niche.on) h1,.app:has(#niche.on) .sub{display:none} .ntop{margin-top:14px} .nq{padding-top:13px} #nAsk .dask{margin-top:13px} .nend{grid-template-columns:minmax(0,1fr)} .nres{padding:13px 15px} .nmore li{flex-wrap:wrap;gap:4px 10px} .nmore li b{flex-basis:calc(100% - 28px)} .nmore li span{margin-left:26px} .nnext .primary{flex:1}
+    .app:has(#niche.on) h1,.app:has(#niche.on) .sub{display:none} .ntop{margin-top:14px} .nq{padding-top:13px} #nAsk .dask{margin-top:13px} .nend{grid-template-columns:minmax(0,1fr)} .nres{padding:13px 15px} .nmore li{flex-wrap:wrap;gap:4px 10px} .nmore li b{flex-basis:calc(100% - 28px)} .nmore li span{margin-left:26px} .nnext{gap:9px} .nnext .primary{flex:1 1 auto;padding-inline:16px} .nlist li{flex-wrap:wrap} .nlist p{flex-basis:calc(100% - 100px)} .nlist .nallb{min-width:0;margin-left:27px;padding:6px 11px;font-size:13.5px} .nlist li>span{margin-left:auto}
+    .nall{width:100vw;height:100vh;height:100dvh;border:0;border-radius:0} .nallhead{padding:16px 14px 0} .nallbar{padding:9px 14px 10px} .nalllist{padding:2px 14px 26px} .nalljump{gap:5px} .nalljump button{flex:1;padding:6px 4px 7px;gap:5px;font-size:13px} .nalljump button span{display:none} .nalllist h3{font-size:16px}
   }
   @media (min-width: 480px) and (max-width: 760px){ .stile{aspect-ratio:1} }
   @media (max-width: 760px) and (max-height: 480px){ .stile{aspect-ratio:8/5} }
@@ -624,6 +640,13 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) skyP
     </div>
   </section>
 
+  <!-- ============ GO NICHE: every answer that counts for a question (nicheAll fills it) ============ -->
+  <dialog id="nAll" class="nall" aria-labelledby="nAllT"><div>
+    <div class="nallhead"><h2 id="nAllT" tabindex="-1" autofocus></h2><p id="nAllSay"></p><div id="nAllMine"></div></div>
+    <div class="nallbar"><div><input type="text" id="nAllFind" placeholder="Is it on the list?" aria-label="Look for an answer" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="ghost" id="btnNAllX" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-no"/></svg></button></div><div class="nalljump" id="nAllJump"></div></div>
+    <div class="nalllist" id="nAllList"></div>
+  </div></dialog>
+
   <!-- ============ GO NICHE ============ -->
   <section id="niche" class="card daypage hidden">
     <div class="gamehead"><button id="btnNicheBack" class="ghost" title="Back to all games"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>All games</button><b><span id="nNo"></span><small id="nDay"></small></b></div>
@@ -632,7 +655,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) skyP
     <div id="nCard"></div>
     <div id="nAsk" class="hidden">
       <div class="dask"><input type="text" id="nGuess" maxlength="90" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="primary" id="btnNGo">Enter</button></div>
-      <div class="nline"><span id="nMsg" role="status"></span><button class="ghost" id="btnNSkip" title="Go on without an answer">Skip</button></div>
+      <div class="ngot" id="nGot"></div>
+      <div class="nline"><span id="nMsg" role="status"></span><button class="ghost" id="btnNSkip">Skip</button></div>
     </div>
     <div id="nRes"></div>
     <div id="nBoard" class="mpboard hidden"></div>
@@ -1084,7 +1108,7 @@ const PAGES = ["home", "setup", "game", "results", "statsPage", "boardPage", "da
 const PAGE_H1 = { statsPage: "Your Stats", boardPage: "Leaderboard" };
 const DAY_PAGES = { daily: ["Daily Anime", "One mystery anime a day, the same one for everybody."], sense: ["Make It Make Sense", "Sixteen tiles, four hidden groups of four."], niche: ["Go Niche", "Give an answer that's right, but that hardly anybody knows."] };   // the daily games: title and the line under it
 let page = "home", away = false;   // away: the browser's history has one extra step, so its back button (and a phone's back swipe) leads home instead of off the site
-function show(id) { if (id !== "niche") nfStop();
+function show(id) { if (id !== "niche") nfStop(); if ($("nAll").open) $("nAll").close();
   page = document.body.dataset.page = id;   // the styles look at it too
   for (const s of PAGES) $(s).classList.toggle("hidden", s !== id);
   const start = id === "home" || id === "setup", c = ["setup", "game", "results"].includes(id) && mode === "builtin" ? CATS[cat] : null, day = DAY_PAGES[id];
@@ -2232,7 +2256,7 @@ const dayNo = start => { const [y, m, d] = start, n = new Date(); return Math.ro
 const dayDate = (start, day) => { const [y, m, d] = start; return new Date(y, m - 1, d + day - 1).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }); };
 const dayPick = (list, no) => list[((no - 1) % list.length + list.length) % list.length];   // after the last one the list starts again
 const dayStreak = (d, no) => d.last >= no - 1 ? d.streak : 0;   // a day without solving it ends the streak
-function daySolved(d) { d.streak = d.last === d.day - 1 ? d.streak + 1 : 1; d.best = Math.max(d.best, d.streak); d.last = d.day; }
+function daySolved(d) { if (d.last === d.day) return; d.streak = d.last === d.day - 1 ? d.streak + 1 : 1; d.best = Math.max(d.best, d.streak); d.last = d.day; }
 // the button on the home page: the line under the name and the badges
 function dayMark(btn, line, streak, done) {
   btn.querySelector("small").textContent = line;
@@ -2462,29 +2486,32 @@ $("btnSSubmit").onclick = senseTry; $("btnSense").onclick = () => openSense(); $
 $("sMore").onclick = e => { const c = e.target.closest("[data-l]"); if (c) openSense(+c.dataset.l); };
 $("btnSense").classList.toggle("hidden", !window.SENSE);
 /* ===================== GO NICHE ===================== */
-// Seven questions, each with many right answers. The fewer people know yours, the more points it's worth.
-// niche.js has the answers, the questions and which seven come on which day. It's big, so it only loads when the game opens.
-const NICHE_KEY = "aoq-niche", NICHE_START = [2026, 12, 24], NICHE_SECS = 25, NICHE_N = 7;   // NICHE_START = day 1
-// how well known an answer is: what the game says to it, its points and its square in the copied result
-const NRANKS = [["Everybody knows that.", 100, "⬜"], ["Sure, I know that.", 250, "🟩"], ["Heard of it.", 500, "🟦"], ["Rings a bell.", 750, "🟪"], ["Wait, what?", 1000, "🟧"], ["Never heard of it!", 1300, "💎"]];
-const nNum = n => n.toLocaleString("en-US"), nPts = r => r >= 0 ? NRANKS[r][1] : 0, nSum = a => a.reduce((s, x) => s + (x ? nPts(x[0]) : 0), 0);   // a = the answers of a game: [rank or -1, its name]
+// Seven questions, each with many right answers. You can give three, and the rarest one counts: the fewer people know it, the more points it's worth.
+// niche.js has the answers, the questions and which seven come on which day. It's big, so it only loads when the game opens. Its address ends in a version number: count it up whenever the file and this page change together (the same goes for sense.js), or a browser may still use the old file for ten minutes.
+const NICHE_KEY = "aoq-niche", NICHE_START = [2026, 12, 24], NICHE_SECS = 40, NICHE_N = 7, NICHE_TRIES = 3;   // NICHE_START = day 1
+const NICHE_V = 2;   // goes up when days that aren't over yet get other questions: then what was saved for them doesn't fit any more (nicheGet)
+// how well known an answer is: what the game says to it, its points, its square in the copied result, and about how many people have such a show on their AniList. The ranks themselves are in niche.js
+const NRANKS = [["Everybody knows that.", 500, "⬜", "over 450,000 people"], ["Sure, I know that.", 700, "🟩", "over 200,000"], ["Heard of it.", 900, "🟦", "over 95,000"], ["Rings a bell.", 1100, "🟪", "over 55,000"], ["Wait, what?", 1300, "🟧", "over 30,000"], ["Never heard of it!", 1500, "💎", "fewer than 30,000"]], NSTEPS = [450000, 200000, 95000, 55000, 30000, 0];   // NSTEPS = the same numbers of people; nothing in niche.js counts as rarer than them, some things count as better known
+const nNum = n => n.toLocaleString("en-US"), nPts = r => r >= 0 ? NRANKS[r][1] : 0, nSum = a => a.reduce((s, x) => s + (x ? nPts(x[0]) : 0), 0);   // a = the answers of a game: [rank or -1, its name, the other ones that were given]
 /* --- the list of answers, and understanding what somebody types --- */
-let nReady = null, NA = [], NN = new Map(), NL = new Map(), NW = [], NC = new Map(), NX = new Set();   // NA = the anime, NN = every name -> [its number, the title], NL = the same with long vowels made short, NW = the names as words, NC = how many shows have a word in a title, NX = names that are left out on purpose
+let nReady = null, NA = [], NO = [], NN = new Map(), NL = new Map(), NW = [], NC = new Map(), NX = new Set();   // NA = the anime, NO = the same, best known first, NN = every name -> [its number, the title], NL = the same with long vowels made short, NW = the names as words, NC = how many shows have a word in a title, NX = names that are left out on purpose
 const nSq = s => sFlat(String(s || "").trim().replace(/^(the|a|an)\s+/i, "").replace(/&/g, " and ").replace(/×/g, "x"));
 const nShort = k => k.replace(/o[ou]+/g, "o").replace(/([aeiu])\1+/g, "$1"), nWords = s => " " + sNorm(s).replace(/&/g, " and ").replace(/×/g, "x").replace(/['’`]/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " ";
 const nHash = s => { let h = 0x811C9DC5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return (h >>> 0).toString(36); };
 function nicheLoad() {
   return nReady ||= new Promise((res, rej) => {
     if (window.NICHE) return res();
-    const s = document.createElement("script"); s.src = "niche.js"; s.onload = () => window.NICHE ? res() : rej(); s.onerror = rej; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "niche.js?v=2"; s.onload = () => window.NICHE ? res() : rej(); s.onerror = rej; document.head.appendChild(s);
   }).then(nicheRead).catch(() => { nReady = null; throw new Error("Couldn't load Go Niche. Check your internet connection and try again."); });
 }
 function nicheRead() {
   const two = s => new Set(s.match(/../g) || []), year = s => 1900 + parseInt(s, 36), put = (m, k, v) => { if (!k) return; const l = m.get(k); if (!l) m.set(k, [v]); else if (!l.some(x => x[0] === v[0])) l.push(v); };
   NN = new Map(); NL = new Map(); NW = []; NC = new Map(); NX = new Set(NICHE.x.split(" "));
-  // r = how known (0 = everybody, 5 = hardly anybody), y = the year it started, ys = the years with something new, sure + may = its facts
-  NA = NICHE.a.split("\n").map((l, n) => { const [name, r, y, ys, sure, may, titles, also] = l.split("|");
-    return { n, name, r: +r, y: y ? year(y) : 0, ys: ys ? ys.split(",").map(x => [year(x.slice(0, 2)), year(x.slice(-2))]) : [], sure: two(sure), may: two(may), titles: titles ? titles.split("~") : [], also: also ? also.split("~") : [] }; });
+  // r = how known (0 = everybody, 5 = hardly anybody), p = how many people have it on their AniList, y = the year it started, ys = the years with something new, sure + may = its facts
+  NA = NICHE.a.split("\n").map((l, n) => { const [name, r, y, ys, sure, may, titles, also, p] = l.split("|");
+    return { n, name, r: +r, p: parseInt(p, 36) * 100, y: y ? year(y) : 0, ys: ys ? ys.split(",").map(x => [year(x.slice(0, 2)), year(x.slice(-2))]) : [], sure: two(sure), may: two(may), titles: titles ? titles.split("~") : [], also: also ? also.split("~") : [] }; });
+  const size = [0, 0, 0, 0, 0, 0], at = [0, 0, 0, 0, 0, 0]; for (const a of NA) size[a.r]++;
+  NO = [...NA].sort((a, b) => a.r - b.r || b.p - a.p); for (const a of NO) a.at = (at[a.r]++ + .5) / size[a.r];   // at = its place inside its rank: 0 = the best known, 1 = the least known
   const parts = [];
   for (const a of NA) for (const [t, real] of [[a.name, 1], ...a.titles.map(t => [t, 1]), ...a.also.map(t => [t, 0])]) {
     const k = nSq(t), v = [a.n, real ? t : a.name, real]; put(NN, k, v); put(NL, nShort(k), v); NW.push([nWords(t), v, k]);
@@ -2498,7 +2525,7 @@ function nQ(i) {
   const [l, k, text, R, hint] = NICHE.q[i], q = { id: i, l, k, text, R, hint: hint || "" }, nums = s => new Set((s.match(/.../g) || []).map(x => parseInt(x, 36)));
   if (R[0] === "v") { const [all, sure, no] = NICHE.v[+R.slice(1)].map(nums); q.may = a => all.has(a.n); q.sure = a => sure.has(a.n); q.no = a => no.has(a.n); }
   else if (R[0] === "n" || R[0] === "l") {   // the title; the Japanese one counts too
-    const rx = new RegExp(R[0] === "n" ? R.slice(1) : `^((the|a|an) )?\\W*${R[1]}`, "i"), hit = t => rx.test(sNorm(t)); q.may = (a, t) => [a.name, ...a.titles.slice(0, 3), t || ""].some(hit); q.sure = a => hit(a.name);
+    const rx = new RegExp(R[0] === "n" ? R.slice(1) : `^((the|a|an) )?\\W*${R[1]}`, "i"), hit = t => rx.test(sNorm(t)); q.hit = hit; q.may = (a, t) => [a.name, ...a.titles.slice(0, 3), t || ""].some(hit); q.sure = a => hit(a.name);
   } else if (R[0] !== "c") {   // one or two facts, or years
     const P = R.split("&").map(p => { if (p[0] !== "y") return [a => a.sure.has(p) || a.may.has(p), a => a.sure.has(p)];
       const [lo, hi] = p.slice(1).split("-").map(Number); return [a => a.ys.some(([f, t]) => f <= hi && t >= lo), a => a.y >= lo && a.y <= hi]; });
@@ -2557,11 +2584,11 @@ function nicheFind(text, q) {
 const N_TITLES = new Set("the of and no san kun chan sama dr mr mrs ms doctor professor captain commander king queen prince princess lord lady sir miss mister master old man woman girl boy young little big black white red blue first second third number".split(" "));
 function nicheCast(q) {
   if (q.cast) return q.cast;
-  const [show, a, b, c, d, e, names] = NICHE.c[+q.R.slice(1)], list = names.split(";").map(x => x.split("~")), full = new Map(), word = new Map(), f = s => nShort(sFlat(s)), put = (m, k, i) => { if (k && !m.has(k)) m.set(k, i); };
+  const [show, a, b, c, d, e, names, likes] = NICHE.c[+q.R.slice(1)], list = names.split(";").map(x => x.split("~")), full = new Map(), word = new Map(), f = s => nShort(sFlat(s)), put = (m, k, i) => { if (k && !m.has(k)) m.set(k, i); };
   const turned = n => { const w = n.trim().split(/\s+/); return w.length > 1 ? w[w.length - 1] + w.slice(0, -1).join("") : n; };
   list.forEach((x, i) => put(full, f(x[0]), i)); list.forEach((x, i) => put(full, f(turned(x[0])), i)); list.forEach((x, i) => x.slice(1).forEach(n => put(full, f(n), i)));
   list.forEach((x, i) => x.filter((n, j) => !j || n.split(/\s+/).length < 3).forEach(n => n.split(/[\s-]+/).forEach(w => { const k = f(w); if (k.length > 2 && !N_TITLES.has(sFlat(w))) put(word, k, i); })));
-  return q.cast = { show, lim: [a, b, c, d, e], list, full, word };
+  return q.cast = { show, lim: [a, b, c, d, e], list, likes: likes.split(" ").map(x => parseInt(x, 36)), full, word };
 }
 const nWhoRank = (c, i) => { const r = c.lim.findIndex(n => i < n); return r < 0 ? 5 : r; };
 let nOthers = null;   // the names of characters from everywhere: somebody else's name isn't a typo
@@ -2590,7 +2617,7 @@ function nicheJudge(q, text) {
 const N_RUDE = /\b(sex\w*|ass|bitch\w*|porn\w*|erot\w*|hentai|slaves?|whore|nude|naked|pant(y|ies)|f[u*]ck\w*|shit|virgin|breasts?|boobs?|suicide|nazis?)\b/i;
 function nicheMore(q, r) {
   const by = [[], [], [], [], [], []], used = new Set(), out = [];
-  if (q.k === 3) { const c = nicheCast(q); c.list.forEach((x, i) => by[nWhoRank(c, i)].push(x[0])); } else for (const a of NA) if (q.sure(a) && !q.no?.(a) && !N_RUDE.test(a.name)) by[a.r].push(nName(a));
+  if (q.k === 3) { const c = nicheCast(q); c.list.forEach((x, i) => by[nWhoRank(c, i)].push(x[0])); } else for (const a of NO) if (q.sure(a) && !q.no?.(a) && !N_RUDE.test(a.name)) by[a.r].push(nName(a));
   by[5].splice(60);   // of the unknown ones only the better-known ones
   for (const want of [[1, 3, 5], [1, 3, 5], [2, 4, 5], [3, 4, 5], [4, 5, 5], [5, 5, 5], []][r + 1]) for (let x = want; x < 6; x++) {
     const l = by[x].filter(n => !used.has(n)); if (!l.length) continue;
@@ -2598,14 +2625,65 @@ function nicheMore(q, r) {
   }
   return out;
 }
-const nicheCount = q => q.k === 3 ? nicheCast(q).list.length : NA.filter(a => q.may(a) && !q.no?.(a)).length;
+// every answer that counts, best known first: n = its name as the game shows it, r = rank, at = its place inside the rank (0 to 1), p = how many people have it on their AniList (a character: like them), t = the title that fits if it isn't the one shown, a = the anime, more = a character's other names
+function nicheRows(q) {
+  if (q.rows) return q.rows;
+  if (q.k !== 3) return q.rows = NO.filter(a => q.may(a) && !q.no?.(a)).map(a => ({ n: nName(a, q), r: a.r, at: a.at, p: a.p, a, t: q.hit && !q.hit(a.name) ? a.titles.slice(0, 3).find(q.hit) : "" }));
+  const c = nicheCast(q), end = [...c.lim, c.list.length].map(n => Math.min(n, c.list.length));
+  return q.rows = c.list.map((x, i) => { const r = nWhoRank(c, i), from = r ? end[r - 1] : 0; return { n: x[0], r, at: (i - from + .5) / (end[r] - from), p: c.likes[i], more: x.slice(1) }; });
+}
+const nicheCount = q => nicheRows(q).length;
+// the row of an answer. A title that only the player typed can count too ("starts with S"): then it gets its place in the list
+function nicheRow(q, name) {
+  const rows = nicheRows(q), x = rows.find(x => x.n === name); if (x || q.k === 3) return x;
+  const a = NO.find(a => nName(a, q) === name); if (!a) return;
+  const y = { n: name, r: a.r, at: a.at, p: a.p, a }, i = rows.findIndex(x => x.r > a.r || x.r === a.r && x.p < a.p); rows.splice(i < 0 ? rows.length : i, 0, y); return y;
+}
+const nAbout = n => nNum(n >= 1e4 ? Math.round(n / 1000) * 1000 : Math.round(n / 100) * 100), nBrief = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
+// how niche an answer is: where it stands between "everybody" and "hardly anybody", and the numbers behind that
+function nicheScale(q, name, head) {
+  const x = nicheRow(q, name); if (!x) return "";
+  const rows = nicheRows(q), n = rows.length, i = rows.indexOf(x), left = n - i - 1, who = q.k === 3 ? x.p ? `<b>${nNum(x.p)}</b> ${x.p === 1 ? "person likes" : "people like"} this character on AniList.` : "Nobody on AniList has this character as a favorite." : `About <b>${nAbout(x.p)}</b> people have it on their AniList.${x.p < NSTEPS[x.r] ? " But it's a big name that many more people know, so it counts as better known." : ""}`;
+  return `<div class="nscale"><h3>${head}</h3><div class="nsbar" role="img" aria-label="${NRANKS[x.r][0]}">${NRANKS.map((_, r) => `<i class="nr${r}${r === x.r ? " on" : ""}"></i>`).join("")}<b style="left:${((x.r + x.at) / 6 * 100).toFixed(1)}%"></b></div><p class="nsend"><span>Everybody knows it</span><span>Hardly anybody does</span></p>
+    <p class="nsay">${who} ${n < 2 ? "" : !i ? `It's the best known of all <b>${nNum(n)}</b> answers.` : !left ? `It's the rarest of all <b>${nNum(n)}</b> answers.` : `<b>${nNum(i)}</b> of the ${nNum(n)} answers ${i === 1 ? "is" : "are"} better known, <b>${nNum(left)}</b> ${left === 1 ? "is" : "are"} rarer.`}</p></div>`;
+}
+const nAllBtn = i => `<button class="ghost nallb" data-all="${i}">${IC("look")}All ${nNum(nicheCount(NG.qs[i]))} answers</button>`;
+let nAllOf = null;   // the question whose answers are open
+function nicheAll(i) {   // the list with every answer that counts for question i, the best known first; what the player said stands out
+  const q = nAllOf = NG.qs[i], a = NG.a[i] || [-1, ""], given = [a[1], ...(a[2] || []).map(x => x[1])].filter(Boolean); given.forEach(n => nicheRow(q, n));
+  const rows = nicheRows(q), by = NRANKS.map((_, r) => rows.filter(x => x.r === r)), num = nNum(rows.length);
+  $("nAllT").textContent = q.text; $("nAllSay").innerHTML = q.k === 3 ? `<b>${num} characters</b> count, from the best known to the rarest. The number behind a name is how many people on AniList like the character.` : `<b>${num} anime</b> count, from the best known to the rarest. The number behind a name is how many people have it on their AniList. Old TV favorites and big names from games and movies are known by more people than that, so they stand further up.`;
+  $("nAllMine").innerHTML = a[1] ? nicheScale(q, a[1], `Your answer: ${esc(a[1])}<span class="nr${a[0]}">${NRANKS[a[0]][0]}</span>`) : "";
+  $("nAllJump").innerHTML = by.map((l, r) => l.length ? `<button class="nr${r}" data-r="${r}" title="${NRANKS[r][0]}"><i></i><span>${NRANKS[r][0]}</span><b>${nNum(l.length)}</b></button>` : "").join("");
+  $("nAllList").innerHTML = by.map((l, r) => l.length ? `<section class="nr${r}" data-r="${r}"><h3><i></i>${NRANKS[r][0]}<span>${nNum(l.length)} ${l.length === 1 ? "answer" : "answers"} · ${nNum(NRANKS[r][1])} points</span></h3><ul>${l.map(x => `<li${given.includes(x.n) ? ' class="mine"' : ""}><span>${esc(x.n)}${x.t ? `<small>${esc(x.t)}</small>` : ""}</span><em>${nBrief(x.p)}</em></li>`).join("")}</ul></section>` : "").join("") + `<p class="nallno hidden" id="nAllNo"></p>`;
+  $("nAllFind").value = ""; if (!$("nAll").open) $("nAll").showModal(); $("nAll").scrollTop = 0;
+}
+function nicheAllFind() {   // only the answers with these letters in one of their names. None: what the game would have said to it
+  const q = nAllOf, text = $("nAllFind").value.trim(), k = sFlat(text), rows = nicheRows(q), li = $("nAllList").querySelectorAll("li"); let hit = null, say = "";
+  if (k) {
+    hit = new Set(rows.filter(x => (x.key ||= [x.n, ...(x.a ? [...x.a.titles, ...x.a.also] : x.more)].map(sFlat).join("|")).includes(k)));
+    if (!hit.size) { const h = nicheJudge(q, text), x = h.r >= 0 && rows.find(x => x.n === h.name); if (x) hit.add(x); else say = h.r >= 0 ? `${h.name} counts too: ${NRANKS[h.r][0]}` : h.say; }
+  }
+  rows.forEach((x, i) => li[i].classList.toggle("hidden", !!hit && !hit.has(x)));
+  for (const s of $("nAllList").querySelectorAll("section")) s.classList.toggle("hidden", !!hit && !s.querySelector("li:not(.hidden)"));
+  $("nAllNo").textContent = say; $("nAllNo").classList.toggle("hidden", !say); if (hit) $("nAll").scrollTop = Math.min($("nAll").scrollTop, $("nAll").querySelector(".nallhead").offsetHeight + 6);
+}
 /* --- the game --- */
-// saved: day, a (its answers so far), t0 (when the open question came up, so leaving the page doesn't stop the clock) and end of the last daily game; n, sum, top = how many played, all points, the best one; r = how often each rank (6 = none);
+// saved: v (NICHE_V), day, a (its answers so far), c (what was given to the open question), t0 (when the open question came up, so leaving the page doesn't stop the clock) and end of the last daily game; n, sum, top = how many played, all points, the best one; r = how often each rank (6 = none);
 // streak, best, last as in every daily game; seen = the last practice questions; timer = whether practice has one
-function nicheGet() { let d = null; try { d = JSON.parse(localStorage.getItem(NICHE_KEY)); } catch {} return { day: 0, a: [], t0: 0, end: 0, n: 0, sum: 0, top: 0, r: [0, 0, 0, 0, 0, 0, 0], streak: 0, best: 0, last: 0, seen: [], timer: true, ...d }; }
+function nicheGet() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(NICHE_KEY)); } catch {}
+  const d = { day: 0, a: [], c: [], t0: 0, end: 0, n: 0, sum: 0, top: 0, r: [0, 0, 0, 0, 0, 0, 0], streak: 0, best: 0, last: 0, seen: [], timer: true, ...s, v: NICHE_V };
+  if (s && (s.v || 1) < 2) {   // from before December 29: easier questions and kinder points since then. The day starts over; the average is exact, the best game is worked out from its average answer
+    Object.assign(d, { day: 0, a: [], t0: 0, end: 0, seen: [], sum: d.r.reduce((t, n, r) => t + (r < 6 ? n * nPts(r) : 0), 0) });
+    const was = [0, 100, 250, 500, 750, 1000, 1300], now = [0, ...NRANKS.map(x => x[1])], x = d.top / NICHE_N, i = Math.max(1, was.findIndex(p => p >= x)), top = NICHE_N * (now[i - 1] + (now[i] - now[i - 1]) * (x - was[i - 1]) / (was[i] - was[i - 1]));
+    d.top = d.n > 1 ? Math.max(Math.ceil(d.sum / d.n / 100), Math.round(top / 100)) * 100 : d.sum;
+  }
+  return d;
+}
 const nichePut = d => localStorage.setItem(NICHE_KEY, JSON.stringify(d));
 const nicheDay = no => { const n = NICHE.d.length / 14, at = ((no - 1) % n + n) % n; return NICHE.d.slice(at * 14, at * 14 + 14).match(/../g).map(x => parseInt(x, 36)); };   // the seven questions of a day
-// the game on the screen: qs, i, a = its answers, phase (intro, guess, reveal, done), t0, secs (0 = no clock), no = what wasn't accepted for this question. day = the daily one; mp = online, then it's S too
+// the game on the screen: qs, i, a = its answers, phase (intro, guess, reveal, done), t0, secs (0 = no clock), c = the answers given to this question (up to three, the rarest counts), no = what wasn't accepted for it. day = the daily one; mp = online, then it's S too
 let NG = null, nTimer = 0;
 function nicheLine() {   // the button on the home page
   const d = nicheGet(), no = dayNo(NICHE_START), now = d.day === no, room = !!MP?.inRoom;
@@ -2616,26 +2694,27 @@ async function openNiche() {   // today's questions
   try { await nicheLoad(); } catch (e) { if (page === "niche" && !NG) $("nCard").innerHTML = `<p class="note err nload">${esc(e.message)}</p>`; return; }
   if (page !== "niche" || NG) return;
   const d = nicheGet(), no = dayNo(NICHE_START), a = d.day === no ? d.a : [], t0 = d.day === no ? d.t0 : 0;
-  NG = { day: no, qs: nicheDay(no).map(nQ), a, t0, secs: NICHE_SECS, no: [], i: t0 ? a.length : a.length - 1, phase: d.day === no && d.end ? "done" : t0 ? "guess" : a.length ? "reveal" : "intro" };
+  NG = { day: no, qs: nicheDay(no).map(nQ), a, t0, secs: NICHE_SECS, c: t0 ? d.c : [], no: [], i: t0 ? a.length : a.length - 1, phase: d.day === no && d.end ? "done" : t0 ? "guess" : a.length ? "reveal" : "intro" };
   nicheDraw(); nicheTick(); nicheFocus();
 }
 // questions for a practice round or a room: as many easy, medium and hard ones as in the daily game. None from the daily games of today and the next three weeks, none from the last rounds, and never two alike
 function nichePick(n) {
   const d = nicheGet(), no = dayNo(NICHE_START), soon = new Set(Array.from({ length: 21 }, (_, k) => nicheDay(no + k)).flat()), out = [], used = {};
   const about = i => { const [, k, , R] = NICHE.q[i]; return k ? ["k" + k] : R.split("&"); };
-  for (const l of Array.from({ length: n }, (_, i) => [0, 0, 1, 1, 1, 2, 2][i % 7]).sort()) {
+  for (const l of Array.from({ length: n }, (_, i) => [0, 0, 0, 1, 1, 1, 2][i % 7]).sort()) {
     const all = NICHE.q.map((_, i) => i).filter(i => NICHE.q[i][0] === l && !soon.has(i) && !out.includes(i)), free = all.filter(i => !d.seen.includes(i)), c = shuffle(free.length > 9 ? free : all);
     const i = c.find(i => about(i).every(t => (used[t] || 0) < n / 7)) ?? c[0]; out.push(i); about(i).forEach(t => used[t] = (used[t] || 0) + 1);
   }
   d.seen = [...d.seen, ...out].slice(-70); nichePut(d); return out;
 }
-function nichePractice() { NG = { qs: nichePick(NICHE_N).map(nQ), i: -1, a: [], secs: nicheGet().timer ? NICHE_SECS : 0, no: [], phase: "intro" }; nicheNext(); }
+function nichePractice() { NG = { qs: nichePick(NICHE_N).map(nQ), i: -1, a: [], secs: nicheGet().timer ? NICHE_SECS : 0, c: [], no: [], phase: "intro" }; nicheNext(); }
 function nicheNext() {   // the next question, or the end
   const g = NG; if (g.mp) clearTimers();
-  g.i++; g.no = []; g.mine = null; $("nGuess").value = ""; nicheSay("");
+  if ($("nAll").open) $("nAll").close();   // online the game goes on by itself
+  g.i++; g.c = []; g.no = []; g.mine = null; $("nGuess").value = ""; nicheSay("");
   if (g.i >= g.qs.length) return nicheDone();
   g.phase = "guess"; g.t0 = Date.now(); if (g.mp && MP?.host) mpHostNewQ();
-  if (g.day) { const d = nicheGet(); if (d.day !== g.day) Object.assign(d, { day: g.day, end: 0 }); d.a = g.a; d.t0 = g.t0; nichePut(d); }
+  if (g.day) { const d = nicheGet(); if (d.day !== g.day) Object.assign(d, { day: g.day, end: 0 }); d.a = g.a; d.c = []; d.t0 = g.t0; nichePut(d); }
   nicheDraw(true); nicheTick(); nicheFocus();
 }
 const nTouch = () => matchMedia("(pointer: coarse)").matches;
@@ -2654,18 +2733,24 @@ function nicheTick() {   // the clock
 function nicheSay(text, shake) { $("nMsg").textContent = text; const b = $("nAsk").querySelector(".dask"); b.classList.remove("no"); if (shake) { void b.offsetWidth; b.classList.add("no"); } }
 function nicheTry(last) {   // last: the time is up
   const g = NG, inp = $("nGuess"), text = inp.value.trim(); if (!g || g.phase !== "guess" || g.mine) return;
-  if (!text) return last ? nicheGive(-1, "") : nicheSay("Type something first.", true);
-  const h = nicheJudge(g.qs[g.i], text); if (h.r >= 0) return nicheGive(h.r, h.name);
-  if (!g.no.some(x => sFlat(x) === sFlat(h.was || text))) g.no.push(h.was || nCut(text));
-  if (last) return nicheGive(-1, "");
+  if (!text) return last || g.c.length ? nicheLock() : nicheSay("Type something first.", true);
+  const h = nicheJudge(g.qs[g.i], text), again = h.r >= 0 && g.c.some(x => x[1] === h.name);
+  if (h.r >= 0 && !again) { g.c.push([h.r, h.name]); if (g.day) { const d = nicheGet(); d.c = g.c; nichePut(d); } } else if (!again && !g.no.some(x => sFlat(x) === sFlat(h.was || text))) g.no.push(h.was || nCut(text));
+  if (last || g.c.length >= NICHE_TRIES) return nicheLock();
+  if (h.r >= 0) { inp.value = ""; nicheGot(); nicheSay(again ? "You already have that one." : "That counts! Add a rarer one, or lock it in.", again); return inp.focus({ preventScroll: true }); }
   nicheSay(h.say, true); if (!h.keep) inp.value = ""; else if (!nTouch()) inp.select(); inp.focus({ preventScroll: true });
 }
-function nicheGive(r, name) {   // the answer to this question; -1 = none
+function nicheGot() {   // the answers that count so far; how rare they are stays a secret until the landing
+  const g = NG, n = g.c.length; $("nGot").innerHTML = n ? g.c.map(x => `<span>${IC("yes")}${esc(x[1])}</span>`).join("") + `<small>${NICHE_TRIES - n} more if you like</small>` : "";
+  $("btnNSkip").textContent = n ? "Lock it in" : "Skip"; $("btnNSkip").title = n ? "The rarest one counts" : "Go on without an answer"; $("btnNSkip").classList.toggle("go", !!n);
+}
+const nicheBest = g => { const b = g.c.reduce((a, x) => x[0] > a[0] ? x : a, [-1, ""]), more = g.c.filter(x => x !== b); return more.length ? [...b, more] : b; };   // the rarest one, and what else was given
+function nicheLock() {   // that's it for this question
   const g = NG; if (g.phase !== "guess" || g.mine) return;
-  if (g.mp) { g.mine = [r, name]; nicheDraw(); return mpDone(); }   // online it shows once everybody is done
-  g.a.push([r, name]); g.phase = "reveal"; g.t0 = 0; clearTimeout(nTimer);
+  if (g.mp) { g.mine = nicheBest(g); nicheDraw(); return mpDone(); }   // online it shows once everybody is done
+  g.a.push(nicheBest(g)); g.phase = "reveal"; g.t0 = 0; clearTimeout(nTimer);
   if (g.day) {
-    const d = nicheGet(); Object.assign(d, { day: g.day, a: g.a, t0: 0 });
+    const d = nicheGet(); Object.assign(d, { day: g.day, a: g.a, c: [], t0: 0 });
     if (g.a.length >= g.qs.length) { const p = nSum(g.a); d.end = 1; daySolved(d); d.n++; d.sum += p; d.top = Math.max(d.top, p); for (const [x] of g.a) d.r[x < 0 ? 6 : x]++; }
     nichePut(d);
   }
@@ -2673,19 +2758,19 @@ function nicheGive(r, name) {   // the answer to this question; -1 = none
 }
 function nicheDone() { const g = NG; if (!g) return; clearTimeout(nTimer); g.phase = "done"; if (g.mp) { clearTimers(); mpRenderBoard(); } nicheDraw(true); if (g.mp) mpRenderFinal(); window.scrollTo(0, 0); }
 /* --- what's on the screen --- */
-const nicheRules = () => `<ul class="nranks">${NRANKS.map(([w, p], i) => `<li class="nr${i}"><i></i><b>${w}</b><span>${nNum(p)}</span></li>`).join("")}</ul>`;
-const NICHE_HOW = `Every question has lots of right answers, and you give one. <b>The fewer people know it, the more points you get.</b> Wrong tries only cost time. Small typos, Japanese titles and short names are fine.`;
+const nicheRules = () => `<ul class="nranks">${NRANKS.map(([w, p, , n], i) => `<li class="nr${i}"><i></i><b>${w}<small>${n}</small></b><span>${nNum(p)}</span></li>`).join("")}</ul><p class="note">How well known an anime is: about how many people have it on their AniList. Old TV favorites and big names from games and movies count as better known than that.</p>`;
+const NICHE_HOW = `Every question has lots of right answers. Give up to three, and the rarest one counts: <b>the fewer people know it, the more points you get.</b> Wrong tries only cost time. Small typos, Japanese titles and short names are fine.`;
 function nicheDraw(fresh) {   // fresh: something just happened, so it may move
   const g = NG, p = g?.phase, q = g?.qs[g.i], run = p === "guess" || p === "reveal", n = g?.qs.length || NICHE_N;
   $("nNo").textContent = g?.mp ? "Online" : g && !g.day ? "Practice" : "No. " + (g?.day || dayNo(NICHE_START)); $("nDay").textContent = g?.mp ? "Room " + (MP?.code || g.code || "") : g && !g.day ? "Seven other questions" : dayDate(NICHE_START, g?.day || dayNo(NICHE_START));
   $("niche").classList.toggle("on", run); $("nTop").classList.toggle("hidden", !run); $("nTime").classList.toggle("hidden", p !== "guess" || !g.secs); $("nAsk").classList.toggle("hidden", p !== "guess" || !!g.mine);
   $("nMore").classList.toggle("hidden", !g || run || !!g.mp); $("btnNToday").classList.toggle("hidden", !!g?.day); $("btnNQuit").classList.toggle("hidden", !run || !g.mp); if (g?.mp) $("btnNQuit").textContent = MP?.host ? "End game for all" : "Leave game";
-  const on = nicheGet().timer; $("btnNTimer").setAttribute("aria-pressed", on); label($("btnNTimer"), "time", on ? "25 seconds a question" : "No time limit"); $("btnNTimer").classList.toggle("off", !on);
+  const on = nicheGet().timer; $("btnNTimer").setAttribute("aria-pressed", on); label($("btnNTimer"), "time", on ? `${NICHE_SECS} seconds a question` : "No time limit"); $("btnNTimer").classList.toggle("off", !on);
   if (!g) { nfStop(); $("nCard").innerHTML = `<p class="note nload">Loading the list…</p>`; $("nRes").innerHTML = ""; return; }
   if (run) { $("nDots").innerHTML = g.qs.map((_, i) => `<i class="${g.a[i] ? "nr" + (g.a[i][0] < 0 ? "x" : g.a[i][0]) : ""}${i === g.i ? " now" : ""}"></i>`).join(""); $("nPow").textContent = nNum(nSum(g.a)); }
-  if (p === "guess") { $("nGuess").placeholder = q.k === 3 ? "Type a character…" : "Type an anime…"; $("nGuess").setAttribute("aria-label", q.text); }
-  $("nCard").innerHTML = p === "intro" ? `<div class="nintro"><h2>Seven questions, 25 seconds each</h2><p>${NICHE_HOW}</p>${nicheRules()}<button class="primary" id="btnNStart">${IC("play")}Start</button><p class="note">Everybody gets the same seven today. Once you start, the clock keeps running even if you leave the page.</p></div>`
-    : run ? `<div class="nq"><p class="nlev">Question ${g.i + 1} of ${n} · <b class="l${q.l}">${["Easy", "Medium", "Hard"][q.l]}</b></p><h2>${esc(q.text)}</h2>${q.hint && p === "guess" ? `<p class="nhint">${esc(q.hint)}</p>` : ""}</div>` : "";
+  if (p === "guess") { $("nGuess").placeholder = q.k === 3 ? "Type a character…" : "Type an anime…"; $("nGuess").setAttribute("aria-label", q.text); nicheGot(); }
+  $("nCard").innerHTML = p === "intro" ? `<div class="nintro"><h2>Seven questions, ${NICHE_SECS}&nbsp;seconds each</h2><p>${NICHE_HOW}</p>${nicheRules()}<button class="primary" id="btnNStart">${IC("play")}Start</button><p class="note">Everybody gets the same seven today. Once you start, the clock keeps running even if you leave the page.</p></div>`
+    : run ? `<div class="nq"><p class="nlev">Question ${g.i + 1} of ${n} · <b class="l${q.l}">${["Easy", "Medium", "Hard"][Math.min(2, q.l)]}</b></p><h2>${esc(q.text)}</h2>${q.hint && p === "guess" ? `<p class="nhint">${esc(q.hint)}</p>` : ""}</div>` : "";
   $("nRes").innerHTML = p === "reveal" ? nicheResult(g, q) : p === "done" ? nicheEnd(g, fresh) : g.mine ? `<div class="nres nlock"><b>${g.mine[0] < 0 ? "No answer this time." : "Locked in!"}</b>${g.mine[1] ? `<p class="nans">${esc(g.mine[1])}</p>` : ""}<p class="nfit">Waiting for the others… <span id="nLeft"></span></p></div>` : "";
   if (!fresh || calm()) $("nRes").classList.add("still"); else $("nRes").classList.remove("still");
   if (p === "intro") $("btnNStart").onclick = nicheNext;
@@ -2695,14 +2780,14 @@ function nicheDraw(fresh) {   // fresh: something just happened, so it may move
   nicheFall(g, fresh);
 }
 function nicheResult(g, q) {
-  const [r, name] = g.a[g.i], more = nicheMore(q, r), fit = nicheCount(q), last = g.i + 1 >= g.qs.length;
+  const [r, name, also] = g.a[g.i], more = nicheMore(q, r), last = g.i + 1 >= g.qs.length;
   return `<div class="nafter"><div class="nres nr${r < 0 ? "x" : r}"><div class="nword"><b>${r < 0 ? "No answer this time." : NRANKS[r][0]}</b><span>+${nNum(nPts(r))}</span></div>${name ? `<p class="nans">${esc(name)}</p>` : ""}</div>
+    ${also ? `<p class="nalso">You also had ${also.map(x => `<b>${esc(x[1])}</b> (${NRANKS[x[0]][0].replace(/[.!]$/, "")})`).join(" and ")}. The rarest one counts.</p>` : ""}${name ? nicheScale(q, name, "How niche is it?") : ""}
     ${more.length ? `<div class="nmore"><p>${r < 0 ? "These would have counted" : "Rarer ones that count too"}</p><ul>${more.map(([x, n]) => `<li class="nr${x}"><i></i><b>${esc(n)}</b><span>${NRANKS[x][0]}</span></li>`).join("")}</ul></div>` : `<div class="nmore"><p>There's nothing rarer than that.</p></div>`}
-    <p class="nfit">${nNum(fit)} ${q.k === 3 ? "characters" : "anime"} on the list fit this question.</p>
     ${g.no.length ? `<p class="nno">Not accepted: ${g.no.map(x => `<b>${esc(x)}</b>`).join(", ")} <button class="ghost" id="btnNFlag" title="Tell the maker of this list">${IC("flag")}Should have counted</button></p>` : ""}
-    ${g.mp ? `<p class="nwait" id="nWait"></p>` : `<div class="row nnext"><button class="primary" id="btnNNext">${last ? IC("bolt") + "Show my power level" : "Next question"}</button></div>`}</div>`;
+    ${g.mp ? `<div class="row nnext">${nAllBtn(g.i)}</div><p class="nwait" id="nWait"></p>` : `<div class="row nnext">${nAllBtn(g.i)}<button class="primary" id="btnNNext">${last ? IC("bolt") + "Show my power level" : "Next question"}</button></div>`}</div>`;
 }
-const nicheTitle = p => p > 9000 ? "It's over 9,000!" : p >= 7500 ? "The scouter just broke." : p >= 6000 ? "The scouter is shaking." : p >= 4500 ? "Deep in the anime catalog." : p >= 3000 ? "You've been around." : p >= 1500 ? "A solid start." : p ? "Only the big names today." : "The scouter shows nothing at all.";
+const nicheTitle = p => p > 9000 ? "It's over 9,000!" : p >= 8000 ? "The scouter just broke." : p >= 7000 ? "The scouter is shaking." : p >= 6000 ? "Deep in the anime catalog." : p >= 5000 ? "You've been around." : p >= 4000 ? "A solid start." : p ? "Only the big names today." : "The scouter shows nothing at all.";
 const nicheSquares = a => a.map(x => x[0] < 0 ? "❌" : NRANKS[x[0]][2]).join("");
 const nicheShare = g => [`Go Niche #${g.day}`, `⚡ Power level ${nNum(nSum(g.a))}`, nicheSquares(g.a), siteLink()].join("\n");
 function nicheEnd(g, fresh) {
@@ -2713,15 +2798,16 @@ function nicheEnd(g, fresh) {
       <div class="row">${g.day ? `<button class="primary" id="btnNShare">Copy result</button><span id="nNext"></span>` : g.mp ? (MP?.host ? `<button class="primary" id="btnNAgain">Play again</button>` : "") : `<button class="primary" id="btnNAgain">Another round</button>`}</div></div>
     ${g.day ? `<div class="dstat"><div class="dnums"><div><b>${d.n}</b><span>played</span></div><div><b>${nNum(d.n ? Math.round(d.sum / d.n) : 0)}</b><span>on average</span></div><div><b>${nNum(d.top)}</b><span>your best</span></div><div><b>${s}</b><span>${s === 1 ? "day" : "days"} in a row</span></div></div>
       <div class="dbars nbars">${[5, 4, 3, 2, 1, 0, 6].map(k => `<div class="nr${k === 6 ? "x" : k}" title="${k === 6 ? "No answer" : NRANKS[k][0]}"><span></span><i style="width:${d.r[k] ? Math.max(9, 100 * d.r[k] / max) : 0}%">${nNum(d.r[k])}</i></div>`).join("")}</div><p>All your answers so far, the rarest on top.</p></div>` : ""}</div>
-    <ol class="nlist">${got.map(([q, [r, name]]) => `<li class="nr${r < 0 ? "x" : r}"><i></i><p><small>${esc(q.text)}</small><b>${name ? esc(name) : "No answer"}</b></p><span>${r < 0 ? "0" : "+" + nNum(nPts(r))}</span></li>`).join("")}</ol>`;
+    <div class="seclbl"><span>${got.length === NICHE_N ? "The seven questions" : "The questions"}</span></div>
+    <ol class="nlist">${got.map(([q, [r, name]], i) => `<li class="nr${r < 0 ? "x" : r}"><i></i><p><small>${esc(q.text)}</small><b>${name ? esc(name) : "No answer"}</b></p>${nAllBtn(i)}<span>${r < 0 ? "0" : "+" + nNum(nPts(r))}</span></li>`).join("")}</ol>`;
 }
 function nicheEndButtons(g) {
   if (g.day) { $("btnNShare").onclick = e => copyResult(e.currentTarget, nicheShare(g)); dayClock(NICHE_CLOCK); } else if ($("btnNAgain")) $("btnNAgain").onclick = () => g.mp ? goHome("setup") : nichePractice();
 }
 /* --- the fall: after every answer the hero falls as far as it was worth, through seven worlds, and only then the game says what it thinks of the answer --- */
-// Everything is drawn here, no pictures. Depth = the power level of a game with seven questions (0 to 9,100); longer games online are scaled down to that.
+// Everything is drawn here, no pictures. Depth = the power level of a game with seven questions (0 to 10,500, so the last world starts at 9,000); longer games online are scaled down to that.
 const NF_ZONES = [["Sunset sky", "#ffb27a", "#e8638f"], ["Neon city", "#3b1d6e", "#141043"], ["Shrine forest", "#10434f", "#0b2a33"], ["Crystal dungeon", "#152a5c", "#0a1230"], ["Another world", "#2b6f9e", "#5b3fa0"], ["Demon realm", "#6d0f22", "#23050f"], ["The void", "#150a2e", "#030208"]];
-const NF_MAX = 9100, NF_Z = NF_MAX / 7, NF_PX = 1.05, NF_SIGNS = ["アニメ", "ラーメン", "ゲーム", "カラオケ", "マンガ", "ネコ"];
+const NF_MAX = 10500, NF_Z = NF_MAX / 7, NF_PX = 1.05, NF_SIGNS = ["アニメ", "ラーメン", "ゲーム", "カラオケ", "マンガ", "ネコ"];
 const NF_SFX = { "-1": "…", 0: "シーン", 1: "トン", 2: "ドン", 3: "ドドン", 4: "ドドドド", 5: "ズドォォン" };   // the sound written next to the landing, as in a manga
 let NF = null;
 const nfRnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -2776,7 +2862,7 @@ function nfGo(mode, { from, to, k, rank, end, say, step, done, key }) {
   let f = NF; if (!f) { const cv = document.createElement("canvas"); cv.id = "nFall"; cv.setAttribute("aria-hidden", "true"); cv.onclick = nfSkip; document.body.prepend(cv); document.body.classList.add("nf"); f = NF = { cv, d: -9, scroll: 0, drift: 0, v: 0, last: performance.now(), zones: [new Map(), new Map()] }; }
   clearTimeout(f.wait); $("niche").classList.toggle("falling", mode === "fall" && !end);
   const A = from / k, B = to / k; if (Math.abs(A - f.d) > 2) f.zones.forEach(m => m.clear());   // somewhere else: new scenery
-  Object.assign(f, { key, mode, A, B, k, rank, end, say, step, d: A, front: mode === "fall", still: calm(), over: B > 9000, t0: performance.now(), landed: mode === "rest" ? 1 : 0, dur: end ? 900 + 2300 * B / NF_MAX : rank < 0 ? 700 : 900 + 1700 * (B - A) / 1300 });
+  Object.assign(f, { key, mode, A, B, k, rank, end, say, step, d: A, front: mode === "fall", still: calm(), over: B > 9000, t0: performance.now(), landed: mode === "rest" ? 1 : 0, dur: end ? 900 + 2300 * B / NF_MAX : rank < 0 ? 700 : 900 + 1700 * (B - A) / 1500 });
   f.cv.className = `nfall${rank === undefined ? "" : " nr" + (rank < 0 ? "x" : rank)}${f.front ? " front" : ""}`; f.col = rank === undefined || rank < 0 ? "#fff" : getComputedStyle(f.cv).getPropertyValue("--rc").trim() || "#fff";
   f.dock = () => { if (!f.front) return; f.front = false; clearTimeout(f.wait); f.cv.classList.remove("front"); done?.(); };
   f.land = () => { if (f.landed) return; clearTimeout(f.wait); f.landed = performance.now(); step?.(to); f.wait = setTimeout(f.dock, end ? 1300 : 1600); };
@@ -2851,8 +2937,10 @@ function nicheFall(g, fresh) {   // what the picture behind the page shows; at t
   else nfStop();
 }
 const NICHE_CLOCK = { box: "nNext", on: () => page === "niche" && NG?.day && NG.phase === "done", start: () => NICHE_START, day: () => NG.day, next: "Next questions", again: "Play today's questions", open: openNiche };
-$("btnNGo").onclick = () => nicheTry(); $("btnNSkip").onclick = () => nicheGive(-1, ""); $("nGuess").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); nicheTry(); } });
+$("btnNGo").onclick = () => nicheTry(); $("btnNSkip").onclick = nicheLock; $("nGuess").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); nicheTry(); } });
 $("btnNiche").onclick = () => MP?.inRoom ? openCat("niche") : openNiche(); $("btnNicheBack").onclick = () => backHome(); $("btnNPrac").onclick = nichePractice; $("btnNToday").onclick = openNiche;
+$("nRes").addEventListener("click", e => { const b = e.target.closest("[data-all]"); if (b) nicheAll(+b.dataset.all); }); $("btnNAllX").onclick = () => $("nAll").close(); $("nAll").onclick = e => { if (e.target === $("nAll")) $("nAll").close(); }; $("nAllFind").oninput = nicheAllFind;
+$("nAllJump").onclick = e => { const b = e.target.closest("[data-r]"); if (b) $("nAll").scrollTo({ top: $("nAllList").querySelector(`section[data-r="${b.dataset.r}"]`).offsetTop - $("nAll").querySelector(".nallbar").offsetHeight, behavior: calm() ? "auto" : "smooth" }); };
 $("btnNTimer").onclick = () => { const d = nicheGet(); d.timer = !d.timer; nichePut(d); nicheDraw(); };
 /* --- online: everybody gets the host's questions; the scores, the room and the pace come from the online part below --- */
 async function nicheHost() {
@@ -2862,7 +2950,7 @@ async function nicheHost() {
   const list = nichePick(mpCount()); for (const p of MP.players.values()) { p.score = 0; p.ans = {}; p.st = "wait"; p.gain = 0; }
   mpSendAll({ t: "start", cat: "niche", list: list.map(i => [i, NICHE.q[i][2]]) }); nicheRoom(list); nicheNext();
 }
-function nicheRoom(list) { S = NG = { mp: true, niche: true, code: MP.code, qs: list.map(nQ), i: -1, a: [], results: [], secs: NICHE_SECS, no: [], phase: "loading" }; show("niche"); mpGameUI(); window.scrollTo(0, 0); }
+function nicheRoom(list) { S = NG = { mp: true, niche: true, code: MP.code, qs: list.map(nQ), i: -1, a: [], results: [], secs: NICHE_SECS, c: [], no: [], phase: "loading" }; show("niche"); mpGameUI(); window.scrollTo(0, 0); }
 async function nicheGuest(d) {
   MP.starting = true; MP.pendingQ = 0; MP.pendingReveal = null; if (S) { clearTimers(); stopMedia(); waveStop(); }
   setMode("builtin"); if (cat !== "niche") setCat("niche");
@@ -2874,7 +2962,7 @@ async function nicheGuest(d) {
 }
 function nicheReveal() {   // online: everybody is done
   const g = S; if (g.phase !== "guess") return;
-  if (!g.mine) { const t = $("nGuess").value.trim(), h = t ? nicheJudge(g.qs[g.i], t) : {}; g.mine = h.r >= 0 ? [h.r, h.name] : [-1, ""]; }   // still typing: what's in the box counts
+  if (!g.mine) { const t = $("nGuess").value.trim(), h = t ? nicheJudge(g.qs[g.i], t) : {}; if (h.r >= 0 && !g.c.some(x => x[1] === h.name)) g.c.push([h.r, h.name]); g.mine = nicheBest(g); }   // still typing: what's in the box counts
   while (g.a.length < g.i) g.a.push([-1, ""]);
   clearTimers(); clearTimeout(nTimer); g.a[g.i] = g.mine; g.phase = "reveal"; nicheDraw(true); mpReportAns(); mpRevealClock();
 }
@@ -3109,7 +3197,7 @@ function mpRender() {
       ${MP.host ? `
         <div class="mpcount"><span>Questions</span>${(page === "setup" && cat === "niche" ? [7, 14, 21] : [10, 20, 30, 50]).map(n => `<button class="ghost${(n % 7 ? MP.count : MP.ncount) === n ? " on" : ""}" data-n="${n}">${n}</button>`).join("")}</div>
         ${page === "setup" ? `<button class="primary mpstart" id="mpStartBtn">${IC("play")}Start ${esc(CATS[cat].name)}</button>
-        <p class="mphint">${cat === "niche" ? "Everyone gets the same questions and has 25 seconds for each. Then you see what everybody said for 10 seconds. The highest power level wins." : "Everyone gets the same questions. After each song ends there are 30 seconds to answer (42 in the games without a song, 30 where you only tap), then the answer shows for 10 seconds and the game moves on."}</p>`
+        <p class="mphint">${cat === "niche" ? `Everyone gets the same questions and has ${NICHE_SECS} seconds for each. Then you see what everybody said for 10 seconds. The highest power level wins.` : "Everyone gets the same questions. After each song ends there are 30 seconds to answer (42 in the games without a song, 30 where you only tap), then the answer shows for 10 seconds and the game moves on."}</p>`
         : `<p class="mphint"><b>Pick a game below.</b> Your friends see which one you're looking at.</p>`}`
       : `<p class="mphint" id="mpWaitMsg"></p>`}
       ${/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? `<p class="mphint mplocal">This page is only on your computer for now, so the invite link works in your own browser tabs. Friends can join once the site is online.</p>` : ""}
