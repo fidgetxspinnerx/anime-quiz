@@ -304,8 +304,10 @@
   .sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:8px}
   .stile{position:relative;justify-content:flex-start;gap:10px;height:90px;padding:5px 7px 5px 5px;text-align:left;border-radius:16px;background:var(--panel2);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation} .stile img{width:52px;height:100%;object-fit:cover;object-position:50% 25%;border-radius:10px;flex:none;background:var(--panel3)} .stile .sn{flex:1;min-width:0;container-type:inline-size} .stile b{display:block;font-size:14.5px;font-size:min(14.5px,calc(98cqw / var(--w)));font-weight:700;line-height:1.16;overflow-wrap:break-word}
   .stile:hover{background:var(--panel3)} .stile.on{background:var(--paper);color:var(--ink);transform:translateY(-3px);box-shadow:0 7px 0 var(--ink)} .stile.hop{animation:shop .38s calc(var(--i)*.07s) cubic-bezier(.3,.7,.4,1) both} @keyframes shop{45%{transform:translateY(-12px)}} .stile.no{animation:dno .35s}
-  .sctl{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-top:16px} .sctl .row{gap:10px;margin-left:auto} .sctl button{padding:11px 17px;font-size:15.5px;white-space:nowrap} .sctl .primary{padding:11px 28px}
-  .slives{display:flex;align-items:center;gap:7px;margin:0;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap} .slives i{width:14px;height:14px;border-radius:99px;background:var(--panel3);transition:background .3s} .slives i.on{background:var(--coral)}
+  .shints{display:grid;gap:7px;margin-top:9px} .shints:empty{display:none} .shint{display:flex;align-items:center;gap:10px;margin:0;padding:9px 15px 10px;border-radius:14px;border:3px dashed var(--sc);background:var(--panel2);font-size:15px;font-weight:700;line-height:1.25} .shint .ic{flex:none;width:21px;height:21px;color:var(--sc)} .shint b{font:400 17px/1.2 var(--display);color:var(--sc)} .shint.new{animation:sbar .45s var(--out) both}
+  .sctl{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:16px} .sctl .row{gap:10px} #btnSHint{margin-left:auto;gap:7px} #btnSHint .ic{width:18px;height:18px;color:var(--sun)} #btnSHint small{min-width:21px;padding:1px 5px 2px;border-radius:99px;background:var(--panel3);font-size:12.5px;font-weight:800;text-align:center} #btnSHint:disabled .ic{color:inherit}
+  .sctl button{padding:11px 17px;font-size:15.5px;white-space:nowrap} .sctl .primary{padding:11px 28px}
+  .slives{display:flex;align-items:center;gap:7px;margin:0;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap} .sctl:has(#sMsg:not(:empty)) .slives span{display:none} .slives i{width:14px;height:14px;border-radius:99px;background:var(--panel3);transition:background .3s} .slives i.on{background:var(--coral)}
   #sMsg{padding:6px 14px 7px;border-radius:12px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);font-weight:800;font-size:14.5px;animation:spop .35s var(--out)} #sMsg:empty{display:none} @keyframes spop{from{transform:scale(.7);opacity:0}}
   .send{grid-template-columns:minmax(0,1fr) minmax(0,300px);align-items:start} .send .dsq{font-size:18px} .send h2{margin-top:0} .dend.solo{grid-template-columns:minmax(0,1fr)}
   .dhelp .sleg{display:flex;align-items:center;gap:7px;margin:11px 0;color:var(--text);font-weight:700} .sleg i{background:var(--sc)!important} .sleg i:first-of-type{margin-left:5px} .sleg i:last-of-type{margin-right:5px}
@@ -355,7 +357,7 @@
     .start{gap:16px} .groups{gap:15px} .cat{min-height:62px;padding:6px 8px;column-gap:8px;row-gap:1px;border-radius:14px;font-size:13px} .cat .ico{width:40px;height:40px} .cat small{font-size:12px}
     .drow{grid-template-columns:minmax(0,.8fr) minmax(0,1.9fr) minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1.1fr)} .dname{grid-column:1 / -1;font-size:15px} .dname img{width:28px;height:40px;border-radius:7px} .drows{gap:18px} .dt{min-height:62px}   /* tablets: the name on top of its tiles */
   }
-  @media (max-width: 860px){ .dend{grid-template-columns:120px minmax(0,1fr)} .dstat{grid-column:1 / -1} .mixcats{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width: 860px){ .sctl .row{width:100%} .sctl .row .primary{flex:1} .dend{grid-template-columns:120px minmax(0,1fr)} .dstat{grid-column:1 / -1} .mixcats{grid-template-columns:repeat(3,minmax(0,1fr))} }
   @media (min-width: 761px) and (max-width: 860px){ .dend.nend:not(.solo),.dend.send:not(.solo){grid-template-columns:minmax(0,1fr) minmax(0,280px)} .dend.nend .dstat,.dend.send .dstat{grid-column:auto} }
   @media (max-width: 760px){   /* phones: two games side by side, a third one gets the whole width; the daily ones have the picture on top */
     .cats{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 9px} .cat:nth-child(3):last-child{grid-column:1 / -1}
@@ -388,7 +390,7 @@
     .modes{grid-template-columns:1fr;gap:15px} .mode p{margin-top:10px} .tierlist{gap:6px} .tierchip{align-items:center;text-align:center;padding:9px 2px;gap:4px;border-radius:13px} .tierchip .tname{font-size:11.5px;white-space:normal;line-height:1.1;min-height:2.2em;display:grid;place-items:center} .tierchip .tmeter,.tierchip .tcount span{display:none} .tierchip .tcount{font-size:12px}   /* the five levels in one row, so the start button is on the first screen */
     .gamehead b{font-size:15px} .gamehead b small{font-size:12.5px} .gamehead>button{padding:8px 12px;font-size:14px} .kicker{font-size:12px} .seclbl{margin:18px 0 11px} .bar{grid-template-columns:84px 1fr 48px;gap:9px;font-size:13.5px} .sgroups{grid-template-columns:minmax(0,1fr)}
     .mpgrid{grid-template-columns:minmax(0,1fr)} .mpname{flex-direction:column;gap:6px} .mpname input{width:100%} .mpcode{font-size:34px} .mprows{grid-template-columns:1fr} .mpcount span{flex-basis:100%;text-align:center;margin:0 0 2px}
-    .sctl{justify-content:center;margin-top:14px} .sctl .row{margin:0;width:100%;gap:7px;flex-wrap:nowrap} .sctl button{padding:12px 11px;font-size:14px} .sctl .primary{flex:1;padding:12px 8px}
+    .sctl{gap:9px;margin-top:14px} .sctl .row{gap:7px;flex-wrap:nowrap} .slives{gap:5px} .slives i{width:12px;height:12px} .slives span{margin-left:2px} #btnSHint{padding:8px 9px;gap:5px} #sMsg{padding:5px 9px 6px;font-size:13.5px} .shint{padding:7px 11px 8px;gap:8px;font-size:13.5px} .shint b{font-size:15px} .sctl button{padding:12px 11px;font-size:14px} .sctl .primary{flex:1;padding:12px 8px}
   }
   @media (max-width: 560px){ .btable:has(.bedit) thead{display:none} .btable:has(.bedit) tr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px 6px;padding:13px 0;border-bottom:3px solid var(--line)} .btable:has(.bedit) td{border:0;padding:0} .btable:has(.bedit) td.rk{grid-row:1 / span 2;align-self:center;width:auto} .btable:has(.bedit) td:nth-child(2){display:flex;flex-wrap:wrap;gap:8px} .btable:has(.bedit) td:nth-child(3){display:none}
     .btable input.bname{flex:1 1 110px;width:auto;min-width:0;max-width:none} .btable select.bmerge{margin-top:0;height:100%;max-width:130px} .btable .aka{order:3;flex-basis:100%;margin:0} .btable .bedit{justify-content:flex-start;flex-wrap:nowrap} .btable .bedit button{padding:7px 12px} #boardRanges button{padding:8px 11px;font-size:13.5px} }
@@ -397,8 +399,8 @@
   @media (max-width: 420px){ .row .primary{flex:1} }
   @media (max-width: 400px){ .cat{font-size:12.2px;column-gap:7px;padding-inline:8px} }
   @media (max-width: 374px){ .cat{font-size:11.5px;padding-inline:6px;column-gap:6px} .dt b.txt,.dt li{font-size:11px} }
-  @media (max-width: 350px){ .app{padding-inline:8px} #sense{padding:10px 5px} .sgrid{gap:4px} .home{padding:7px 9px;font-size:12.5px;gap:5px} .home .ic{width:14px;height:14px} .tierchip{padding-inline:0} .tierchip .tname{font-size:9.8px} #boardRanges button{padding:7px 9px;font-size:12.5px} .cat{grid-template-columns:minmax(0,1fr)} .cat .ico,.mixcat .gi{display:none} }   /* very small phones: no room for the little pictures */
-  @media (prefers-reduced-motion: reduce){ #sky canvas,.drow.new .dt,.dend,.dask.no,.sbar.new,.stile.hop,.stile.no,#sMsg,.nres,.nmore li,.stamp,.stage.glitch::after,.stage .level.pop{animation:none!important} .stage.glitch::after{display:none} }
+  @media (max-width: 350px){ .app{padding-inline:8px} #sense{padding:10px 5px} .sgrid{gap:4px} .sctl{gap:9px 6px} #sMsg{padding:5px 7px 6px;font-size:12.5px} .slives{font-size:14px} .home{padding:7px 9px;font-size:12.5px;gap:5px} .home .ic{width:14px;height:14px} .tierchip{padding-inline:0} .tierchip .tname{font-size:9.8px} #boardRanges button{padding:7px 9px;font-size:12.5px} .cat{grid-template-columns:minmax(0,1fr)} .cat .ico,.mixcat .gi{display:none} }   /* very small phones: no room for the little pictures */
+  @media (prefers-reduced-motion: reduce){ #sky canvas,.drow.new .dt,.dend,.dask.no,.sbar.new,.shint.new,.stile.hop,.stile.no,#sMsg,.nres,.nmore li,.stamp,.stage.glitch::after,.stage .level.pop{animation:none!important} .stage.glitch::after{display:none} }
 </style>
 </head>
 <body data-page="home">
@@ -458,6 +460,7 @@
 <symbol id="i-inf" viewBox="0 0 24 24"><path d="M12 12c-2-3-3.700-4.500-6-4.500a4.500 4.500 0 000 9c2.300 0 4-1.500 6-4.500s3.700-4.500 6-4.500a4.500 4.500 0 010 9c-2.300 0-4-1.500-6-4.500z" stroke-width="2.800"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M5.500 11L12 4.500l6.500 6.500" stroke-width="3"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M5.500 13l6.500 6.500 6.500-6.500" stroke-width="3"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.200 17c-.300-2.200-3.200-3.700-3.200-7.500a6 6 0 0112 0c0 3.800-2.900 5.300-3.200 7.500zM10 20.800h4M12 17v-4.500"/></symbol>
 <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4.500h10l4 5.500-9 10L3 10zM3 10h18M9 10l3 10 3-10-3-5.500z"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.500l2.900 6.300 6.800.800-5 4.700 1.300 6.800-6-3.400-6 3.400 1.300-6.800-5-4.700 6.800-.800z" fill="currentColor"/></symbol>
 </g>
@@ -621,14 +624,16 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) skyP
   <section id="sense" class="card daypage hidden">
     <div class="gamehead"><button id="btnSenseBack" class="ghost" title="Back to all games"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>All games</button><b><span id="sNo"></span><small id="sDay"></small></b></div>
     <div id="sBars" class="sbars"></div>
+    <div id="sHints" class="shints" role="status"></div>
     <div id="sGrid" class="sgrid" role="group" aria-label="Tiles"></div>
     <div id="sCtl" class="sctl">
-      <p class="slives" id="sLives"></p><span id="sMsg" role="status"></span>
+      <p class="slives" id="sLives"></p><span id="sMsg" role="status"></span><button class="ghost" id="btnSHint" title="Names what one of the groups has in common"></button>
       <div class="row"><button class="ghost" id="btnSShuffle">Shuffle</button><button class="ghost" id="btnSClear">Deselect all</button><button class="primary" id="btnSSubmit">Submit</button></div>
     </div>
     <div id="sEnd" class="hidden"></div>
     <div id="sHelp" class="dhelp">
       <p>Tap four tiles that have something in common and press <b>Submit</b>. Every tile belongs to one group only, even if it looks like it would fit in two. After four mistakes it's over.</p>
+      <p>Stuck? <b>Hint</b> tells you what one of the groups has in common. You have two on every board.</p>
       <p class="sleg">Easiest group <i class="g0"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i> trickiest group</p>
       <p>Voices are those of the English dub. A new board comes every midnight, the same one for everybody.</p>
     </div>
@@ -819,7 +824,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) skyP
 <script src="duels.js"></script>
 <script src="firsts.js"></script>
 <script src="daily.js"></script>
-<script src="sense.js"></script>
+<script src="sense.js?v=2"></script>
 <script src="odd.js"></script>
 <script src="voices.js"></script>
 <script>
@@ -2379,10 +2384,16 @@ $("btnDaily").classList.toggle("hidden", !window.DAILY);
 /* ===================== MAKE IT MAKE SENSE ===================== */
 // Sixteen tiles, four hidden groups of four. sense.js has the boards: one a day (a fixed order, new ones only at its end) and extra ones by level.
 // A board: 0 = anime / 1 = characters, then four times a group and its four tiles, the easiest group first. A tile's place is 0 to 15: four in a row belong together.
-const SENSE_KEY = "aoq-sense", SENSE_LIVES = 4, SENSE_DOTS = ["🔵", "🟣", "🟠", "🔴"];
-let SB = null, sbTimer = 0;   // the board on the screen: b = its numbers, day (or lvl and id of an extra one), order = the places as they lie, sel = the ones tapped, p = what was tried, end (0 = playing, 1 = solved, 2 = not), shown = groups given away after losing
-// saved: day, p and end of the last daily board, x = the extra boards already played (level * 1000 + its number); the rest as in every daily game
-function senseLoad() { let d = null; try { d = JSON.parse(localStorage.getItem(SENSE_KEY)); } catch {} return { day: 0, p: [], end: 0, hist: {}, streak: 0, best: 0, last: 0, x: [], ...d }; }
+const SENSE_KEY = "aoq-sense", SENSE_LIVES = 4, SENSE_HINTS = 2, SENSE_DOTS = ["🔵", "🟣", "🟠", "🔴"];
+let SB = null, sbTimer = 0;   // the board on the screen: b = its numbers, day (or lvl and id of an extra one), order = the places as they lie, sel = the ones tapped, p = what was tried, h = the groups a hint has named, end (0 = playing, 1 = solved, 2 = not), shown = groups given away after losing
+const SENSE_V = 2;   // goes up when the boards of days that aren't over yet change, or the numbers of the extra ones: then what was saved for them doesn't fit any more
+// saved: v (SENSE_V), day, p, h and end of the last daily board, x = the extra boards already played (level * 1000 + its number); the rest as in every daily game
+function senseLoad() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(SENSE_KEY)); } catch {}
+  const d = { day: 0, p: [], h: [], end: 0, hist: {}, streak: 0, best: 0, last: 0, x: [], ...s, v: SENSE_V };
+  if (s && (s.v || 1) < 2) Object.assign(d, { day: 0, p: [], h: [], end: 0, x: [] });   // from before December 29: easier boards since then. The day starts over, the numbers and the streak stay
+  return d;
+}
 const senseSave = d => localStorage.setItem(SENSE_KEY, JSON.stringify(d));
 const sWhole = p => p.every(i => i >> 2 === p[0] >> 2), sBad = p => p.filter(x => !sWhole(x)).length;   // four that belong together; how many mistakes
 const sTile = i => { const k = SB.b[0], n = SB.b[2 + (i >> 2) * 5 + (i & 3)], t = k ? SENSE.c[n] : SENSE.a[n];
@@ -2400,11 +2411,11 @@ function senseLine() {   // the button on the home page
 function openSense(lvl) {   // no level: today's board
   const d = senseLoad(); clearTimeout(sbTimer);
   if (!(lvl >= 0)) {
-    const no = dayNo(SENSE.start), now = d.day === no; SB = { day: no, b: dayPick(SENSE.day, no), order: dayShuffle(16, no), p: now ? d.p : [], end: now ? d.end : 0 };
+    const no = dayNo(SENSE.start), now = d.day === no; SB = { day: no, b: dayPick(SENSE.day, no), order: dayShuffle(16, no), p: now ? d.p : [], h: now ? d.h : [], end: now ? d.end : 0 };
   } else {
     const all = SENSE.more[lvl].map((_, i) => lvl * 1000 + i), left = all.filter(i => !d.x.includes(i)), id = shuffle(left.length ? left : all)[0];
     if (!left.length) { d.x = d.x.filter(i => !all.includes(i)); senseSave(d); }   // all of them played: they start over
-    SB = { lvl, id, b: SENSE.more[lvl][id % 1000], order: shuffle([...Array(16).keys()]), p: [], end: 0 };
+    SB = { lvl, id, b: SENSE.more[lvl][id % 1000], order: shuffle([...Array(16).keys()]), p: [], h: [], end: 0 };
   }
   SB.sel = new Set(); SB.shown = 4;
   $("sNo").textContent = SB.day ? "No. " + SB.day : TIERS[lvl].name; $("sDay").textContent = SB.day ? dayDate(SENSE.start, SB.day) : "Extra board";
@@ -2426,15 +2437,27 @@ function senseDraw(fresh) {   // fresh: a group has just come out, or the tiles 
     return `<button type="button" class="stile${on ? " on" : ""}${t.n.length > 24 ? " long" : ""}" data-i="${i}" aria-pressed="${on}" title="${esc(t.full)}"><img src="${esc(t.img)}" alt="" draggable="false" referrerpolicy="no-referrer"><span class="sn"><b style="--w:${sWide(t.n)}">${esc(t.n)}</b></span></button>`; }).join("");
   $("sGrid").classList.toggle("hidden", !$("sGrid").children.length);
   for (const e of $("sGrid").children) { const a = was.get(e.dataset.i), b = a && e.getBoundingClientRect(); if (a && (a.left !== b.left || a.top !== b.top)) e.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" }); }
-  $("sCtl").classList.toggle("hidden", !!SB.end); $("sHelp").classList.toggle("hidden", !!SB.p.length); senseBtns();
+  senseHints(); $("sCtl").classList.toggle("hidden", !!SB.end); $("sHelp").classList.toggle("hidden", !!SB.p.length); senseBtns();
   const d = senseLoad(); $("sMore").innerHTML = SENSE.more.map((l, i) => { const n = l.filter((_, k) => !d.x.includes(i * 1000 + k)).length || l.length; return tierChip(i, n, n === 1 ? "board" : "boards", "button"); }).join("");
   $("btnSToday").classList.toggle("hidden", !!SB.day);
   $("sEnd").classList.add("hidden"); if (SB.end && !fresh) senseEnd();
 }
-function senseBtns(text = "") {   // what can be pressed, how many mistakes are left, and a word about the last try
-  const n = SB.sel.size, left = SENSE_LIVES - sBad(SB.p);
+// a hint says what the easiest group has in common that is still open and that no hint has named yet
+const senseNext = () => { const f = SB.p.filter(sWhole).map(p => p[0] >> 2), g = [0, 1, 2, 3].filter(g => !f.includes(g)); return SB.end || SB.h.length >= SENSE_HINTS || g.length < 2 ? undefined : g.find(g => !SB.h.includes(g)); };   // no hint for the last four: they're all that's left
+function senseHints(fresh) {
+  const f = SB.p.filter(sWhole).map(p => p[0] >> 2);
+  $("sHints").innerHTML = SB.end ? "" : SB.h.filter(g => !f.includes(g)).map(g => `<p class="shint g${g}${fresh === g ? " new" : ""}">${IC("bulb")}<span>Four of these: <b>${esc(SENSE.names[SB.b[1 + g * 5]])}</b></span></p>`).join("");
+}
+function senseHint() {
+  const b = SB, g = b.busy ? undefined : senseNext(); if (g === undefined) return;
+  b.h = [...b.h, g]; if (b.day) { const d = senseLoad(); d.day = b.day; d.p = b.p; d.end = 0; d.h = b.h; senseSave(d); }
+  senseHints(g); senseBtns();
+}
+function senseBtns(text = "") {   // what can be pressed, how many mistakes and hints are left, and a word about the last try
+  const n = SB.sel.size, left = SENSE_LIVES - sBad(SB.p), hints = SENSE_HINTS - SB.h.length;
   $("btnSSubmit").disabled = n !== 4 || !!SB.busy; $("btnSClear").disabled = !n || !!SB.busy; $("btnSShuffle").disabled = !!SB.busy;
-  $("sLives").innerHTML = `<span>Mistakes left</span>${Array.from({ length: SENSE_LIVES }, (_, i) => `<i${i < left ? ' class="on"' : ""}></i>`).join("")}`; $("sLives").setAttribute("aria-label", `${left} mistakes left`);
+  const h = $("btnSHint"); h.disabled = !!SB.busy || senseNext() === undefined; h.innerHTML = `${IC("bulb")}<span>Hint</span><small>${hints}</small>`; h.setAttribute("aria-label", `Hint, ${hints} left`);
+  $("sLives").innerHTML = `${Array.from({ length: SENSE_LIVES }, (_, i) => `<i${i < left ? ' class="on"' : ""}></i>`).join("")}<span>${left === 1 ? "mistake" : "mistakes"} left</span>`; $("sLives").setAttribute("aria-label", `${left} mistakes left`);
   const m = $("sMsg"); if (m.textContent !== text || text) { m.textContent = ""; void m.offsetWidth; m.textContent = text; }
 }
 function senseTap(b) {
@@ -2444,11 +2467,11 @@ function senseTap(b) {
 }
 function senseTry() {
   const b = SB, four = [...b.sel].sort((x, y) => x - y); if (four.length !== 4 || b.end || b.busy) return;
-  if (b.p.some(p => p.join() === four.join())) return senseBtns("You already tried these four.");
+  if (b.p.some(p => p.join() === four.join())) return senseBtns("Already tried");
   b.p.push(four); const ok = sWhole(four), bad = sBad(b.p), tiles = [...$("sGrid").children].filter(e => b.sel.has(+e.dataset.i));
   if (ok && b.p.length - bad === 4) b.end = 1; else if (bad >= SENSE_LIVES) { b.end = 2; b.shown = 0; }
   const d = senseLoad();
-  if (b.day) { if (d.day !== b.day) d.day = b.day; d.p = b.p; d.end = b.end; if (b.end === 1) daySolved(d); else if (b.end) d.streak = 0; if (b.end) { const k = b.end === 1 ? bad : "x"; d.hist[k] = (d.hist[k] || 0) + 1; } }
+  if (b.day) { if (d.day !== b.day) d.day = b.day; d.p = b.p; d.h = b.h; d.end = b.end; if (b.end === 1) daySolved(d); else if (b.end && d.last !== b.day) d.streak = 0; if (b.end) { const k = b.end === 1 ? bad : "x"; d.hist[k] = (d.hist[k] || 0) + 1; } }
   else if (b.end && !d.x.includes(b.id)) d.x.push(b.id);
   senseSave(d); b.busy = true;
   const wait = ms => new Promise(r => sbTimer = setTimeout(r, calm() ? 0 : ms)), on = () => SB === b && page === "sense";   // left the page meanwhile: nothing more to show
@@ -2466,11 +2489,11 @@ function senseTry() {
   })();
 }
 const senseRows = () => SB.p.map(p => p.map(i => SENSE_DOTS[i >> 2]).join(""));
-const senseShare = () => [`Make It Make Sense #${SB.day}`, ...senseRows(), siteLink()].join("\n");
+const senseShare = () => [`Make It Make Sense #${SB.day}`, ...senseRows(), ...(SB.h.length ? [`💡 ${SB.h.length} ${SB.h.length === 1 ? "hint" : "hints"}`] : []), siteLink()].join("\n");
 function senseEnd() {
   const bad = sBad(SB.p), won = SB.end === 1, d = senseLoad(), k = won ? bad : "x";
   $("sEnd").innerHTML = `<div class="dend send${SB.day ? "" : " solo"}"><div><h2>${won ? "It all makes sense!" : "That made no sense."}</h2>
-      <p class="${won ? "won" : "lost"}">${won ? ["Not a single mistake.", "Only one mistake.", "Two mistakes.", "Three mistakes, that was close."][bad] : "That was the fourth mistake. The groups are above."}</p>
+      <p class="${won ? "won" : "lost"}">${won ? ["Not a single mistake.", "Only one mistake.", "Two mistakes.", "Three mistakes, that was close."][bad] : "That was the fourth mistake. The groups are above."}${SB.h.length ? ` You used ${SB.h.length === 1 ? "one hint" : "both hints"}.` : ""}</p>
       <p class="dsq round">${sqRows(SB.p, i => "g" + (i >> 2))}</p>
       <div class="row">${SB.day ? `<button class="primary" id="btnSShare">Copy result</button><span id="sNext"></span>` : `<button class="primary" id="btnSNext">Another ${TIERS[SB.lvl].name} board</button>`}</div></div>
     ${SB.day ? `<div class="dstat">${dayStats(d, dayNo(SENSE.start), [0, 1, 2, 3], k, n => `solved with ${n} ${n === 1 ? "mistake" : "mistakes"}`)}<p>The bars show how many mistakes you made.</p></div>` : ""}</div>`;
@@ -2482,7 +2505,7 @@ $("sGrid").onclick = e => { const b = e.target.closest(".stile"); if (b) senseTa
 for (const id of ["sGrid", "sBars"]) $(id).addEventListener("error", e => e.target.tagName === "IMG" && e.target.remove(), true);   // a picture that doesn't load leaves just the name
 $("btnSShuffle").onclick = () => { if (!SB.busy) { SB.order = shuffle(SB.order); senseDraw(true); } };
 $("btnSClear").onclick = () => { if (SB.busy) return; SB.sel.clear(); for (const e of $("sGrid").children) { e.classList.remove("on"); e.setAttribute("aria-pressed", "false"); } senseBtns(); };
-$("btnSSubmit").onclick = senseTry; $("btnSense").onclick = () => openSense(); $("btnSToday").onclick = () => openSense(); $("btnSenseBack").onclick = () => backHome();
+$("btnSSubmit").onclick = senseTry; $("btnSHint").onclick = senseHint; $("btnSense").onclick = () => openSense(); $("btnSToday").onclick = () => openSense(); $("btnSenseBack").onclick = () => backHome();
 $("sMore").onclick = e => { const c = e.target.closest("[data-l]"); if (c) openSense(+c.dataset.l); };
 $("btnSense").classList.toggle("hidden", !window.SENSE);
 /* ===================== GO NICHE ===================== */
