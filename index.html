@@ -504,6 +504,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) skyP
 <div class="app">
   <header class="topbar">
   <div class="topleft" id="topleft">
+    <button id="btnSites" class="home hidden" title="Back to the start page with all the sites">All sites</button>
     <button id="btnHome" class="home" title="Back to the start screen"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</button>
     <div id="bgmCtl" class="hidden" title="Background music">
       <span class="eq" title="Lit up and moving while music is playing"><i></i><i></i><i></i><i></i></span>
@@ -1897,6 +1898,7 @@ function goHome(to = "home") {
   window.scrollTo(0, 0);
 }
 $("btnHome").onclick = () => backHome();
+if (location.protocol !== "file:" && location.pathname.startsWith("/anime-quiz/")) { $("btnSites").classList.remove("hidden"); $("btnSites").onclick = () => location.href = "/"; }   // only on the website, where the start page with all the sites is
 // Full screen: the game section only (Esc or the button again to leave)
 function toggleFull() {
   if (document.fullscreenElement) document.exitFullscreen();
